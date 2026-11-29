@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173a2b">
+<title>Camryn</title>
+<meta name="description" content="Festive food and drink specials to try around London, Christmas 2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23173a2b'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+  :root {
+    --green: #173a2b;
+    --green-2: #22503b;
+    --red: #a3243b;
+    --red-soft: #f6e1e3;
+    --cream: #fbf6ec;
+    --card: #fffdf8;
+    --ink: #22302a;
+    --muted: #5f6b64;
+    --gold: #c9a24a;
+    --gold-soft: #f3e7c6;
+    --line: #e8dfcc;
+    --veg: #2f7a4b;
+    --veg-soft: #e2f1e6;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--cream); color: var(--ink);
+    font: 16px/1.5 "Nunito Sans", system-ui, -apple-system, sans-serif;
+  }
+  a { color: var(--red); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+  /* Header */
+  header.hero {
+    background: radial-gradient(120% 90% at 50% 0%, var(--green-2), var(--green));
+    color: var(--cream); text-align: center;
+    padding: 44px 16px 34px; position: relative; overflow: hidden;
+  }
+  header.hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35;
+    background-image: radial-gradient(circle, rgba(255,255,255,.7) 1px, transparent 1.6px);
+    background-size: 46px 46px;
+  }
+  .hero h1 {
+    font-family: Fraunces, Georgia, serif; font-weight: 700;
+    font-size: clamp(48px, 15vw, 76px); line-height: 1; margin: 0; letter-spacing: -.01em;
+    position: relative; z-index: 1;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p { margin: 12px auto 0; max-width: 30ch; font-size: 18px; position: relative; z-index: 1; color: #efe6d2; }
+  .rule { width: 72px; height: 2px; background: var(--gold); margin: 16px auto 0; border-radius: 2px; position: relative; z-index: 1; }
+
+  /* Sticky bar */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(251,246,236,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .views { display: flex; gap: 6px; padding: 10px 0 6px; }
+  .view-btn {
+    flex: 1; border: 1.5px solid var(--green); background: transparent; color: var(--green);
+    font: 700 15px "Nunito Sans", sans-serif; padding: 8px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .view-btn[aria-pressed="true"] { background: var(--green); color: var(--cream); }
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none;
+    margin: 0 -16px; padding-left: 16px; padding-right: 16px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font: 600 14px "Nunito Sans", sans-serif; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* Sections */
+  main { padding: 8px 0 24px; }
+  .brand { margin-top: 28px; scroll-margin-top: 120px; }
+  .brand-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--gold); padding-bottom: 6px; }
+  .brand h2 { font-family: Fraunces, Georgia, serif; font-weight: 700; color: var(--green); font-size: 26px; margin: 0; line-height: 1.15; }
+  .brand-meta { color: var(--muted); font-size: 13px; text-align: right; }
+  .brand-note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  .grid { display: grid; gap: 12px; margin-top: 12px; }
+  @media (min-width: 620px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 0 1px 0 rgba(23,58,43,.04);
+  }
+  .card-top { display: flex; gap: 10px; align-items: flex-start; }
+  .card h3 { font-size: 17px; line-height: 1.3; margin: 0; flex: 1; color: var(--ink); }
+  .price { font-weight: 700; color: var(--green); white-space: nowrap; font-size: 16px; }
+  .desc { margin: 0; color: #3c4943; font-size: 15px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: #6d5317; }
+  .tag.veg { background: var(--veg-soft); color: var(--veg); }
+  .tag.unconf { background: #eee; color: #555; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+  .when { font-size: 13px; color: var(--muted); }
+  .src { font-size: 13px; font-weight: 600; }
+  .love {
+    border: 1.5px solid var(--red); background: transparent; color: var(--red);
+    font: 700 14px "Nunito Sans", sans-serif; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    white-space: nowrap; min-height: 36px;
+  }
+  .love[aria-pressed="true"] { background: var(--red); color: #fff; }
+  .card.notice { background: transparent; border-style: dashed; color: var(--muted); font-size: 14px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 48px 12px; }
+  .empty big { display: block; font-size: 40px; margin-bottom: 8px; }
+  .count { color: var(--muted); font-size: 14px; margin-top: 16px; }
+
+  footer { background: var(--green); color: #e9e0cb; text-align: center; padding: 28px 16px 40px; font-size: 14px; margin-top: 32px; }
+  footer strong { color: var(--gold); }
+  footer p { margin: 6px auto; max-width: 52ch; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>Camryn<span>.</span></h1>
+  <p>Festive treats to try around London 🎄</p>
+  <div class="rule"></div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="views" role="group" aria-label="View">
+      <button class="view-btn" data-view="all" aria-pressed="true">All treats</button>
+      <button class="view-btn" data-view="mine" aria-pressed="false">❤️ My list <span id="mine-count"></span></button>
+    </div>
+    <div class="chips" role="group" aria-label="Filter">
+      <button class="chip" data-filter="all" aria-pressed="true">Everything</button>
+      <button class="chip" data-filter="sandwich" aria-pressed="false">🥪 Sandwiches</button>
+      <button class="chip" data-filter="drink" aria-pressed="false">☕ Hot drinks</button>
+      <button class="chip" data-filter="sweet" aria-pressed="false">🍪 Bakes &amp; sweets</button>
+      <button class="chip" data-filter="hot" aria-pressed="false">🔥 Hot food</button>
+      <button class="chip" data-filter="veg" aria-pressed="false">🌱 Vegetarian/Vegan</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="list"></main>
+
+<footer>
+  <p><strong>Last checked 29 November 2026</strong></p>
+  <p>Ranges, prices and dates come from each brand's announcements and press coverage. They can change, vary by shop (London prices are often higher) and sell out, so check before you make a special trip.</p>
+  <p>Made with ❤️ for Camryn.</p>
+</footer>
+
+<script>
+/* c: sandwich | drink | sweet | hot   v: "veg" | "vegan" | ""   u: unconfirmed */
+const BRANDS = [
+  { name: "Greggs", note: "Second wave landed in October 2026.", src: "https://www.nationalworld.com/news/greggs-full-christmas-menu-2026-festive-bake-sweet-treats-bakes-drinks-9289743", items: [
+    { n: "Festive Bake", d: "The cult puff-pastry bake is back with a reworked recipe (now chicken rather than turkey).", p: "£2.50", c: "hot" },
+    { n: "Pigs in Blankets", d: "Back after four years: six pork sausages wrapped in smoked streaky bacon.", p: "£2.50", c: "hot" },
+    { n: "Pigs Under Blankets Toastie", d: "A festive toastie take on pigs in blankets.", p: "£4.10", c: "hot" },
+    { n: "Festive Feast Baguette", d: "Christmas-dinner style baguette.", p: "£4.10", c: "sandwich" },
+    { n: "Festive Flatbread", d: "A seasonal hot flatbread.", p: "£3.75", c: "hot" },
+    { n: "Sweet Mince Pie Roll", d: "New: mincemeat wrapped in flaky puff pastry, sausage-roll style.", p: "from £1", c: "sweet", v: "veg" },
+    { n: "Millionaire's Doughnut", d: "New: caramel filling, salted caramel icing and shortcake pieces.", p: "£1.50", c: "sweet" },
+    { n: "White Chocolate Gingerbread Cookie", d: "New: white chocolate buttons, crystallised ginger and caramel balls.", p: "£1.70", c: "sweet" },
+    { n: "Christmas Cake Slice", d: "A slice of classic fruit-laden Christmas cake.", p: "£1.50", c: "sweet" },
+    { n: "Vegan Sweet Mince Pies", d: "The vegan-friendly mince pies return.", p: "", c: "sweet", v: "vegan" },
+    { n: "Hazelnut Crunch Latte", d: "Coffee with hazelnut syrup, cream and hazelnut-chocolate sprinkles.", p: "£2.85", c: "drink", src: "https://www.hellorayo.co.uk/hits-radio/world/trending-news/greggs-christmas-menu-2026" },
+    { n: "Candy Cane Mint Hot Chocolate", d: "Hot chocolate with mint syrup, cream and peppermint sugar sprinkles.", p: "", c: "drink", src: "https://www.hellorayo.co.uk/hits-radio/world/trending-news/greggs-christmas-menu-2026" }
+  ]},
+  { name: "Sandwich Sandwich", note: "Christmas 2026 menu on their own site. Prices weren't listed, so check in the shop (Clerkenwell and other branches).", src: "https://sandwichsandwich.co.uk/menu/christmas-26/", items: [
+    { n: "The Christmas Sandwich", d: "Roast turkey breast, smoked bacon, sticky pulled turkey thigh, sage & onion stuffing, crispy shallots and festive mayo. They're famously huge.", p: "", c: "sandwich" },
+    { n: "Hot Christmas Sandwich", d: "The hot version, with a fried sage & onion sausage stuffing patty and cranberry sauce.", p: "", c: "hot" },
+    { n: "Portobello Mushroom & Vegan Truffle Mayo", d: "Crushed portobello, braised red cabbage, sage & onion stuffing, crispy shallots, rocket and cranberry.", p: "", c: "sandwich", v: "vegan" },
+    { n: "Turkey & Sausage Pie", d: "Turkey and sausage in puff pastry.", p: "", c: "hot" },
+    { n: "Stuffing Balls", d: "With vegan cranberry sauce or cranberry hot honey.", p: "", c: "hot" },
+    { n: "Chocolate Orange Cheesecake", d: "A festive chocolate-orange dessert.", p: "", c: "sweet" }
+  ]},
+  { name: "Pret", note: "In shops until the end of December, while stocks last.", src: "https://www.pret.co.uk/en-GB/pr-jolly-good-food-pret-a-manger-unveils-its-2026-christmas-menu", items: [
+    { n: "Christmas Hot Baguette", d: "New: British chicken, herby pork stuffing, port & orange cranberry sauce and melted Grevé cheese.", p: "£6.50", c: "hot", src: "https://www.grocerygazette.co.uk/2026/11/03/pret-a-manger-unveils-christmas-menu-with-new-hot-baguette-and-chocolate-orange-drinks/" },
+    { n: "Christmas Sandwich", d: "The classic: British turkey, pork stuffing, cranberry, spinach and crispy onions. Supports The Pret Foundation.", p: "£5", c: "sandwich" },
+    { n: "Christmas Baguette", d: "The festive filling in a baguette.", p: "£5.60", c: "sandwich" },
+    { n: "Boxing Day Toastie", d: "Returning leftovers-style toastie.", p: "£6", c: "hot" },
+    { n: "Pigs in Blankets Roll", d: "Returning festive roll.", p: "£5", c: "hot" },
+    { n: "Ham Hock Soup", d: "Joins the winter menu; works in the £4.99 Pick Your Pair deal.", p: "£5", c: "hot" },
+    { n: "Chocolate Orange Latte", d: "New festive latte.", p: "", c: "drink" },
+    { n: "Orange Hot Chocolate", d: "New chocolate-orange hot chocolate.", p: "", c: "drink" },
+    { n: "Gingerbread Latte", d: "Returning seasonal favourite.", p: "", c: "drink" },
+    { n: "Jaffa Cake Loaf Cake", d: "New sweet treat.", p: "", c: "sweet" },
+    { n: "Chocolate Pistachio Croissant Roll", d: "New flaky chocolate-pistachio roll.", p: "", c: "sweet" },
+    { n: "Jolly Good Tiffin", d: "Returning festive tiffin.", p: "", c: "sweet" }
+  ]},
+  { name: "M&S", note: "Festive Food on the Move. 5% of sales go to Shelter.", src: "https://www.nationalworld.com/recommended/ms-christmas-sandwiches-2026-festive-pigs-in-blankets-food-on-the-move-9292951", items: [
+    { n: "Turkey Feast Sandwich", d: "The M&S classic Christmas sandwich (gluten-free version also available).", p: "", c: "sandwich" },
+    { n: "Pigs in Blankets Sandwich", d: "Pigs in blankets in sandwich form.", p: "", c: "sandwich" },
+    { n: "Brie & Grape", d: "Creamy brie with grapes.", p: "", c: "sandwich", v: "veg" },
+    { n: "Christmas Club", d: "A festive triple-decker club.", p: "", c: "sandwich" },
+    { n: "Festive Pesto Chicken-Cado", d: "Chicken, avocado and pesto with a festive twist.", p: "", c: "sandwich" },
+    { n: "Butternut Believe It's Christmas Wrap", d: "Plant-based: butternut squash, cranberry & pine kernel stuffing, pickled red cabbage and basil pesto dressing.", p: "", c: "sandwich", v: "vegan" }
+  ]},
+  { name: "Sainsbury's", note: "Sandwiches in stores from 2 November. £3.95 Meal Deal; premium items in the £5.50 deal.", src: "https://retailtimes.co.uk/seasons-gr-eatings-sainsburys-unveils-this-years-selection-of-christmas-sandwiches/", items: [
+    { n: "Turkey Feast", d: "Classic turkey Christmas sandwich.", p: "£3.40", c: "sandwich" },
+    { n: "Brie & Cranberry", d: "Brie with cranberry.", p: "£3.40", c: "sandwich", v: "veg" },
+    { n: "Pigs Under Blanket", d: "Pigs in blankets sandwich.", p: "£3.40", c: "sandwich" },
+    { n: "Christmas Stuffing Wrap", d: "Festive stuffing wrap.", p: "£3.40", c: "sandwich" },
+    { n: "Christmas Cracker Club", d: "A festive club sandwich.", p: "£3.50", c: "sandwich" },
+    { n: "Smoked Salmon & Cream Cheese", d: "Festive smoked salmon sandwich.", p: "£3.40", c: "sandwich" },
+    { n: "Apple Crumble Sandwich", d: "From 30 Nov: green apple, crème fraîche, apple compote, granola crumble and salted caramel in sweet brioche. A Meal Deal snack.", p: "£1.85", c: "sweet", v: "veg", w: "From 30 Nov" }
+  ]},
+  { name: "Tesco", note: "On sale from 12 October. Festive Meal Deal £3.85 with Clubcard; Premium £5.50 with Clubcard.", src: "https://www.grocerygazette.co.uk/2026/10/06/tesco-launches-festive-meal-deal-range/", items: [
+    { n: "Fully Loaded Chicken, Stuffing, Red Cabbage & Cranberry", d: "New headline sandwich with braised red cabbage and cranberry sauce.", p: "", c: "sandwich" },
+    { n: "Christmas Triple Sandwich", d: "New three-way festive pack.", p: "", c: "sandwich" },
+    { n: "Pork Meatball Wrap", d: "New: pork meatballs with smoky sage & onion mayo.", p: "", c: "sandwich" },
+    { n: "Turkey Pastrami Panettone-Style Roll", d: "New: turkey pastrami, Emmental and pickled red slaw in a panettone-style roll.", p: "", c: "sandwich" },
+    { n: "Plant Chef Festive Feast Wrap", d: "Plant-based bacon, parsnips, roast carrots, sage & onion stuffing, cranberries and vegan gravy mayo.", p: "£3.25", c: "sandwich", v: "vegan", src: "https://www.tesco.com/shop/en-GB/products/322066101" },
+    { n: "Chicken, Brie, Bacon & Cranberry Caesar Salad", d: "New festive salad.", p: "", c: "sandwich" },
+    { n: "Cinnamon Bun Overnight Oats", d: "New meal-deal snack.", p: "", c: "sweet", v: "veg" }
+  ]},
+  { name: "Waitrose", note: "", src: "https://www.hot-dinners.com/Features/Hot-Dinners-recommends/best-christmas-sandwiches-london-uk", items: [
+    { n: "No.1 Roasted Italian Porchetta Ciabatta", d: "New turkey-free option: roast porchetta, ricotta, pesto, cabbage & apple slaw and rocket.", p: "£4.95", c: "sandwich" },
+    { n: "Merry Club'mas Sandwich", d: "Back for 2026: festive club with gravy mayo.", p: "", c: "sandwich" }
+  ]},
+  { name: "Co-op", note: "Core festive sandwiches from 21 Oct; two new premium ones from 2 Dec. Meal deal £3.85 for members. Proceeds support Barnardo's. Individual 2026 names weren't published in what I could find.", src: "https://www.london-now.co.uk/news/national/uk-today/26642464.co-op-launches-new-christmas-sandwiches-3-85-meal-deal/", items: [
+    { n: "Christmas sandwiches (4 returning)", d: "Four returning festive favourites in the lunchtime meal deal.", p: "£3.60", c: "sandwich" },
+    { n: "New premium Christmas sandwiches", d: "Two new premium festive sandwiches, in the £5.50 Premium Meal Deal.", p: "£4.75", c: "sandwich", w: "From 2 Dec" }
+  ]},
+  { name: "Boots meal deal", note: "In the Boots Meal Deal: £4.99 with Advantage Card in London (£5.25 without).", src: "https://retailtimes.co.uk/boots-launches-new-christmas-and-premium-meal-deal-range/", items: [
+    { n: "Turkey Feast", d: "Classic turkey Christmas sandwich.", p: "", c: "sandwich" },
+    { n: "Brie & Cranberry", d: "Brie and cranberry sandwich.", p: "", c: "sandwich", v: "veg" },
+    { n: "Christmas Club", d: "Festive club sandwich.", p: "", c: "sandwich" },
+    { n: "Christmas Wrapped", d: "Festive wrap.", p: "", c: "sandwich" },
+    { n: "Christmas Prawn Cocktail", d: "Prawn cocktail sandwich.", p: "", c: "sandwich" },
+    { n: "Gluten Free Chicken, Stuffing & Cranberry", d: "Gluten-free festive sandwich.", p: "", c: "sandwich" }
+  ]},
+  { name: "GAIL's", note: "Launched 5 November.", src: "https://www.refreshmentmag.com/news/gail-s-launches-2026-christmas-menu-with-white-chocolate-drinks-and-new-bakes", items: [
+    { n: "Turkey & Swiss Cheese Sandwich", d: "Reworked: shredded turkey in a cream bun with bacon jam and chipotle mayo.", p: "", c: "sandwich" },
+    { n: "Turkey Hand Pie", d: "Reworked: pulled turkey, caramelised onions and spiced redcurrant glaze.", p: "", c: "hot" },
+    { n: "Cavolo Nero, Garlic & Pesto Bun", d: "New: brioche with cavolo nero, pecan pesto, ricotta and Gruyère.", p: "£5.50", c: "sweet", v: "veg" },
+    { n: "Sticky Toffee Madeleines", d: "New: spiced date batter tossed in butterscotch sauce.", p: "£2", c: "sweet", v: "veg" },
+    { n: "Mince Pie", d: "Returning classic (£13 a box).", p: "£3", c: "sweet", v: "veg", src: "https://hal.news/news/gails-christmas-menu-2026/" },
+    { n: "Christmas Bun", d: "Returning festive bun.", p: "£4.60", c: "sweet", v: "veg", src: "https://hal.news/news/gails-christmas-menu-2026/" },
+    { n: "Panettone Slice", d: "Returning.", p: "£4.50", c: "sweet", v: "veg", src: "https://hal.news/news/gails-christmas-menu-2026/" },
+    { n: "Iced Penguins", d: "The returning iced penguin biscuits.", p: "£2.90", c: "sweet", v: "veg", src: "https://hal.news/news/gails-christmas-menu-2026/" },
+    { n: "Salted White Hot Chocolate", d: "New, made with a white chocolate syrup from Xoco cocoa butter.", p: "", c: "drink" },
+    { n: "White Chocolate Mocha", d: "New white chocolate coffee.", p: "", c: "drink" },
+    { n: "White Chocolate Matcha", d: "New white chocolate matcha latte.", p: "", c: "drink" }
+  ]},
+  { name: "Costa", note: "Launched 22 October 2026, while stocks last.", src: "https://www.foodbible.com/news/uk-food/costa-coffee-christmas-menu-2026-drinks-food-724529-20261020", items: [
+    { n: "Golden Hazel Latte with Ferrero Rocher", d: "New: latte with chocolate whip and hazelnut crumbs.", p: "£4.95", c: "drink" },
+    { n: "Ultimate Yule Brownie Hot Chocolate", d: "New brownie-inspired hot chocolate (also as a latte, £4.55).", p: "£4.70", c: "drink" },
+    { n: "Gingerbread Latte", d: "Returning favourite.", p: "£4.55", c: "drink" },
+    { n: "Festive Feast Toastie", d: "Returning: all the trimmings in a toastie.", p: "£5.35", c: "hot" },
+    { n: "Brie, Bacon & Cranberry Panini", d: "Returning.", p: "£5.50", c: "hot" },
+    { n: "Pigs in Blankets 'Nduja Mac & Cheese", d: "New, spicy and cosy.", p: "£7.50", c: "hot" },
+    { n: "Festive Flatbread", d: "New seasonal flatbread.", p: "£5.55", c: "hot" },
+    { n: "Terry's Chocolate Orange Muffin", d: "Chocolate-orange muffin.", p: "£3.10", c: "sweet" },
+    { n: "Iced Penguin Gingerbread Biscuit", d: "Cute iced gingerbread penguin.", p: "£2.30", c: "sweet" },
+    { n: "All-Butter Mince Pie", d: "Classic mince pie (gluten-free mince tart also available).", p: "£2.40", c: "sweet", v: "veg" }
+  ]},
+  { name: "Starbucks", note: "Red Cups and the menu landed nationwide on 5 November.", src: "https://vergemagazine.co.uk/starbucks-uk-unveils-christmas-2026-menu-with-new-peppermint-drinks-festive-food-and-holiday-cold-cups/", items: [
+    { n: "Peppermint Mocha", d: "The US favourite takes centre stage in the UK. Hot or iced.", p: "from £5.40", c: "drink" },
+    { n: "Peppermint Hot Chocolate", d: "Peppermint-spiked hot chocolate.", p: "from £5.40", c: "drink" },
+    { n: "Toffee Nut Latte", d: "Returning favourite.", p: "", c: "drink" },
+    { n: "Gingerbread Latte", d: "Returning favourite.", p: "", c: "drink" },
+    { n: "Eggnog Latte", d: "Returning favourite.", p: "", c: "drink" },
+    { n: "Festive Deli Flatbread", d: "New: roast turkey, sage & onion stuffing, maple bacon, gravy, cranberry and spinach on sourdough.", p: "£6.15", c: "hot", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
+    { n: "Festive Feast Toastie", d: "Returning festive toastie.", p: "£6.40", c: "hot", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
+    { n: "Sticky Toffee Pecan Cake", d: "New.", p: "£4.50", c: "sweet", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
+    { n: "Chocolate Orange Cake Cube", d: "New.", p: "£4.50", c: "sweet", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
+    { n: "Christmas Tree Brownie", d: "New.", p: "£3.90", c: "sweet", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
+    { n: "Reindeer Cake Pop", d: "New.", p: "£3.05", c: "sweet", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" }
+  ]},
+  { name: "Caffè Nero", note: "Launched 4 November.", src: "https://vergemagazine.co.uk/caffe-nero-unveils-christmas-menu-2026-with-new-billionaires-snowflake-and-praline-flat-white/", items: [
+    { n: "Praline Flat White", d: "New 8oz drink: espresso with brown sugar and hazelnut flavours.", p: "£4.45", c: "drink" },
+    { n: "Salted Caramel & Orange Hot Chocolate", d: "New: topped with whipped cream, chocolate dusting and caramel drizzle.", p: "£4.65", c: "drink" },
+    { n: "Gingerbread Latte", d: "Returning bestseller with cream and cinnamon.", p: "", c: "drink" },
+    { n: "Tiramisu Latte", d: "Returning favourite.", p: "", c: "drink" },
+    { n: "Billionaires Snowflake", d: "New gold-dusted cheesecake, the star of the menu.", p: "£4.25", c: "sweet" },
+    { n: "Porchetta & Balsamic Onion Chutney Flatbread", d: "New: porchetta, balsamic onion chutney and melted mozzarella.", p: "£6.45", c: "hot" },
+    { n: "Pigs Under Blankets Panini", d: "Returning.", p: "", c: "hot", src: "https://retailtimes.co.uk/caffe-nero-unveils-christmas-menu-available-4th-november/" },
+    { n: "Veggie Festive Feast Panini", d: "Returning vegetarian festive panini.", p: "", c: "hot", v: "veg", src: "https://retailtimes.co.uk/caffe-nero-unveils-christmas-menu-available-4th-november/" },
+    { n: "Morello Cherry & Pistachio Cake", d: "New.", p: "", c: "sweet", src: "https://retailtimes.co.uk/caffe-nero-unveils-christmas-menu-available-4th-november/" }
+  ]},
+  { name: "LEON (“NOEL”)", note: "From 11 November until Christmas Eve.", src: "https://vergemagazine.co.uk/leon-unveils-christmas-2026-menu-with-festive-wrap-sando-claus-and-returning-christmas-party-curry/", items: [
+    { n: "Christmas Party Curry", d: "The festive curry returns.", p: "", c: "hot" },
+    { n: "The Christmas Wrap", d: "New festive wrap.", p: "", c: "sandwich" },
+    { n: "Sando Claus", d: "Festive breakfast sandwich.", p: "", c: "hot" },
+    { n: "White Chocolate & Cranberry Matcha Latte", d: "Hot or iced.", p: "", c: "drink" },
+    { n: "Honey Hojicha", d: "Roasted green tea with LEON's turmeric honey. Hot or iced.", p: "", c: "drink" }
+  ]},
+  { name: "PAUL", note: "18 November to 4 January at all London shops (prices a touch higher at St Pancras and Three Quays).", src: "https://www.feast-magazine.co.uk/hospitality/food-drink/paul-launches-le-noel-turkey-and-le-noel-brie-christmas-sandwiches-from-18-november-66641", items: [
+    { n: "Le Noël Turkey", d: "Cranberry, sage & onion baguette with turkey, streaky bacon and horseradish rainbow slaw.", p: "£7.50", c: "sandwich", w: "18 Nov – 4 Jan" },
+    { n: "Le Noël Brie", d: "Same baguette with brie, mince pie chutney, sliced pear and walnuts.", p: "£7.10", c: "sandwich", v: "veg", w: "18 Nov – 4 Jan" }
+  ]},
+  { name: "Joe & the Juice", note: "4 November 2026 to 5 January 2027.", src: "https://retailtimes.co.uk/joe-the-juice-debuts-improved-joe-ho-ho-christmas-sandwich/", items: [
+    { n: "JOE HO HO", d: "Improved recipe: turkey, mushroom gravy dressing, red cabbage ketchup, slaw, crispy sage shallots and rocket on rye.", p: "", c: "sandwich", w: "Until 5 Jan" }
+  ]},
+  { name: "itsu", note: "", items: [], empty: "No official 2026 festive launch found. A \u201cFestive Bento\u201d sushi box (£15.35) shows on delivery menus, but I couldn't confirm it's this year's range, so check the app." },
+  { name: "Wasabi", note: "", items: [], empty: "No Wasabi festive specials announced for 2026 that I could find." },
+  { name: "Black Sheep Coffee", note: "", items: [], empty: "The UK 2026 Christmas menu wasn't confirmed when I checked (last year's was gingerbread lattes and a brie & cranberry ciabatta), so nothing is listed." },
+  { name: "B Bagel", note: "Walk-ins only.", src: "https://www.feast-magazine.co.uk/hospitality/food-drink/festive-sandwiches-arrive-at-paul-b-bagel-and-tozi-counter-in-london-66675", items: [
+    { n: "Holly Jolly Bagel", d: "Slow-roasted butter turkey, spiced red cabbage, spinach, mayo, festive bagel crumb and cranberry.", p: "from £10.50", c: "sandwich" },
+    { n: "Tinsel Tofu", d: "The vegan festive bagel.", p: "", c: "sandwich", v: "vegan" },
+    { n: "Merry Berry Bagel", d: "Pumpkin seed & dried cranberry bagel with pumpkin raisin cream cheese.", p: "", c: "sweet", v: "veg" }
+  ]},
+  { name: "TOZI Counter (Battersea)", note: "From 16 November, Electric Boulevard, Battersea Power Station.", src: "https://www.feast-magazine.co.uk/hospitality/food-drink/festive-sandwiches-arrive-at-paul-b-bagel-and-tozi-counter-in-london-66675", items: [
+    { n: "The Festive Sandwich", d: "Italian twist: confit turkey leg and roast breast, herb stuffing, sprout slaw and cranberry ketchup on seeded rye.", p: "£12", c: "sandwich" }
+  ]},
+  { name: "Honey & Co", note: "Time Out's best Christmas sandwich in London for 2026.", src: "https://www.timeout.com/london/news/best-christmas-sandwich-2026-honey-co-112626", items: [
+    { n: "Festive Focaccia Sandwich", d: "Turkey, sausage, cranberry relish and red cabbage slaw on their signature focaccia.", p: "", c: "sandwich" }
+  ]}
+];
+
+const KEY = "camryn-festive-wants";
+let wants = new Set();
+try { wants = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify([...wants])); } catch (e) {} }
+
+let view = "all", filter = "all";
+const idOf = (b, i) => (b.name + "|" + i.n).toLowerCase();
+const CAT = { sandwich: "Sandwich", drink: "Hot drink", sweet: "Bakes & sweets", hot: "Hot food" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function matches(item) {
+  if (filter === "veg") return item.v === "veg" || item.v === "vegan";
+  return filter === "all" || item.c === filter;
+}
+
+function card(b, it) {
+  const id = idOf(b, it), on = wants.has(id), src = it.src || b.src;
+  const tags = [`<span class="tag">${CAT[it.c]}</span>`];
+  if (it.v === "vegan") tags.push(`<span class="tag veg">🌱 Vegan</span>`);
+  else if (it.v === "veg") tags.push(`<span class="tag veg">🌱 Vegetarian</span>`);
+  if (it.u) tags.push(`<span class="tag unconf">Unconfirmed for 2026</span>`);
+  if (view === "mine") tags.unshift(`<span class="tag" style="background:var(--red-soft);color:var(--red)">${esc(b.name)}</span>`);
+  return `<article class="card">
+    <div class="card-top"><h3>${esc(it.n)}</h3>${it.p ? `<span class="price">${esc(it.p)}</span>` : ""}</div>
+    <p class="desc">${esc(it.d)}</p>
+    <div class="tags">${tags.join("")}</div>
+    <div class="card-foot">
+      <span class="when">${it.w ? esc(it.w) + " · " : ""}${src ? `<a class="src" href="${esc(src)}" target="_blank" rel="noopener">Source ↗</a>` : ""}</span>
+      <button class="love" data-id="${esc(id)}" aria-pressed="${on}">${on ? "❤️ Want to try" : "🤍 Want to try"}</button>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const el = document.getElementById("list");
+  let html = "", shown = 0;
+  if (view === "mine") {
+    const cards = [];
+    BRANDS.forEach(b => b.items.forEach(it => { if (wants.has(idOf(b, it)) && matches(it)) cards.push(card(b, it)); }));
+    shown = cards.length;
+    html = shown
+      ? `<p class="count">${shown} treat${shown === 1 ? "" : "s"} on your list</p><div class="grid">${cards.join("")}</div>`
+      : `<div class="empty"><big>🎁</big>${wants.size ? "Nothing on your list matches this filter." : "Your list is empty. Tap 🤍 on anything that looks good and it'll be saved here."}</div>`;
+  } else {
+    BRANDS.forEach(b => {
+      const items = b.items.filter(matches);
+      if (!items.length && !(filter === "all" && b.empty)) return;
+      shown += items.length;
+      const slug = b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      html += `<section class="brand" id="${slug}">
+        <div class="brand-head"><h2>${esc(b.name)}</h2><span class="brand-meta">${items.length ? items.length + " item" + (items.length === 1 ? "" : "s") : ""}</span></div>
+        ${b.note ? `<p class="brand-note">${esc(b.note)}</p>` : ""}
+        <div class="grid">${items.length ? items.map(it => card(b, it)).join("") : `<div class="card notice">${esc(b.empty)}</div>`}</div>
+      </section>`;
+    });
+    if (!html) html = `<div class="empty"><big>🎄</big>Nothing matches that filter.</div>`;
+  }
+  el.innerHTML = html;
+  document.getElementById("mine-count").textContent = wants.size ? `(${wants.size})` : "";
+}
+
+document.addEventListener("click", e => {
+  const love = e.target.closest(".love");
+  if (love) {
+    const id = love.dataset.id;
+    wants.has(id) ? wants.delete(id) : wants.add(id);
+    save(); render(); return;
+  }
+  const v = e.target.closest(".view-btn");
+  if (v) {
+    view = v.dataset.view;
+    document.querySelectorAll(".view-btn").forEach(b => b.setAttribute("aria-pressed", b === v));
+    render(); window.scrollTo({ top: document.querySelector(".bar").offsetTop, behavior: "smooth" }); return;
+  }
+  const c = e.target.closest(".chip");
+  if (c) {
+    filter = c.dataset.filter;
+    document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b === c));
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
