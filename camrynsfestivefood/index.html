@@ -121,6 +121,8 @@
   .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
   .when { font-size: 13px; color: var(--muted); }
   .src { font-size: 13px; font-weight: 600; }
+  .src.press { color: var(--muted); }
+  .brand-meta a { font-weight: 700; white-space: nowrap; }
   .love {
     border: 1.5px solid var(--red); background: transparent; color: var(--red);
     font: 700 14px "Nunito Sans", sans-serif; padding: 6px 12px; border-radius: 999px; cursor: pointer;
@@ -173,28 +175,30 @@
 
 <footer>
   <p><strong>Last checked 29 November 2026</strong></p>
-  <p>Ranges, prices and dates come from each brand's announcements and press coverage. They can change, vary by shop (London prices are often higher) and sell out, so check before you make a special trip.</p>
+  <p>“Menu ↗” links go to the brand’s own website. Where a brand hasn’t published its range online, “Press ↗” links to the news story it came from. Ranges, prices and dates come from those pages. They can change, vary by shop (London prices are often higher) and sell out, so check before you make a special trip.</p>
   <p>Made with ❤️ for Camryn.</p>
 </footer>
 
 <script>
-/* c: sandwich | drink | sweet | hot   v: "veg" | "vegan" | ""   u: unconfirmed */
+/* c: sandwich | drink | sweet | hot   v: "veg" | "vegan"
+   Links: it.src, else b.menu (the brand's own page), else b.src (press). */
+const SBX = "https://www.starbucks.co.uk/menu/featured";
 const BRANDS = [
-  { name: "Greggs", note: "Second wave landed in October 2026.", src: "https://www.nationalworld.com/news/greggs-full-christmas-menu-2026-festive-bake-sweet-treats-bakes-drinks-9289743", items: [
+  { name: "Greggs", note: "Second wave landed in shops 22 October 2026.", menu: "https://www.greggs.com/news/the-greggs-christmas-menu-has-dropped-and-it-s-delicious", src: "https://www.nationalworld.com/news/greggs-full-christmas-menu-2026-festive-bake-sweet-treats-bakes-drinks-9289743", items: [
     { n: "Festive Bake", d: "The cult puff-pastry bake is back with a reworked recipe (now chicken rather than turkey).", p: "£2.50", c: "hot" },
     { n: "Pigs in Blankets", d: "Back after four years: six pork sausages wrapped in smoked streaky bacon.", p: "£2.50", c: "hot" },
     { n: "Pigs Under Blankets Toastie", d: "A festive toastie take on pigs in blankets.", p: "£4.10", c: "hot" },
     { n: "Festive Feast Baguette", d: "Christmas-dinner style baguette.", p: "£4.10", c: "sandwich" },
     { n: "Festive Flatbread", d: "A seasonal hot flatbread.", p: "£3.75", c: "hot" },
-    { n: "Sweet Mince Pie Roll", d: "New: mincemeat wrapped in flaky puff pastry, sausage-roll style.", p: "from £1", c: "sweet", v: "veg" },
+    { n: "Sweet Mince Pie Roll", d: "New: mincemeat wrapped in flaky puff pastry, sausage-roll style.", p: "from £1", c: "sweet", v: "veg", src: "https://www.greggs.com/menu/product/sweet-mince-pie-roll-1003614" },
     { n: "Millionaire's Doughnut", d: "New: caramel filling, salted caramel icing and shortcake pieces.", p: "£1.50", c: "sweet" },
     { n: "White Chocolate Gingerbread Cookie", d: "New: white chocolate buttons, crystallised ginger and caramel balls.", p: "£1.70", c: "sweet" },
     { n: "Christmas Cake Slice", d: "A slice of classic fruit-laden Christmas cake.", p: "£1.50", c: "sweet" },
     { n: "Vegan Sweet Mince Pies", d: "The vegan-friendly mince pies return.", p: "", c: "sweet", v: "vegan" },
-    { n: "Hazelnut Crunch Latte", d: "Coffee with hazelnut syrup, cream and hazelnut-chocolate sprinkles.", p: "£2.85", c: "drink", src: "https://www.hellorayo.co.uk/hits-radio/world/trending-news/greggs-christmas-menu-2026" },
-    { n: "Candy Cane Mint Hot Chocolate", d: "Hot chocolate with mint syrup, cream and peppermint sugar sprinkles.", p: "", c: "drink", src: "https://www.hellorayo.co.uk/hits-radio/world/trending-news/greggs-christmas-menu-2026" }
+    { n: "Hazelnut Crunch Latte", d: "New: coffee with hazelnut syrup, cream and hazelnut-chocolate sprinkles.", p: "£2.85", c: "drink" },
+    { n: "Candy Cane Mint Hot Chocolate", d: "Hot chocolate with mint syrup, cream and peppermint sugar sprinkles.", p: "", c: "drink" }
   ]},
-  { name: "Sandwich Sandwich", note: "Christmas 2026 menu on their own site. Prices weren't listed, so check in the shop (Clerkenwell and other branches).", src: "https://sandwichsandwich.co.uk/menu/christmas-26/", items: [
+  { name: "Sandwich Sandwich", note: "Their Christmas 2026 menu (Clerkenwell and other branches). Prices aren't listed online.", menu: "https://sandwichsandwich.co.uk/menu/christmas-26/", items: [
     { n: "The Christmas Sandwich", d: "Roast turkey breast, smoked bacon, sticky pulled turkey thigh, sage & onion stuffing, crispy shallots and festive mayo. They're famously huge.", p: "", c: "sandwich" },
     { n: "Hot Christmas Sandwich", d: "The hot version, with a fried sage & onion sausage stuffing patty and cranberry sauce.", p: "", c: "hot" },
     { n: "Portobello Mushroom & Vegan Truffle Mayo", d: "Crushed portobello, braised red cabbage, sage & onion stuffing, crispy shallots, rocket and cranberry.", p: "", c: "sandwich", v: "vegan" },
@@ -202,8 +206,8 @@ const BRANDS = [
     { n: "Stuffing Balls", d: "With vegan cranberry sauce or cranberry hot honey.", p: "", c: "hot" },
     { n: "Chocolate Orange Cheesecake", d: "A festive chocolate-orange dessert.", p: "", c: "sweet" }
   ]},
-  { name: "Pret", note: "In shops until the end of December, while stocks last.", src: "https://www.pret.co.uk/en-GB/pr-jolly-good-food-pret-a-manger-unveils-its-2026-christmas-menu", items: [
-    { n: "Christmas Hot Baguette", d: "New: British chicken, herby pork stuffing, port & orange cranberry sauce and melted Grevé cheese.", p: "£6.50", c: "hot", src: "https://www.grocerygazette.co.uk/2026/11/03/pret-a-manger-unveils-christmas-menu-with-new-hot-baguette-and-chocolate-orange-drinks/" },
+  { name: "Pret", note: "In shops until the end of December, while stocks last.", menu: "https://www.pret.co.uk/en-GB/pr-jolly-good-food-pret-a-manger-unveils-its-2026-christmas-menu", items: [
+    { n: "Christmas Hot Baguette", d: "New: British chicken, herby pork stuffing, port & orange cranberry sauce and melted Grevé cheese.", p: "£6.50", c: "hot" },
     { n: "Christmas Sandwich", d: "The classic: British turkey, pork stuffing, cranberry, spinach and crispy onions. Supports The Pret Foundation.", p: "£5", c: "sandwich" },
     { n: "Christmas Baguette", d: "The festive filling in a baguette.", p: "£5.60", c: "sandwich" },
     { n: "Boxing Day Toastie", d: "Returning leftovers-style toastie.", p: "£6", c: "hot" },
@@ -216,7 +220,7 @@ const BRANDS = [
     { n: "Chocolate Pistachio Croissant Roll", d: "New flaky chocolate-pistachio roll.", p: "", c: "sweet" },
     { n: "Jolly Good Tiffin", d: "Returning festive tiffin.", p: "", c: "sweet" }
   ]},
-  { name: "M&S", note: "Festive Food on the Move. 5% of sales go to Shelter.", src: "https://www.nationalworld.com/recommended/ms-christmas-sandwiches-2026-festive-pigs-in-blankets-food-on-the-move-9292951", items: [
+  { name: "M&S", note: "Festive Food on the Move. 5% of sales go to Shelter.", menu: "https://www.marksandspencer.com/food/l/christmas-groceries-in-store/festive-food-on-the-move", items: [
     { n: "Turkey Feast Sandwich", d: "The M&S classic Christmas sandwich (gluten-free version also available).", p: "", c: "sandwich" },
     { n: "Pigs in Blankets Sandwich", d: "Pigs in blankets in sandwich form.", p: "", c: "sandwich" },
     { n: "Brie & Grape", d: "Creamy brie with grapes.", p: "", c: "sandwich", v: "veg" },
@@ -224,30 +228,31 @@ const BRANDS = [
     { n: "Festive Pesto Chicken-Cado", d: "Chicken, avocado and pesto with a festive twist.", p: "", c: "sandwich" },
     { n: "Butternut Believe It's Christmas Wrap", d: "Plant-based: butternut squash, cranberry & pine kernel stuffing, pickled red cabbage and basil pesto dressing.", p: "", c: "sandwich", v: "vegan" }
   ]},
-  { name: "Sainsbury's", note: "Sandwiches in stores from 2 November. £3.95 Meal Deal; premium items in the £5.50 deal.", src: "https://retailtimes.co.uk/seasons-gr-eatings-sainsburys-unveils-this-years-selection-of-christmas-sandwiches/", items: [
-    { n: "Turkey Feast", d: "Classic turkey Christmas sandwich.", p: "£3.40", c: "sandwich" },
-    { n: "Brie & Cranberry", d: "Brie with cranberry.", p: "£3.40", c: "sandwich", v: "veg" },
+  { name: "Sainsbury's", note: "In stores 2 November to 3 January. £3.95 Meal Deal; premium items in the £5.50 deal.", src: "https://retailtimes.co.uk/seasons-gr-eatings-sainsburys-unveils-this-years-selection-of-christmas-sandwiches/", items: [
+    { n: "Turkey Feast", d: "Classic turkey Christmas sandwich.", p: "£3.40", c: "sandwich", src: "https://www.sainsburys.co.uk/groceries/product/sainsburys-turkey-feast" },
+    { n: "Brie & Cranberry", d: "Brie with cranberry.", p: "£3.40", c: "sandwich", v: "veg", src: "https://www.sainsburys.co.uk/groceries/product/sainsburys-brie-cranberry-sandwich" },
+    { n: "Christmas Cracker Club", d: "A festive club sandwich.", p: "£3.50", c: "sandwich", src: "https://www.sainsburys.co.uk/groceries/product/sainsburys-christmas-cracker-club-sandwich" },
     { n: "Pigs Under Blanket", d: "Pigs in blankets sandwich.", p: "£3.40", c: "sandwich" },
     { n: "Christmas Stuffing Wrap", d: "Festive stuffing wrap.", p: "£3.40", c: "sandwich" },
-    { n: "Christmas Cracker Club", d: "A festive club sandwich.", p: "£3.50", c: "sandwich" },
     { n: "Smoked Salmon & Cream Cheese", d: "Festive smoked salmon sandwich.", p: "£3.40", c: "sandwich" },
-    { n: "Apple Crumble Sandwich", d: "From 30 Nov: green apple, crème fraîche, apple compote, granola crumble and salted caramel in sweet brioche. A Meal Deal snack.", p: "£1.85", c: "sweet", v: "veg", w: "From 30 Nov" }
+    { n: "Festive Ham Hock on Onion Bread", d: "Taste the Difference premium sandwich, in the £5.50 deal.", p: "", c: "sandwich", src: "https://www.sainsburys.co.uk/groceries/product/sainsburys-festive-ham-hock-on-onion-bread-sandwich-taste-the-difference" },
+    { n: "Apple Crumble Sandwich", d: "Green apple, crème fraîche, apple compote, granola crumble and salted caramel in sweet brioche. A Meal Deal snack.", p: "£1.85", c: "sweet", v: "veg", w: "From 30 Nov" }
   ]},
   { name: "Tesco", note: "On sale from 12 October. Festive Meal Deal £3.85 with Clubcard; Premium £5.50 with Clubcard.", src: "https://www.grocerygazette.co.uk/2026/10/06/tesco-launches-festive-meal-deal-range/", items: [
-    { n: "Fully Loaded Chicken, Stuffing, Red Cabbage & Cranberry", d: "New headline sandwich with braised red cabbage and cranberry sauce.", p: "", c: "sandwich" },
-    { n: "Christmas Triple Sandwich", d: "New three-way festive pack.", p: "", c: "sandwich" },
+    { n: "Fully Loaded Chicken, Stuffing, Red Cabbage & Cranberry", d: "New headline sandwich on sage & onion bread with smoked bacon, rosemary gravy mayo, cranberry and braised red cabbage.", p: "£4.50", c: "sandwich", src: "https://www.tesco.com/shop/en-GB/products/330754223" },
+    { n: "Christmas Triple Sandwich", d: "Three layers: chicken & stuffing with cranberry, Red Leicester & chutney, and a pork-pie style layer with piccalilli.", p: "£3.50", c: "sandwich", src: "https://www.tesco.com/shop/en-GB/products/330754202" },
+    { n: "Plant Chef Festive Feast Wrap", d: "Plant-based bacon, parsnips, roast carrots, sage & onion stuffing, cranberries and vegan gravy mayo.", p: "£3.25", c: "sandwich", v: "vegan", src: "https://www.tesco.com/shop/en-GB/products/322066101" },
     { n: "Pork Meatball Wrap", d: "New: pork meatballs with smoky sage & onion mayo.", p: "", c: "sandwich" },
     { n: "Turkey Pastrami Panettone-Style Roll", d: "New: turkey pastrami, Emmental and pickled red slaw in a panettone-style roll.", p: "", c: "sandwich" },
-    { n: "Plant Chef Festive Feast Wrap", d: "Plant-based bacon, parsnips, roast carrots, sage & onion stuffing, cranberries and vegan gravy mayo.", p: "£3.25", c: "sandwich", v: "vegan", src: "https://www.tesco.com/shop/en-GB/products/322066101" },
     { n: "Chicken, Brie, Bacon & Cranberry Caesar Salad", d: "New festive salad.", p: "", c: "sandwich" },
     { n: "Cinnamon Bun Overnight Oats", d: "New meal-deal snack.", p: "", c: "sweet", v: "veg" }
   ]},
   { name: "Waitrose", note: "", src: "https://www.hot-dinners.com/Features/Hot-Dinners-recommends/best-christmas-sandwiches-london-uk", items: [
-    { n: "No.1 Roasted Italian Porchetta Ciabatta", d: "New turkey-free option: roast porchetta, ricotta, pesto, cabbage & apple slaw and rocket.", p: "£4.95", c: "sandwich" },
-    { n: "Merry Club'mas Sandwich", d: "Back for 2026: festive club with gravy mayo.", p: "", c: "sandwich" }
+    { n: "Merry Club'mas Sandwich", d: "Chicken, bacon and Cheddar club with mulled-wine cabbage and chilli relish.", p: "£4.60", c: "sandwich", src: "https://www.waitrose.com/ecom/products/waitrose-christmas-merry-clubmas-sandwich/902400-1-2" },
+    { n: "No.1 Roasted Italian Porchetta Ciabatta", d: "New turkey-free option: roast porchetta, ricotta, pesto, cabbage & apple slaw and rocket.", p: "£4.95", c: "sandwich" }
   ]},
-  { name: "Co-op", note: "Core festive sandwiches from 21 Oct; two new premium ones from 2 Dec. Meal deal £3.85 for members. Proceeds support Barnardo's. Individual 2026 names weren't published in what I could find.", src: "https://www.london-now.co.uk/news/national/uk-today/26642464.co-op-launches-new-christmas-sandwiches-3-85-meal-deal/", items: [
-    { n: "Christmas sandwiches (4 returning)", d: "Four returning festive favourites in the lunchtime meal deal.", p: "£3.60", c: "sandwich" },
+  { name: "Co-op", note: "Core festive sandwiches from 21 Oct; two new premium ones from 2 Dec. Meal deal £3.85 for members. Proceeds support Barnardo's.", menu: "https://www.coop.co.uk/products/christmas/sandwiches", src: "https://www.london-now.co.uk/news/national/uk-today/26642464.co-op-launches-new-christmas-sandwiches-3-85-meal-deal/", items: [
+    { n: "Christmas sandwiches (4 returning)", d: "Four returning festive favourites in the lunchtime meal deal. See Co-op's page for this year's fillings.", p: "£3.60", c: "sandwich" },
     { n: "New premium Christmas sandwiches", d: "Two new premium festive sandwiches, in the £5.50 Premium Meal Deal.", p: "£4.75", c: "sandwich", w: "From 2 Dec" }
   ]},
   { name: "Boots meal deal", note: "In the Boots Meal Deal: £4.99 with Advantage Card in London (£5.25 without).", src: "https://retailtimes.co.uk/boots-launches-new-christmas-and-premium-meal-deal-range/", items: [
@@ -258,72 +263,97 @@ const BRANDS = [
     { n: "Christmas Prawn Cocktail", d: "Prawn cocktail sandwich.", p: "", c: "sandwich" },
     { n: "Gluten Free Chicken, Stuffing & Cranberry", d: "Gluten-free festive sandwich.", p: "", c: "sandwich" }
   ]},
-  { name: "GAIL's", note: "Launched 5 November.", src: "https://www.refreshmentmag.com/news/gail-s-launches-2026-christmas-menu-with-white-chocolate-drinks-and-new-bakes", items: [
+  { name: "GAIL's", note: "Launched 5 November.", menu: "https://gails.com/pages/menu", items: [
     { n: "Turkey & Swiss Cheese Sandwich", d: "Reworked: shredded turkey in a cream bun with bacon jam and chipotle mayo.", p: "", c: "sandwich" },
     { n: "Turkey Hand Pie", d: "Reworked: pulled turkey, caramelised onions and spiced redcurrant glaze.", p: "", c: "hot" },
     { n: "Cavolo Nero, Garlic & Pesto Bun", d: "New: brioche with cavolo nero, pecan pesto, ricotta and Gruyère.", p: "£5.50", c: "sweet", v: "veg" },
     { n: "Sticky Toffee Madeleines", d: "New: spiced date batter tossed in butterscotch sauce.", p: "£2", c: "sweet", v: "veg" },
-    { n: "Mince Pie", d: "Returning classic (£13 a box).", p: "£3", c: "sweet", v: "veg", src: "https://hal.news/news/gails-christmas-menu-2026/" },
-    { n: "Christmas Bun", d: "Returning festive bun.", p: "£4.60", c: "sweet", v: "veg", src: "https://hal.news/news/gails-christmas-menu-2026/" },
-    { n: "Panettone Slice", d: "Returning.", p: "£4.50", c: "sweet", v: "veg", src: "https://hal.news/news/gails-christmas-menu-2026/" },
-    { n: "Iced Penguins", d: "The returning iced penguin biscuits.", p: "£2.90", c: "sweet", v: "veg", src: "https://hal.news/news/gails-christmas-menu-2026/" },
+    { n: "Mince Pie", d: "Returning classic (£13 a box).", p: "£3", c: "sweet", v: "veg" },
+    { n: "Christmas Bun", d: "Returning festive bun.", p: "£4.60", c: "sweet", v: "veg" },
+    { n: "Panettone Slice", d: "Returning.", p: "£4.50", c: "sweet", v: "veg" },
+    { n: "Iced Penguins", d: "The returning iced penguin biscuits.", p: "£2.90", c: "sweet", v: "veg" },
     { n: "Salted White Hot Chocolate", d: "New, made with a white chocolate syrup from Xoco cocoa butter.", p: "", c: "drink" },
     { n: "White Chocolate Mocha", d: "New white chocolate coffee.", p: "", c: "drink" },
     { n: "White Chocolate Matcha", d: "New white chocolate matcha latte.", p: "", c: "drink" }
   ]},
-  { name: "Costa", note: "Launched 22 October 2026, while stocks last.", src: "https://www.foodbible.com/news/uk-food/costa-coffee-christmas-menu-2026-drinks-food-724529-20261020", items: [
+  { name: "Costa", note: "Launched 22 October 2026, while stocks last.", menu: "https://www.costa.co.uk/press/press-releases/costa-coffee-unwraps-festive-2026-menu-every-christmas-catch-up", items: [
     { n: "Golden Hazel Latte with Ferrero Rocher", d: "New: latte with chocolate whip and hazelnut crumbs.", p: "£4.95", c: "drink" },
-    { n: "Ultimate Yule Brownie Hot Chocolate", d: "New brownie-inspired hot chocolate (also as a latte, £4.55).", p: "£4.70", c: "drink" },
+    { n: "Ultimate Yule Brownie Hot Chocolate", d: "New brownie-inspired hot chocolate (also as a latte).", p: "£4.70", c: "drink", src: "https://www.costa.co.uk/menu/ultimate-yule-brownie-hot-chocolate" },
     { n: "Gingerbread Latte", d: "Returning favourite.", p: "£4.55", c: "drink" },
+    { n: "Caramel Nutcracker Latte", d: "Returning, hot or iced.", p: "", c: "drink", src: "https://www.costa.co.uk/menu/caramel-nutcracker-latte" },
+    { n: "Terry's Chocolate Orange Hot Chocolate", d: "Returning favourite.", p: "", c: "drink" },
     { n: "Festive Feast Toastie", d: "Returning: all the trimmings in a toastie.", p: "£5.35", c: "hot" },
     { n: "Brie, Bacon & Cranberry Panini", d: "Returning.", p: "£5.50", c: "hot" },
-    { n: "Pigs in Blankets 'Nduja Mac & Cheese", d: "New, spicy and cosy.", p: "£7.50", c: "hot" },
+    { n: "Pigs in Blankets 'Nduja Mac & Cheese", d: "New: finished with a hot cheese crumb and pigs in blankets.", p: "£7.50", c: "hot" },
     { n: "Festive Flatbread", d: "New seasonal flatbread.", p: "£5.55", c: "hot" },
     { n: "Terry's Chocolate Orange Muffin", d: "Chocolate-orange muffin.", p: "£3.10", c: "sweet" },
     { n: "Iced Penguin Gingerbread Biscuit", d: "Cute iced gingerbread penguin.", p: "£2.30", c: "sweet" },
     { n: "All-Butter Mince Pie", d: "Classic mince pie (gluten-free mince tart also available).", p: "£2.40", c: "sweet", v: "veg" }
   ]},
-  { name: "Starbucks", note: "Red Cups and the menu landed nationwide on 5 November.", src: "https://vergemagazine.co.uk/starbucks-uk-unveils-christmas-2026-menu-with-new-peppermint-drinks-festive-food-and-holiday-cold-cups/", items: [
-    { n: "Peppermint Mocha", d: "The US favourite takes centre stage in the UK. Hot or iced.", p: "from £5.40", c: "drink" },
-    { n: "Peppermint Hot Chocolate", d: "Peppermint-spiked hot chocolate.", p: "from £5.40", c: "drink" },
+  { name: "Starbucks", note: "Red Cups and the menu landed nationwide on 5 November.", menu: SBX, items: [
+    { n: "Peppermint Mocha", d: "Espresso, milk, peppermint syrup and mocha, with whipped cream and peppermint sugar sprinkles. Hot or iced.", p: "from £5.40", c: "drink", src: "https://www.starbucks.co.uk/menu/product/422107" },
+    { n: "Peppermint White Hot Chocolate", d: "New peppermint white hot chocolate.", p: "", c: "drink" },
     { n: "Toffee Nut Latte", d: "Returning favourite.", p: "", c: "drink" },
     { n: "Gingerbread Latte", d: "Returning favourite.", p: "", c: "drink" },
-    { n: "Eggnog Latte", d: "Returning favourite.", p: "", c: "drink" },
-    { n: "Festive Deli Flatbread", d: "New: roast turkey, sage & onion stuffing, maple bacon, gravy, cranberry and spinach on sourdough.", p: "£6.15", c: "hot", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
-    { n: "Festive Feast Toastie", d: "Returning festive toastie.", p: "£6.40", c: "hot", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
-    { n: "Sticky Toffee Pecan Cake", d: "New.", p: "£4.50", c: "sweet", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
-    { n: "Chocolate Orange Cake Cube", d: "New.", p: "£4.50", c: "sweet", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
-    { n: "Christmas Tree Brownie", d: "New.", p: "£3.90", c: "sweet", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" },
-    { n: "Reindeer Cake Pop", d: "New.", p: "£3.05", c: "sweet", src: "https://www.dayoutwiththekids.co.uk/hub/things-to-do/food-and-drink/starbucks-festive-menu-2026" }
+    { n: "Festive Deli Flatbread", d: "New: roast turkey, sage & onion stuffing, maple bacon, gravy, cranberry and spinach on sourdough.", p: "£6.15", c: "hot" },
+    { n: "Festive Feast Toastie", d: "Returning festive toastie.", p: "£6.40", c: "hot" },
+    { n: "Pigs Under Blanket Roll", d: "Festive sausage-and-bacon roll.", p: "", c: "hot" },
+    { n: "Red Velvet Scroll", d: "New.", p: "£4.50", c: "sweet" },
+    { n: "Christmas Tree Brownie", d: "New.", p: "£3.90", c: "sweet" },
+    { n: "Reindeer Cake Pop", d: "New.", p: "£3.05", c: "sweet" }
   ]},
-  { name: "Caffè Nero", note: "Launched 4 November.", src: "https://vergemagazine.co.uk/caffe-nero-unveils-christmas-menu-2026-with-new-billionaires-snowflake-and-praline-flat-white/", items: [
-    { n: "Praline Flat White", d: "New 8oz drink: espresso with brown sugar and hazelnut flavours.", p: "£4.45", c: "drink" },
+  { name: "Caffè Nero", note: "Launched 4 November.", menu: "https://www.caffenero.com/uk", items: [
+    { n: "Praline Flat White", d: "New 8oz drink: espresso with brown sugar and hazelnut flavours.", p: "£4.45", c: "drink", src: "https://www.caffenero.com/uk/menu/coffee" },
     { n: "Salted Caramel & Orange Hot Chocolate", d: "New: topped with whipped cream, chocolate dusting and caramel drizzle.", p: "£4.65", c: "drink" },
-    { n: "Gingerbread Latte", d: "Returning bestseller with cream and cinnamon.", p: "", c: "drink" },
-    { n: "Tiramisu Latte", d: "Returning favourite.", p: "", c: "drink" },
+    { n: "Gingerbread Latte", d: "Returning bestseller with cream and cinnamon.", p: "", c: "drink", src: "https://www.caffenero.com/uk/menu/coffee" },
+    { n: "Tiramisu Latte", d: "Returning favourite.", p: "", c: "drink", src: "https://www.caffenero.com/uk/menu/coffee" },
     { n: "Billionaires Snowflake", d: "New gold-dusted cheesecake, the star of the menu.", p: "£4.25", c: "sweet" },
     { n: "Porchetta & Balsamic Onion Chutney Flatbread", d: "New: porchetta, balsamic onion chutney and melted mozzarella.", p: "£6.45", c: "hot" },
-    { n: "Pigs Under Blankets Panini", d: "Returning.", p: "", c: "hot", src: "https://retailtimes.co.uk/caffe-nero-unveils-christmas-menu-available-4th-november/" },
-    { n: "Veggie Festive Feast Panini", d: "Returning vegetarian festive panini.", p: "", c: "hot", v: "veg", src: "https://retailtimes.co.uk/caffe-nero-unveils-christmas-menu-available-4th-november/" },
-    { n: "Morello Cherry & Pistachio Cake", d: "New.", p: "", c: "sweet", src: "https://retailtimes.co.uk/caffe-nero-unveils-christmas-menu-available-4th-november/" }
+    { n: "Festive Sausage Roll", d: "Seasonal sausage roll.", p: "", c: "hot" },
+    { n: "Pigs Under Blankets Panini", d: "Returning.", p: "", c: "hot" },
+    { n: "Veggie Festive Feast Panini", d: "Returning vegetarian festive panini.", p: "", c: "hot", v: "veg" },
+    { n: "Morello Cherry & Pistachio Cake", d: "New.", p: "", c: "sweet" }
   ]},
-  { name: "LEON (“NOEL”)", note: "From 11 November until Christmas Eve.", src: "https://vergemagazine.co.uk/leon-unveils-christmas-2026-menu-with-festive-wrap-sando-claus-and-returning-christmas-party-curry/", items: [
-    { n: "Christmas Party Curry", d: "The festive curry returns.", p: "", c: "hot" },
-    { n: "The Christmas Wrap", d: "New festive wrap.", p: "", c: "sandwich" },
-    { n: "Sando Claus", d: "Festive breakfast sandwich.", p: "", c: "hot" },
+  { name: "LEON (“NOEL”)", note: "From 11 November until Christmas Eve.", menu: "https://leon.co/", items: [
+    { n: "Christmas Party Curry", d: "Returning: roast turkey curry in coconut with carrots and parsnips over brown rice.", p: "", c: "hot", src: "https://leon.co/menu/christmas-party-curry/" },
+    { n: "The Christmas Wrap", d: "“Your Christmas, wrapped.”", p: "", c: "sandwich", src: "https://leon.co/menu/the-christmas-wrap/" },
+    { n: "Sando Claus", d: "Festive breakfast sandwich (breakfast menu, until 11am).", p: "", c: "hot", src: "https://leon.co/menu/breakfast/" },
     { n: "White Chocolate & Cranberry Matcha Latte", d: "Hot or iced.", p: "", c: "drink" },
     { n: "Honey Hojicha", d: "Roasted green tea with LEON's turmeric honey. Hot or iced.", p: "", c: "drink" }
   ]},
-  { name: "PAUL", note: "18 November to 4 January at all London shops (prices a touch higher at St Pancras and Three Quays).", src: "https://www.feast-magazine.co.uk/hospitality/food-drink/paul-launches-le-noel-turkey-and-le-noel-brie-christmas-sandwiches-from-18-november-66641", items: [
+  { name: "PAUL", note: "18 November to 4 January at all London shops (prices a touch higher at St Pancras and Three Quays). Platters of 24 for £44.95 too.", menu: "https://www.paul-uk.com/order-online/christmas-2026", items: [
     { n: "Le Noël Turkey", d: "Cranberry, sage & onion baguette with turkey, streaky bacon and horseradish rainbow slaw.", p: "£7.50", c: "sandwich", w: "18 Nov – 4 Jan" },
     { n: "Le Noël Brie", d: "Same baguette with brie, mince pie chutney, sliced pear and walnuts.", p: "£7.10", c: "sandwich", v: "veg", w: "18 Nov – 4 Jan" }
   ]},
   { name: "Joe & the Juice", note: "4 November 2026 to 5 January 2027.", src: "https://retailtimes.co.uk/joe-the-juice-debuts-improved-joe-ho-ho-christmas-sandwich/", items: [
     { n: "JOE HO HO", d: "Improved recipe: turkey, mushroom gravy dressing, red cabbage ketchup, slaw, crispy sage shallots and rocket on rye.", p: "", c: "sandwich", w: "Until 5 Jan" }
   ]},
-  { name: "itsu", note: "", items: [], empty: "No official 2026 festive launch found. A \u201cFestive Bento\u201d sushi box (£15.35) shows on delivery menus, but I couldn't confirm it's this year's range, so check the app." },
-  { name: "Wasabi", note: "", items: [], empty: "No Wasabi festive specials announced for 2026 that I could find." },
-  { name: "Black Sheep Coffee", note: "", items: [], empty: "The UK 2026 Christmas menu wasn't confirmed when I checked (last year's was gingerbread lattes and a brie & cranberry ciabatta), so nothing is listed." },
+  { name: "Farmer J", note: "At all London Farms. Healthy-ish lunch with a Christmas dinner twist.", menu: "https://www.farmerj.com/", items: [
+    { n: "J's Christmas Dinner Fieldtray", d: "Farmer's grains, amba chicken with green tahini, seasonal mac 'n' cheese with broccoli & kale, miso tahini maple sprouts and pickled red onion.", p: "", c: "hot" },
+    { n: "Truffle & Mushroom Mac", d: "Festive mac and cheese, until Christmas.", p: "", c: "hot" },
+    { n: "Mini Tiramisu Pots", d: "Until Christmas at London Farms (not Piccadilly).", p: "", c: "sweet" }
+  ]},
+  { name: "Dishoom", note: "Christmas Feast for groups of 4+, 16 Nov – 24 Dec, lunch & dinner. Smaller groups get Christmas specials alongside the All-Day menu.", menu: "https://www.dishoom.com/christmas", items: [
+    { n: "Christmas Feast", d: "Bombay-inspired festive feast with spiced slow-cooked centrepieces and all the trimmings. Book ahead.", p: "£49.50 pp", c: "hot", w: "16 Nov – 24 Dec" }
+  ]},
+  { name: "PizzaExpress", note: "Festive Lunch Deal: any main and a drink for £12, weekdays 3 Nov – 11 Dec.", menu: "https://www.pizzaexpress.com/christmas", items: [
+    { n: "Festive Lunch Deal", d: "Any main and a drink, weekday lunchtimes.", p: "£12", c: "hot", w: "Weekdays to 11 Dec", src: "https://www.pizzaexpress.com/festive-lunch" },
+    { n: "Dough Balls in Blankets", d: "Dough balls in crispy pancetta blankets with caramelised onion chutney to dip.", p: "", c: "hot" },
+    { n: "Christmas Crackler Pizza", d: "New: slow-cooked pulled pork and crackling.", p: "", c: "hot" },
+    { n: "Festive Five Cheese Pizza", d: "Five cheeses, topped with burrata.", p: "", c: "hot" },
+    { n: "Cracking Christmas Brownie", d: "Returning, with chocolate sauce and ice cream.", p: "", c: "sweet" }
+  ]},
+  { name: "Honest Burgers", note: "3 November 2026 to 4 January 2027. Walk-ins welcome.", menu: "https://www.honestburgers.co.uk/menus/", items: [
+    { n: "Ultimate Christmas Burger", d: "Their biggest-ever Christmas burger (veggie, vegan and gluten-free versions available).", p: "", c: "hot" },
+    { n: "Christmas Wings", d: "Tossed in cranberry sriracha with stuffing mayo, crispy onions and chives.", p: "", c: "hot" },
+    { n: "Christmas Day Loaded Chips", d: "Festive loaded chips.", p: "", c: "hot" },
+    { n: "Turkey Curry Loaded Chips", d: "Boxing-Day style curry chips.", p: "", c: "hot" }
+  ]},
+  { name: "Mondo Sando", note: "At Cafe Mondo, Mondo at The Grove House Tavern and Mondo To Go. Runner-up in Time Out's 2026 Christmas sandwich test.", src: "https://londontheinside.com/the-best-christmas-sandwiches/", items: [
+    { n: "Kringle Club", d: "Crispy-skin chicken thigh, Brussels sprout kimchi, sausage & apricot stuffing and gochujang-cranberry hot sauce, with a pot of gravy.", p: "£14", c: "sandwich" },
+    { n: "The Not Roast", d: "New plant-based festive sandwich.", p: "", c: "sandwich", v: "vegan" },
+    { n: "The Christmas Combo", d: "New, with house-sliced turkey.", p: "", c: "sandwich" }
+  ]},
   { name: "B Bagel", note: "Walk-ins only.", src: "https://www.feast-magazine.co.uk/hospitality/food-drink/festive-sandwiches-arrive-at-paul-b-bagel-and-tozi-counter-in-london-66675", items: [
     { n: "Holly Jolly Bagel", d: "Slow-roasted butter turkey, spiced red cabbage, spinach, mayo, festive bagel crumb and cranberry.", p: "from £10.50", c: "sandwich" },
     { n: "Tinsel Tofu", d: "The vegan festive bagel.", p: "", c: "sandwich", v: "vegan" },
@@ -334,7 +364,10 @@ const BRANDS = [
   ]},
   { name: "Honey & Co", note: "Time Out's best Christmas sandwich in London for 2026.", src: "https://www.timeout.com/london/news/best-christmas-sandwich-2026-honey-co-112626", items: [
     { n: "Festive Focaccia Sandwich", d: "Turkey, sausage, cranberry relish and red cabbage slaw on their signature focaccia.", p: "", c: "sandwich" }
-  ]}
+  ]},
+  { name: "itsu", note: "", items: [], empty: "No official 2026 festive launch found. A “Festive Bento” sushi box shows on delivery apps, but I couldn't confirm it's this year's range, so check the itsu app." },
+  { name: "Wasabi", note: "", items: [], empty: "No Wasabi festive specials announced for 2026 that I could find." },
+  { name: "Black Sheep Coffee", note: "", items: [], empty: "The UK 2026 Christmas menu wasn't confirmed when I checked, so nothing is listed." }
 ];
 
 const KEY = "camryn-festive-wants";
@@ -367,8 +400,13 @@ function matches(item) {
   return filter === "all" || item.c === filter;
 }
 
+const OFFICIAL = ["greggs.com", "sandwichsandwich.co.uk", "pret.co.uk", "marksandspencer.com", "sainsburys.co.uk", "tesco.com", "waitrose.com", "coop.co.uk", "boots-uk.com", "gails.com", "costa.co.uk", "starbucks.co.uk", "caffenero.com", "leon.co", "paul-uk.com", "joejuice.com", "farmerj.com", "dishoom.com", "pizzaexpress.com", "honestburgers.co.uk"];
+function isOfficial(url) {
+  try { const h = new URL(url).hostname.replace(/^www\./, ""); return OFFICIAL.some(d => h === d || h.endsWith("." + d)); } catch (e) { return false; }
+}
+
 function card(b, it) {
-  const id = idOf(b, it), on = wants.has(id), src = it.src || b.src;
+  const id = idOf(b, it), on = wants.has(id), src = it.src || b.menu || b.src, off = isOfficial(src);
   const tags = [`<span class="tag">${CAT[it.c]}</span>`];
   if (it.v === "vegan") tags.push(`<span class="tag veg">🌱 Vegan</span>`);
   else if (it.v === "veg") tags.push(`<span class="tag veg">🌱 Vegetarian</span>`);
@@ -379,7 +417,7 @@ function card(b, it) {
     <p class="desc">${esc(it.d)}</p>
     <div class="tags">${tags.join("")}</div>
     <div class="card-foot">
-      <span class="when">${it.w ? esc(it.w) + " · " : ""}${src ? `<a class="src" href="${esc(src)}" target="_blank" rel="noopener">Source ↗</a>` : ""}</span>
+      <span class="when">${it.w ? esc(it.w) + " · " : ""}${src ? `<a class="src${off ? "" : " press"}" href="${esc(src)}" target="_blank" rel="noopener">${off ? "Menu ↗" : "Press ↗"}</a>` : ""}</span>
       <button class="love" data-id="${esc(id)}" aria-pressed="${on}">${on ? "❤️ Want to try" : "🤍 Want to try"}</button>
     </div>
   </article>`;
@@ -402,7 +440,7 @@ function render() {
       shown += items.length;
       const slug = b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       html += `<section class="brand" id="${slug}">
-        <div class="brand-head"><h2>${esc(b.name)}</h2><span class="brand-meta">${items.length ? items.length + " item" + (items.length === 1 ? "" : "s") : ""}</span></div>
+        <div class="brand-head"><h2>${esc(b.name)}</h2><span class="brand-meta">${items.length ? items.length + " item" + (items.length === 1 ? "" : "s") : ""}${b.menu ? ` · <a href="${esc(b.menu)}" target="_blank" rel="noopener">Official menu ↗</a>` : ""}</span></div>
         ${b.note ? `<p class="brand-note">${esc(b.note)}</p>` : ""}
         <div class="grid">${items.length ? items.map(it => card(b, it)).join("") : `<div class="card notice">${esc(b.empty)}</div>`}</div>
       </section>`;
