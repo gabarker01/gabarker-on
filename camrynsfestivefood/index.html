@@ -91,6 +91,9 @@
     white-space: nowrap;
   }
   .chip[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+  .chip.diet { border-color: var(--veg); color: var(--veg); }
+  .chip.diet[aria-pressed="true"] { background: var(--veg); border-color: var(--veg); color: #fff; }
+  .chip-sep { flex: none; width: 1px; background: var(--line); margin: 4px 2px; }
 
   /* Sections */
   main { padding: 8px 0 24px; }
@@ -154,12 +157,14 @@
       </select>
     </div>
     <div class="chips" role="group" aria-label="Filter">
+      <button class="chip diet" data-diet="veg" aria-pressed="false">🌱 Vegetarian</button>
+      <button class="chip diet" data-diet="vegan" aria-pressed="false">🌿 Vegan</button>
+      <span class="chip-sep" aria-hidden="true"></span>
       <button class="chip" data-filter="all" aria-pressed="true">Everything</button>
       <button class="chip" data-filter="sandwich" aria-pressed="false">🥪 Sandwiches</button>
       <button class="chip" data-filter="drink" aria-pressed="false">☕ Hot drinks</button>
       <button class="chip" data-filter="sweet" aria-pressed="false">🍪 Bakes &amp; sweets</button>
       <button class="chip" data-filter="hot" aria-pressed="false">🔥 Hot food</button>
-      <button class="chip" data-filter="veg" aria-pressed="false">🌱 Vegetarian/Vegan</button>
     </div>
   </div>
 </div>
@@ -337,7 +342,7 @@ let wants = new Set();
 try { wants = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify([...wants])); } catch (e) {} }
 
-let view = "all", filter = "all", shop = "all";
+let view = "all", filter = "all", shop = "all", diet = "any";
 const shopOK = b => shop === "all" || b.name === shop;
 const shopSel = document.getElementById("shop");
 BRANDS.forEach(b => {
@@ -357,7 +362,8 @@ const CAT = { sandwich: "Sandwich", drink: "Hot drink", sweet: "Bakes & sweets",
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function matches(item) {
-  if (filter === "veg") return item.v === "veg" || item.v === "vegan";
+  if (diet === "veg" && item.v !== "veg" && item.v !== "vegan") return false;
+  if (diet === "vegan" && item.v !== "vegan") return false;
   return filter === "all" || item.c === filter;
 }
 
@@ -392,7 +398,7 @@ function render() {
   } else {
     BRANDS.filter(shopOK).forEach(b => {
       const items = b.items.filter(matches);
-      if (!items.length && !(filter === "all" && b.empty)) return;
+      if (!items.length && !(filter === "all" && diet === "any" && b.empty)) return;
       shown += items.length;
       const slug = b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       html += `<section class="brand" id="${slug}">
@@ -420,10 +426,16 @@ document.addEventListener("click", e => {
     document.querySelectorAll(".view-btn").forEach(b => b.setAttribute("aria-pressed", b === v));
     render(); window.scrollTo({ top: document.querySelector(".hero").offsetHeight, behavior: "smooth" }); return;
   }
-  const c = e.target.closest(".chip");
+  const d = e.target.closest(".chip[data-diet]");
+  if (d) {
+    diet = diet === d.dataset.diet ? "any" : d.dataset.diet;
+    document.querySelectorAll(".chip[data-diet]").forEach(b => b.setAttribute("aria-pressed", b.dataset.diet === diet));
+    render(); return;
+  }
+  const c = e.target.closest(".chip[data-filter]");
   if (c) {
     filter = c.dataset.filter;
-    document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b === c));
+    document.querySelectorAll(".chip[data-filter]").forEach(b => b.setAttribute("aria-pressed", b === c));
     render();
   }
 });
