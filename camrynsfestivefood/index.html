@@ -68,6 +68,18 @@
     font: 700 15px "Nunito Sans", sans-serif; padding: 8px 10px; border-radius: 999px; cursor: pointer;
   }
   .view-btn[aria-pressed="true"] { background: var(--green); color: var(--cream); }
+  .shop-row { position: relative; padding: 2px 0 4px; }
+  .shop-row::after {
+    content: "▾"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--green); pointer-events: none; font-size: 14px;
+  }
+  .shop {
+    width: 100%; appearance: none; -webkit-appearance: none;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font: 600 15px "Nunito Sans", sans-serif; padding: 8px 36px 8px 14px; border-radius: 12px; cursor: pointer;
+  }
+  .shop.active { border-color: var(--green); background: var(--green); color: var(--cream); }
+  .shop-row:has(.shop.active)::after { color: var(--cream); }
   .chips {
     display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none;
     margin: 0 -16px; padding-left: 16px; padding-right: 16px;
@@ -135,6 +147,11 @@
     <div class="views" role="group" aria-label="View">
       <button class="view-btn" data-view="all" aria-pressed="true">All treats</button>
       <button class="view-btn" data-view="mine" aria-pressed="false">❤️ My list <span id="mine-count"></span></button>
+    </div>
+    <div class="shop-row">
+      <select class="shop" id="shop" aria-label="Filter by shop">
+        <option value="all">🛍️ All shops</option>
+      </select>
     </div>
     <div class="chips" role="group" aria-label="Filter">
       <button class="chip" data-filter="all" aria-pressed="true">Everything</button>
@@ -320,7 +337,21 @@ let wants = new Set();
 try { wants = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify([...wants])); } catch (e) {} }
 
-let view = "all", filter = "all";
+let view = "all", filter = "all", shop = "all";
+const shopOK = b => shop === "all" || b.name === shop;
+const shopSel = document.getElementById("shop");
+BRANDS.forEach(b => {
+  const o = document.createElement("option");
+  o.value = b.name;
+  o.textContent = b.name + (b.items.length ? ` (${b.items.length})` : "");
+  shopSel.appendChild(o);
+});
+shopSel.addEventListener("change", () => {
+  shop = shopSel.value;
+  shopSel.classList.toggle("active", shop !== "all");
+  render();
+  window.scrollTo({ top: document.querySelector(".hero").offsetHeight, behavior: "smooth" });
+});
 const idOf = (b, i) => (b.name + "|" + i.n).toLowerCase();
 const CAT = { sandwich: "Sandwich", drink: "Hot drink", sweet: "Bakes & sweets", hot: "Hot food" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -353,13 +384,13 @@ function render() {
   let html = "", shown = 0;
   if (view === "mine") {
     const cards = [];
-    BRANDS.forEach(b => b.items.forEach(it => { if (wants.has(idOf(b, it)) && matches(it)) cards.push(card(b, it)); }));
+    BRANDS.filter(shopOK).forEach(b => b.items.forEach(it => { if (wants.has(idOf(b, it)) && matches(it)) cards.push(card(b, it)); }));
     shown = cards.length;
     html = shown
       ? `<p class="count">${shown} treat${shown === 1 ? "" : "s"} on your list</p><div class="grid">${cards.join("")}</div>`
       : `<div class="empty"><big>🎁</big>${wants.size ? "Nothing on your list matches this filter." : "Your list is empty. Tap 🤍 on anything that looks good and it'll be saved here."}</div>`;
   } else {
-    BRANDS.forEach(b => {
+    BRANDS.filter(shopOK).forEach(b => {
       const items = b.items.filter(matches);
       if (!items.length && !(filter === "all" && b.empty)) return;
       shown += items.length;
@@ -387,7 +418,7 @@ document.addEventListener("click", e => {
   if (v) {
     view = v.dataset.view;
     document.querySelectorAll(".view-btn").forEach(b => b.setAttribute("aria-pressed", b === v));
-    render(); window.scrollTo({ top: document.querySelector(".bar").offsetTop, behavior: "smooth" }); return;
+    render(); window.scrollTo({ top: document.querySelector(".hero").offsetHeight, behavior: "smooth" }); return;
   }
   const c = e.target.closest(".chip");
   if (c) {
