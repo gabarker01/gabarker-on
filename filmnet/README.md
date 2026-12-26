@@ -11,6 +11,7 @@ index.html, css/, js/   the page
   js/maths.js           all the arithmetic (also run by tests/filmnet.test.mjs)
   js/scene.js           the galaxy and the mix arrows
   js/daily.js, play.js   the daily film: the same one for everyone, by local date
+  js/journey.js          the way from one film to another
   js/links.js           what the address says, so any view can be shared
 data/                   what the page loads, written by training/08_export.py
   vectors.bin           100 int8 numbers per film
@@ -46,6 +47,9 @@ and not *as good as*.
 - **Sums** use unit vectors in all 100 dimensions; a group is the plain mean of its
   films. Films in the sum can't be answers.
 
+- **Journey** is a shortest path through the 2,500 best-known films, using all 100
+  numbers. Big jumps cost far more than small steps, so it prefers several films that
+  each lead to the next.
 - **Look inside** (on a film) draws the real model for one film: its 100 numbers, the weights, a score
   for each of 1,978 tags and facts, and the best guesses. It's simplified: training
   picks random wrong words to compare with rather than scoring them all, and the

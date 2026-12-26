@@ -4,6 +4,7 @@ import { createFinder } from "./finder.js";
 import { createNetwork, PARTS } from "./network.js";
 import { explain } from "./explain.js";
 import { createPlay } from "./play.js";
+import { journey } from "./journey.js";
 import { read, write } from "./links.js";
 
 const $ = (id) => document.getElementById(id);
@@ -20,15 +21,20 @@ let finders = {};
 let opened = -1;          // the film last looked at, which the network starts with
 let net = null, words = null;
 let play = null;
+let trip = [];            // a journey: the films in order. One film means "to where?"
 
 // ---- Pieces shared by both views
 const termText = (t) => (t.film !== undefined ? data.titles[t.film] : data.groups.find((g) => g.key === t.group).label);
 
+/** What two films share, in a few words. */
+function sharedBy(a, b) {
+  const both = (list, names) => (list ? list[a].filter((t) => list[b].includes(t)).map((t) => names[t]) : []);
+  return [...both(data.said, data.tags).slice(0, 3), ...both(data.people, data.facts).slice(0, 2), ...both(data.places, data.facts).slice(0, 1)];
+}
 /** `like`: a film to compare with, to say what each match shares with it. */
 function matchList(root, matches, like = -1) {
   root.replaceChildren(...matches.map(({ film, score }) => {
-    const both = (list, names) => (like < 0 || !list ? [] : list[film].filter((t) => list[like].includes(t)).map((t) => names[t]));
-    const shared = [...both(data.said, data.tags).slice(0, 3), ...both(data.people, data.facts).slice(0, 2), ...both(data.places, data.facts).slice(0, 1)];
+    const shared = like < 0 ? [] : sharedBy(film, like);
     const b = el("button", { type: "button" },
       el("span", { className: "m-name" }, data.titles[film], " ", el("small", {}, String(data.years[film] || "")),
         shared.length ? el("span", { className: "m-shared" }, shared.join(", ")) : ""),
@@ -62,6 +68,8 @@ function openFilm(film) {
   $("film-plus").onclick = () => addTerm({ sign: 1, film });
   $("film-share").onclick = () => share(`${data.name(film)} on FilmNet`);
   $("film-inside").onclick = () => show("network");
+  $("film-journey").onclick = () => { trip = [film]; show("journey"); };
+  $("film-trip").hidden = !(trip.length > 1 && trip.includes(film));
   $("film").hidden = false;
   idle();
   $("key").hidden = true;
@@ -159,6 +167,56 @@ function buildPresets() {
   }));
 }
 
+// ---- Journey
+/** Work out the way from one film to another and show it. */
+function travel(from, to) {
+  if (from === to) { toast("Pick a different film to go to"); return; }
+  trip = [from];
+  $("trip-say").textContent = "Finding a way…";
+  // Let that show first: a phone can take a second over it.
+  setTimeout(() => {
+    trip = journey(from, to, data);
+    opened = from;
+    if (view === "journey") renderTrip(); else show("journey");
+    $("panel-body").scrollTop = 0;
+  }, 30);
+}
+function renderTrip() {
+  const there = trip.length > 1, [a, b] = [trip[0], trip.at(-1)];
+  $("trip-from").textContent = data.titles[a];
+  $("trip-title").textContent = there ? `${data.titles[a]} to ${data.titles[b]}` : `From ${data.titles[a]} to…`;
+  const between = trip.length - 2;
+  $("trip-say").textContent = !there ? "Pick any other film to see how one leads to the other."
+    : !between ? "These two are close enough to go straight there."
+    : `${between} ${between === 1 ? "stop" : "stops"} on the way. Each film has something in common with the next.`;
+  finders.trip.input.placeholder = there ? "Go somewhere else" : "Where to?";
+  const mix = (i) => `color-mix(in srgb, var(--minus) ${Math.round((100 * i) / Math.max(1, trip.length - 1))}%, var(--plus))`;
+  $("stops").replaceChildren(...(there ? trip : []).map((film, i) => {
+    const b = el("button", { type: "button", onclick: () => openFilm(film) }, data.titles[film], " ", el("small", {}, String(data.years[film] || "")));
+    const li = el("li", {}, b);
+    li.style.setProperty("--here", mix(i));
+    li.style.setProperty("--then", mix(i + 1));
+    if (i < trip.length - 1) li.append(el("p", {}, linkText(film, trip[i + 1])));
+    return li;
+  }));
+  $("trip-share").hidden = !there;
+  measure();
+  scene?.journey(there ? trip : []);
+  sync();
+}
+/** Why one stop leads to the next. */
+function linkText(a, b) {
+  const shared = sharedBy(a, b);
+  if (shared.length) return `Both: ${shared.join(", ")}`;
+  const genres = data.genresOf(a).filter((g) => data.genresOf(b).includes(g));
+  return genres.length ? `Both: ${genres.join(", ").toLowerCase()}` : "Similar in ways the tags don't name";
+}
+function anywhere() {
+  let to;
+  do to = Math.floor(Math.random() * 600); while (trip.includes(to));
+  travel(trip[0], to);
+}
+
 // ---- Network
 const FIRST = "Jurassic Park";
 async function openNetwork() {
@@ -208,7 +266,7 @@ function lookAt(chosen) {
 
 // ---- Panel, tabs and layout
 const TABS = ["galaxy", "equation", "play"];
-const VIEWS = [...TABS, "network"];       // the network opens from a film, so it belongs to Explore
+const VIEWS = [...TABS, "journey", "network"];       // these two open from a film, so they belong to Explore
 /** With nothing open, a phone shows just the galaxy with the search under it. */
 function idle() {
   document.body.classList.toggle("is-idle", view === "galaxy" && $("film").hidden);
@@ -220,7 +278,7 @@ function show(next) {
     $(`view-${v}`).hidden = v !== next;
   }
   for (const v of TABS) {
-    const on = v === (next === "network" ? "galaxy" : next);
+    const on = v === (TABS.includes(next) ? next : "galaxy");
     $(`tab-${v}`).setAttribute("aria-selected", String(on));
     $(`tab-${v}`).tabIndex = on ? 0 : -1;
   }
@@ -237,6 +295,7 @@ function show(next) {
   if (next === "play") play.show();
   if (inside) openNetwork();
   else scene?.show(next);
+  if (next === "journey") renderTrip();
   sync();
 }
 /** On a phone the panel rests at one of three heights. */
@@ -290,15 +349,16 @@ let ready = false;
 function sync() {
   if (!ready) return;
   const film = view === "network" ? net?.now().film ?? opened : $("film").hidden ? -1 : opened;
-  const hash = write({ view, film, terms }, data);
+  const hash = write({ view, film, terms, trip }, data);
   if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname);
-  const name = view === "equation" && terms.length ? mixText() : view === "play" ? "Today's film" : film >= 0 ? data.titles[film] : "";
+  const name = view === "equation" && terms.length ? mixText() : view === "play" ? "Today's film" : view === "journey" && trip.length > 1 ? $("trip-title").textContent : film >= 0 ? data.titles[film] : "";
   document.title = name ? `${name} on FilmNet` : "FilmNet";
 }
 function follow() {
   const to = read(location.hash, data);
   if (!to) return;
   if (to.terms) { terms = to.terms; if (view === "equation") renderEquation(); else show("equation"); }
+  else if (to.view === "journey") travel(to.from, to.to);
   else if (to.view === "galaxy") openFilm(to.film);
   else if (to.view === "network") { opened = to.film; if (view === "network" && net) runFilm(to.film); else show("network"); }
   else show(to.view);
@@ -350,6 +410,10 @@ function wire() {
     scene?.reframe();
   });
   dragging();
+  $("trip-back").addEventListener("click", () => openFilm(trip[0]));
+  $("film-trip").addEventListener("click", () => show("journey"));
+  $("trip-any").addEventListener("click", anywhere);
+  $("trip-share").addEventListener("click", () => share(`${trip.map((f) => data.titles[f]).join(" → ")}`));
   $("net-back").addEventListener("click", () => openFilm(net?.now().film ?? opened));
   $("mix-share").addEventListener("click", () => share(`${mixText()} = ${document.querySelector("#answer-list .m-name")?.firstChild.textContent ?? "?"}`));
   play = createPlay({ root: $("view-play"), data, onChange: (films, answer) => { scene?.guesses(films, answer); measure(); }, onOpen: openFilm, onShare: share });
@@ -362,13 +426,14 @@ function wire() {
   finders = {
     film: createFinder({ root: $("find-film"), label: "Find a film", placeholder: "Find a film", data, onPick: (x) => openFilm(x.film) }),
     term: createFinder({ root: $("find-term"), label: "Film or group to add or subtract", placeholder: "Film or group", data, groups: true, onPick: (x) => addTerm({ sign, ...x }) }),
+    trip: createFinder({ root: $("find-trip"), label: "Film to go to", placeholder: "Where to?", data, onPick: (x) => travel(trip[0], x.film) }),
     net: createFinder({ root: $("find-net"), label: "Put in another film", placeholder: "Put in another film", data, onPick: (x) => { opened = x.film; if (net) runFilm(x.film); } }),
   };
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !$("how").open) {
       e.preventDefault();
       expand(true);
-      (view === "play" ? play : finders[{ galaxy: "film", equation: "term", network: "net" }[view]]).focus();
+      (view === "play" ? play : finders[{ galaxy: "film", equation: "term", journey: "trip", network: "net" }[view]]).focus();
     } else if (e.key === "Escape" && view === "galaxy" && !$("how").open && document.activeElement?.tagName !== "INPUT") closeFilm();
   });
   let queued = 0;

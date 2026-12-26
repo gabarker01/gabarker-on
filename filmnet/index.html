@@ -14,7 +14,7 @@
   <title>FilmNet</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2302060c'/%3E%3Cpath d='M8 31L19 13' stroke='%23ff5a4d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%233fd8c4' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="/filmnet/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=1">
+  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=2">
   <link rel="modulepreload" href="/filmnet/js/scene.js">
 </head>
 <body>
@@ -41,6 +41,7 @@
       <section id="view-galaxy" role="tabpanel" aria-labelledby="tab-galaxy" hidden>
         <div class="finder" id="find-film"></div>
         <div id="film" hidden>
+          <button type="button" class="back" id="film-trip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back to the journey</span></button>
           <div class="film-head">
             <h2 id="film-title"></h2>
             <button type="button" class="close" id="film-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -54,6 +55,7 @@
             <button type="button" class="main" id="film-plus">Add to mix</button>
             <button type="button" id="film-share">Share</button>
             <button type="button" id="film-inside" class="glow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l14 6M5 18l14-6M5 6l7 12M5 18L12 6"/><circle cx="5" cy="6" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="12" r="2.8"/></svg>Look inside</button>
+            <button type="button" id="film-journey">Journey to…</button>
           </div>
           <h3>Most in common</h3>
           <ol class="matches" id="film-near"></ol>
@@ -88,6 +90,18 @@
 
       <section id="view-play" class="play" role="tabpanel" aria-labelledby="tab-play" hidden></section>
 
+      <section id="view-journey" aria-label="Journey" hidden>
+        <button type="button" class="back" id="trip-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="trip-from"></span></button>
+        <h2 id="trip-title"></h2>
+        <p id="trip-say" role="status"></p>
+        <div class="finder" id="find-trip"></div>
+        <ol class="stops" id="stops"></ol>
+        <div class="does">
+          <button type="button" class="main" id="trip-share" hidden>Share</button>
+          <button type="button" id="trip-any">Surprise me</button>
+        </div>
+      </section>
+
       <section id="view-network" aria-label="Inside the network" hidden>
         <button type="button" class="back" id="net-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="net-from">Back</span></button>
         <div class="finder" id="find-net"></div>
@@ -119,6 +133,6 @@
   </dialog>
 
   <noscript><p class="no-gl">FilmNet needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmnet/js/app.js?v=1"></script>
+  <script type="module" src="/filmnet/js/app.js?v=2"></script>
 </body>
 </html>

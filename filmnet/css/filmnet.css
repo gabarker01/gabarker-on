@@ -163,6 +163,18 @@ button.minus { background: var(--minus); }
 .v-note { display: block; margin-top: 2px; font: 400 14px/1.2 var(--text); color: var(--soft); }
 .v-value { flex: none; font-variant-numeric: tabular-nums; }
 .values .total { border-top: 1px solid var(--soft); font-weight: 700; }
+/* Stops on a journey, on one line running from red to teal. */
+#view-journey h2 { font: 700 30px/1.05 var(--credits); text-wrap: balance; }
+#trip-say { margin: 8px 0 12px; }
+.stops { margin: 14px 0 0; padding: 0; list-style: none; }
+.stops:empty { display: none; }
+.stops li { position: relative; padding-left: 28px; }
+.stops li::before { content: ""; position: absolute; left: 6px; top: 23px; height: 100%; width: 3px; background: linear-gradient(var(--here), var(--then)); }
+.stops li:last-child::before { display: none; }
+.stops li::after { content: ""; position: absolute; left: 0; top: 15px; width: 15px; height: 15px; border-radius: 50%; background: var(--here); }
+.stops button { display: block; width: 100%; min-height: 44px; padding: 8px 0 4px; text-align: left; font: 700 22px/1.15 var(--credits); }
+.stops small { font: 400 15px/1 var(--text); color: var(--soft); }
+.stops p { margin: 0 0 10px; font-size: 15px; color: var(--soft); }
 .answer-do { display: flex; gap: 18px; }
 /* The way into the network: its own red and teal, running round the edge like a signal. */
 @property --turn { syntax: "<angle>"; inherits: false; initial-value: 40deg; }
@@ -233,7 +245,7 @@ dialog form { margin-top: 20px; }
   .is-searching :is(.home, .tabs) { display: none; }
   .is-searching .panel { top: max(8px, env(safe-area-inset-top)); max-height: none; background: var(--panel); border-radius: 26px 26px 0 0; }
   .is-searching .panel-body { padding-top: 14px; padding-bottom: 14px; }
-  .is-searching .panel :is(#film, #key, #ideas, #eq-intro, #answer, #net-body, .back, .play > :not(.finder)) { display: none; }
+  .is-searching .panel :is(#film, #key, #ideas, #eq-intro, #answer, #net-body, .stops, #trip-say, .back, .play > :not(.finder)) { display: none; }
 }
 /* A phone on its side: the column fits better than a sheet. */
 @media (max-height: 480px) and (min-width: 800px) {
