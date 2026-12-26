@@ -53,6 +53,10 @@ ol, ul { list-style: none; }
 
 .no-gl { position: fixed; top: 64px; left: 16px; right: 16px; max-width: 46ch; color: var(--soft); }
 
+/* Sits just clear of the panel, wherever that is (--sheet is set in app.js). */
+.home { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--sheet, 0px) + 12px); display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--curtain); box-shadow: 0 0 0 1px var(--seam); touch-action: manipulation; }
+.home:hover { background: var(--curtain-lit); }
+
 /* ---- Panel: a sheet at the foot of a phone, a column on anything wider */
 /* The panel scrolls but never pinch-zooms: that would drag the page out of place. */
 .panel { --edge: 16px; touch-action: pan-x pan-y; position: fixed; left: 0; right: 0; bottom: var(--keyboard); display: flex; flex-direction: column; max-height: min(54dvh, calc(100dvh - var(--keyboard) - 60px)); padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: var(--curtain); border-radius: 18px 18px 0 0; }
@@ -140,6 +144,7 @@ dialog form { margin-top: 20px; }
 @media (min-width: 800px) {
   .panel { top: 64px; right: auto; bottom: 20px; left: 20px; width: 360px; max-height: none; padding: 8px 20px 0; --edge: 20px; border-radius: 18px; }
   .grip { display: none; }
+  .home { right: 24px; bottom: 24px; }
   .bar { padding-inline: 24px; }
   .bar h1 { font-size: 34px; }
   .no-gl { left: 410px; }
@@ -152,6 +157,7 @@ dialog form { margin-top: 20px; }
   .panel-body { padding-top: 10px; }
   .answer-head h3 { margin: 8px 0 0; }
   /* While the keyboard is up the panel takes all the room above it. */
+  .is-searching .home { display: none; }
   .is-searching .panel { top: max(8px, env(safe-area-inset-top)); max-height: none; }
   .is-searching .panel :is(#film, #key, #ideas, #eq-intro, #answer) { display: none; }
 }

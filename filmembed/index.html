@@ -14,7 +14,7 @@
   <title>FilmEmbed</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9'/%3E%3Cpath d='M8 31L19 13' stroke='%23ffc247' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%234cc9f0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="/filmembed/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=3">
+  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=4">
   <link rel="modulepreload" href="/filmembed/js/scene.js">
 </head>
 <body>
@@ -27,6 +27,10 @@
   </header>
 
   <p id="no-gl" class="no-gl" hidden>This browser can't draw the 3D view, but search, nearest films and the equation builder all still work.</p>
+
+  <button type="button" class="home" id="home" aria-label="Zoom back out" title="Zoom back out" hidden>
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg>
+  </button>
 
   <main class="panel" id="panel">
     <button type="button" class="grip" id="grip" aria-expanded="true" aria-controls="panel-body"><span class="vh">Show or hide the panel</span></button>
@@ -100,6 +104,6 @@
   </dialog>
 
   <noscript><p class="no-gl">FilmEmbed needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmembed/js/app.js?v=3"></script>
+  <script type="module" src="/filmembed/js/app.js?v=4"></script>
 </body>
 </html>

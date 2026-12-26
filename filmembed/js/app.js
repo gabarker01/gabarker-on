@@ -164,6 +164,7 @@ function expand(open) {
 function measure() {
   const box = $("panel").getBoundingClientRect();
   const top = document.querySelector(".bar").offsetHeight;
+  document.documentElement.style.setProperty("--sheet", `${Math.round(Math.max(0, window.innerHeight - box.top))}px`);
   scene?.resize(wide.matches ? { left: box.right, top, bottom: 0 } : { left: 0, top, bottom: Math.max(0, window.innerHeight - box.top) });
 }
 
@@ -178,6 +179,8 @@ function wire() {
     });
   }
   $("film-close").addEventListener("click", closeFilm);
+  // Back to the whole galaxy, or to the whole sum if one is showing.
+  $("home").addEventListener("click", () => { if (view === "galaxy") closeFilm(); scene?.reframe(); });
   $("grip").addEventListener("click", () => { expand($("panel").classList.contains("is-shut")); measure(); scene?.reframe(); });
   signs.forEach((b, i) => {
     b.addEventListener("click", () => { setSign(Number(b.dataset.sign)); finders.term.focus(); });
@@ -249,6 +252,7 @@ async function start() {
     } });
     measure();
     scene.settle();
+    $("home").hidden = false;
   } catch (e) {
     console.info("FilmEmbed is running without the 3D view:", e.message);
     scene = null;
