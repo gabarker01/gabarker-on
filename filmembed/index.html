@@ -14,7 +14,7 @@
   <title>FilmEmbed</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9'/%3E%3Cpath d='M8 31L19 13' stroke='%23ffc247' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%234cc9f0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="/filmembed/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=2">
+  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=3">
   <link rel="modulepreload" href="/filmembed/js/scene.js">
 </head>
 <body>
@@ -89,16 +89,17 @@
 
   <dialog id="how" aria-labelledby="how-title">
     <h2 id="how-title" tabindex="-1" autofocus>How it works</h2>
-    <p>FilmEmbed reads how people describe films. MovieLens members have tagged them two million times: things in them (“train”, “puppets”), themes (“redemption”, “time travel”) and mood (“bleak”, “heartwarming”). Films described in similar ways end up close together. Genres count a little too.</p>
-    <p>A small neural network learned to guess each film’s tags from 100 numbers, and those numbers are the film’s position. To test it, one tag was hidden from each of 5,000 films. The film’s nearest neighbours gave the tag away within ten guesses 20% of the time, against 5% for always guessing the most common tags.</p>
-    <p><b>Similarity means shared things, themes and mood.</b> It ignores who liked a film, how good people thought it was, and who was in it. A score of 1 would mean exactly the same direction. It can only know what people wrote, so films with few tags are placed less reliably.</p>
+    <p>FilmEmbed reads what each film is about: its plot, its characters, where and when it’s set, and the two million tags MovieLens members have written, such as “time travel”, “redemption” or “bleak”. Films described in similar ways end up close together. Genres count a little too.</p>
+    <p>A small neural network learned to guess each film’s words from 100 numbers, and those numbers are the film’s position. To test it, one tag was hidden from each of 5,000 films. The film’s nearest neighbours gave the tag away within ten guesses 21% of the time, against 5% for always guessing the most common tags. For hidden settings, characters and subjects it was 32%, against 2%.</p>
+    <p><b>Similarity means shared stories, settings, themes and mood.</b> It ignores who liked a film, how good people thought it was, and which actors were in it. A score of 1 would mean exactly the same direction. It only knows what’s been written down, so little-known films are placed less reliably.</p>
     <p><b>The sums happen in all 100 dimensions.</b> A group, such as Muppet films, is the average of its films. The answers are the films pointing most nearly the same way as the total. Films already in the sum, including every film in a group, can't be answers.</p>
     <p><b>3D is a simplified view.</b> The galaxy squeezes 100 dimensions into three, keeping neighbours together where it can, so trust the scores over the distances. The equation view uses a different, straight-line projection so the arrows really do add up.</p>
     <p class="credit" id="credit">Built from the <a href="https://grouplens.org/datasets/movielens/32m/">MovieLens 32M</a> dataset by GroupLens at the University of Minnesota, which doesn't endorse this site. F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems 5, 4: 19:1–19:19. <a href="https://doi.org/10.1145/2827872">doi.org/10.1145/2827872</a></p>
+    <p class="credit">Plots, settings and characters come from <a href="https://en.wikipedia.org/">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and <a href="https://www.wikidata.org/">Wikidata</a>.</p>
     <form method="dialog"><button class="plus">Close</button></form>
   </dialog>
 
   <noscript><p class="no-gl">FilmEmbed needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmembed/js/app.js?v=2"></script>
+  <script type="module" src="/filmembed/js/app.js?v=3"></script>
 </body>
 </html>

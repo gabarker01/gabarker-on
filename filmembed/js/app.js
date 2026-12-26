@@ -46,7 +46,7 @@ function openFilm(film) {
   $("film-title").textContent = data.titles[film];
   $("film-meta").textContent = [data.years[film] || "", data.genresOf(film).join(", ")].filter(Boolean).join(". ");
   fact("film-said", "Tags", data.said[film].map((t) => data.tags[t]).join(", "));
-  const names = (list) => (list?.[film] ?? []).map((t) => data.facts[t]).join(", ");
+  const names = (list) => (list?.[film] ?? []).slice(0, 3).map((t) => data.facts[t]).join(", ");
   fact("film-place", "Set in", names(data.places));
   fact("film-period", "When", names(data.periods));
   fact("film-people", "Characters", names(data.people));
