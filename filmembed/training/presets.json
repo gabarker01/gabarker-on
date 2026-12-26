@@ -1,0 +1,12 @@
+[
+  {"name": "Muppet sum",
+   "terms": [{"sign": 1, "movieId": 1099}, {"sign": 1, "group": "muppets"}, {"sign": -1, "group": "genre-children"}]},
+  {"name": "Bond, but silly",
+   "terms": [{"sign": 1, "movieId": 2947}, {"sign": 1, "movieId": 2791}]},
+  {"name": "Space spoof",
+   "terms": [{"sign": 1, "group": "starwars"}, {"sign": 1, "movieId": 2791}]},
+  {"name": "Take out the jokes",
+   "terms": [{"sign": 1, "movieId": 8874}, {"sign": -1, "group": "genre-comedy"}]},
+  {"name": "Festive siege",
+   "terms": [{"sign": 1, "movieId": 1036}, {"sign": 1, "movieId": 586}]}
+]

@@ -1,0 +1,21 @@
+{
+  "films": 12000,
+  "runs": [
+    {
+      "ns_exponent": -0.5,
+      "sample": 0.0001,
+      "negative": 10,
+      "epochs": 20,
+      "val_recall@10": 0.1678,
+      "seconds": 317
+    }
+  ],
+  "best": {
+    "ns_exponent": -0.5,
+    "sample": 0.0001,
+    "negative": 10,
+    "epochs": 20,
+    "val_recall@10": 0.1678,
+    "seconds": 317
+  }
+}
