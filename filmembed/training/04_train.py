@@ -39,7 +39,7 @@ if win == "ppmi_svd":
     final = ppmi_svd(split["full"], **p)
 else:
     final, _ = skipgram(write_corpus(split["full"], "corpus_full"), epochs=20, **(tuned if win == "skipgram_tuned" else default))
-np.savez(DATA / "winner.npz", vecs=final, vocab=split["films"])
+np.savez(DATA / "tags_full.npz", vecs=final, vocab=split["films"])
 save_json("metrics.json", {"rows": rows, "shipped": win, "chosen_on": "validation films",
                            "test_films": n_test, "refitted_on_all_tags": True})
 print("shipping", win)

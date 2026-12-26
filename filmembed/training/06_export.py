@@ -4,10 +4,12 @@ import gzip
 import json
 
 import numpy as np
+import pandas as pd
 import umap
 
-from common import DATA, HERE, RESULTS, SEED, SITE, load_movies, load_split, muppet_ids, save_json, unit
+from common import DATA, HERE, RAW, RESULTS, SEED, SITE, load_movies, load_split, muppet_ids, save_json, unit
 from groups import GROUPS
+from wiki_pages import load_wiki
 
 TOP = 10_000
 movies = load_movies()
@@ -63,6 +65,26 @@ tag_at = {j: i for i, j in enumerate(used_tags)}
 genres = sorted({g for gs in movies.genres for g in gs})
 mask = [sum(1 << genres.index(g) for g in movies.genres[m]) for m in ids]
 
+# Settings and characters, as Wikidata and Wikipedia state them. Only for reading, like the tags.
+links = pd.read_csv(RAW / "links.csv", dtype={"imdbId": str}).set_index("movieId").imdbId
+info = load_wiki(DATA / "wiki", ["tt" + links[m] for m in ids])
+facts, fact_at = [], {}
+
+
+def fact_ids(names, most):
+    out = []
+    for n in names[:most]:
+        if n not in fact_at:
+            fact_at[n] = len(facts)
+            facts.append(n)
+        out.append(fact_at[n])
+    return out
+
+
+places = [fact_ids(list(x["place"]), 4) for x in info]
+periods = [fact_ids(sorted(x["period"]), 4) for x in info]
+people = [fact_ids(x["character"], 5) for x in info]
+
 groups = []
 
 
@@ -111,8 +133,6 @@ for p in json.loads((HERE / "presets.json").read_text()):
     agree.append(len(set(best) & set(exact)))
     presets.append({"name": p["name"], "terms": terms,
                     "expected": [[int(i), round(float(s[i]), 4)] for i in best]})
-    if "look_for" in p:         # the film this sum is after, if it isn't first
-        presets[-1]["lookFor"] = idx[p["look_for"]]
     print(p["name"], [f"{movies.title[ids[i]]} {s[i]:.3f}" for i in best])
     if p["name"].startswith("Muppet"):
         t = next(idx[m] for m in muppet_xmas if movies.title[m] == "The Muppet Christmas Carol")
@@ -123,6 +143,7 @@ SITE.mkdir(exist_ok=True)
 films = {"count": len(ids), "dim": q.shape[1], "genres": genres, "movieIds": [int(m) for m in ids],
          "titles": [movies.title[m] for m in ids], "years": [int(movies.year[m]) for m in ids],
          "masks": mask, "tags": [tags[j] for j in used_tags], "said": [[tag_at[int(j)] for j in x] for x in said],
+         "facts": facts, "places": places, "periods": periods, "people": people,
          "xyz": xyz.ravel().tolist(), "groups": groups, "presets": presets}
 text = json.dumps(films, ensure_ascii=False, separators=(",", ":"))
 (SITE / "films.json").write_text(text)

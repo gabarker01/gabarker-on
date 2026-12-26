@@ -51,7 +51,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   const camera = new PerspectiveCamera(50, 1, 0.5, 2000);
   camera.position.set(60, 70, 250);
   const controls = new OrbitControls(camera, canvas);
-  Object.assign(controls, { enableDamping: !reduced(), dampingFactor: 0.08, rotateSpeed: 0.7, minDistance: 6, maxDistance: 600, autoRotateSpeed: 0.35, zoomToCursor: false });
+  Object.assign(controls, { enableDamping: !reduced(), dampingFactor: 0.08, rotateSpeed: 0.7, minDistance: 6, autoRotateSpeed: 0.35, zoomToCursor: false });
   controls.autoRotate = !reduced();
   const drawLabels = createLabels(labelRoot);
 
@@ -98,6 +98,17 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   let dirty = true;
   let w = 1, h = 1, insets = { left: 0, top: 0, bottom: 0 };
   const touch = () => { dirty = true; };
+  // With no equation yet, its tab shows the galaxy, to pick a first film from.
+  const drawing = () => (view === "equation" && equation ? "equation" : "galaxy");
+  /** Show the right half, and keep zooming and dragging from losing it. */
+  function stage() {
+    const sums = drawing() === "equation";
+    galaxy.visible = !sums;
+    maths.visible = sums;
+    controls.cursor.copy(sums ? equation.mid : heart);
+    controls.maxTargetRadius = sums ? equation.r : spread;
+    controls.maxDistance = standBack(sums ? equation.r * 1.12 : spread) * 1.5;
+  }
 
   function clear(group) {
     for (const c of [...group.children]) {
@@ -107,13 +118,14 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   }
 
   function relight() {
-    const on = new Set([selected, ...near.map((n) => n.film)]);
-    for (let i = 0; i < count; i++) lit[i] = selected >= 0 ? +on.has(i) : +(kind < 0 || kinds[i] === kind);
+    const chosen = view === "galaxy" ? selected : -1;
+    const on = new Set([chosen, ...near.map((n) => n.film)]);
+    for (let i = 0; i < count; i++) lit[i] = chosen >= 0 ? +on.has(i) : +(kind < 0 || kinds[i] === kind);
     geo.attributes.lit.needsUpdate = true;
-    uniforms.uDim.value = selected >= 0 ? 0.3 : kind >= 0 ? 0.08 : 1;
+    uniforms.uDim.value = chosen >= 0 ? 0.3 : kind >= 0 ? 0.08 : 1;
     clear(links);
-    if (selected >= 0) for (const n of near) {
-      const g = new BufferGeometry().setFromPoints([at(selected), at(n.film)]);
+    if (chosen >= 0) for (const n of near) {
+      const g = new BufferGeometry().setFromPoints([at(chosen), at(n.film)]);
       links.add(new Line(g, new LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.35, depthTest: false })));
     }
     touch();
@@ -173,7 +185,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     clear(maths);
     equation = null;
     touch();
-    if (!solved || !solved.steps.length) return 0;
+    if (!solved || !solved.steps.length) { stage(); if (view === "equation") home(); return 0; }
     const { dim, vecs } = data;
     // A film's direction is what counts, so nearby films are drawn as long as
     // the answer: close in direction then looks close on screen.
@@ -205,6 +217,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const mid = all.reduce((s, p) => s.add(p), new Vector3()).divideScalar(all.length);
     const r = Math.max(12, ...all.map((p) => p.distanceTo(mid)));
     equation = { names, tips, arrows, finish, dash, answer, films, top: solved.top, mid, r, start: performance.now(), done: false };
+    stage();
     frameEquation();
     pose(reduced() ? 1e9 : 0);
     return kept;
@@ -233,9 +246,9 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   function labels() {
     const items = [];
     const push = (p, text, cls, gap, sides) => { const s = screen(p); if (s.seen) items.push({ text, cls, x: s.x, y: s.y, gap, sides }); };
-    if (view === "galaxy") {
+    if (drawing() === "galaxy") {
       if (hover >= 0 && hover !== selected) push(at(hover), data.name(hover), "hot", 12);
-      if (selected >= 0) {
+      if (selected >= 0 && view === "galaxy") {
         push(at(selected), data.titles[selected], "chosen", 14);
         for (const n of near) push(at(n.film), data.titles[n.film], "", 9);
       } else {
@@ -302,6 +315,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     camera.updateProjectionMatrix();
     uniforms.uScale.value = (h * dpr) / (2 * Math.tan((camera.fov * Math.PI) / 360));
     uniforms.uMin.value = 2.4 * dpr;
+    stage();
     touch();
   }
 
@@ -338,11 +352,11 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     if (!down || Math.hypot(e.offsetX - down.x, e.offsetY - down.y) > 8 || e.timeStamp - down.t > 500) return;
     down = null;
     const reach = e.pointerType === "mouse" ? 14 : 26;
-    const film = view === "galaxy" ? pick(e.offsetX, e.offsetY, reach) : pickMaths(e.offsetX, e.offsetY, reach);
+    const film = drawing() === "galaxy" ? pick(e.offsetX, e.offsetY, reach) : pickMaths(e.offsetX, e.offsetY, reach);
     onPick(film);
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || e.buttons || view !== "galaxy") return;
+    if (e.pointerType !== "mouse" || e.buttons || drawing() !== "galaxy") return;
     const next = pick(e.offsetX, e.offsetY, 10);
     canvas.style.cursor = next >= 0 ? "pointer" : "";
     if (next !== hover) { hover = next; touch(); }
@@ -391,14 +405,15 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (view === next) return;
       view = next;
       hover = -1;
-      galaxy.visible = next === "galaxy";
-      maths.visible = next === "equation";
-      if (next === "equation") { if (equation) { equation.start = performance.now(); equation.done = false; } frameEquation(); }
+      relight();
+      stage();
+      if (drawing() === "equation") { equation.start = performance.now(); equation.done = false; frameEquation(); }
+      else if (next === "equation") home();
       else if (selected >= 0) fly(at(selected), 34);
       else home();
       touch();
     },
-    reframe() { if (view === "equation") frameEquation(); else if (selected < 0) home(); },
+    reframe() { if (drawing() === "equation") frameEquation(); else if (selected < 0) home(); },
     setReduced() { controls.enableDamping = !reduced(); if (reduced()) controls.autoRotate = false; touch(); },
   };
 }

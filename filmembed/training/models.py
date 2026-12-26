@@ -10,9 +10,9 @@ from sklearn.utils.extmath import randomized_svd
 from common import CAP, DATA, DIM, MIN_COUNT, SEED
 
 
-def write_corpus(m, name):
+def write_corpus(m, name, cap=CAP):
     """One film per line: its tags as an unordered sentence, a tag repeated by
-    its weight, capped at random to 200. gensim reads the file off the GIL."""
+    its weight, capped at random. gensim reads the file off the GIL."""
     rng = np.random.default_rng(SEED)
     path = DATA / f"{name}.txt"
     m = m.tocsr()
@@ -20,7 +20,7 @@ def write_corpus(m, name):
         for i in range(m.shape[0]):
             a, b = m.indptr[i], m.indptr[i + 1]
             x = np.repeat(m.indices[a:b], m.data[a:b].astype(int))
-            f.write(" ".join(map(str, rng.permutation(x)[:CAP])) + "\n")
+            f.write(" ".join(map(str, rng.permutation(x)[:cap])) + "\n")
     return str(path)
 
 

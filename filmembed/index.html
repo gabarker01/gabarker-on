@@ -14,7 +14,7 @@
   <title>FilmEmbed</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9'/%3E%3Cpath d='M8 31L19 13' stroke='%23ffc247' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%234cc9f0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="/filmembed/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=1">
+  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=2">
   <link rel="modulepreload" href="/filmembed/js/scene.js">
 </head>
 <body>
@@ -46,7 +46,10 @@
             <button type="button" class="quiet" id="film-close">Close</button>
           </div>
           <p class="film-meta" id="film-meta"></p>
-          <p class="film-said"><span class="vh">Described as: </span><span id="film-said"></span></p>
+          <p class="film-fact" id="film-said" hidden></p>
+          <p class="film-fact" id="film-place" hidden></p>
+          <p class="film-fact" id="film-period" hidden></p>
+          <p class="film-fact" id="film-people" hidden></p>
           <div class="film-do">
             <button type="button" class="plus" id="film-plus">Add to equation</button>
             <button type="button" class="minus" id="film-minus">Subtract</button>
@@ -61,17 +64,22 @@
       </section>
 
       <section id="view-equation" role="tabpanel" aria-labelledby="tab-equation" hidden>
-        <ul class="terms" id="terms" aria-label="Your equation"></ul>
-        <div class="adder">
-          <div class="sign" role="radiogroup" aria-label="Add or subtract">
-            <button type="button" role="radio" aria-checked="true" data-sign="1" aria-label="Add" class="plus">+</button>
-            <button type="button" role="radio" aria-checked="false" data-sign="-1" aria-label="Subtract" class="minus" tabindex="-1">−</button>
-          </div>
-          <div class="finder" id="find-term"></div>
+        <div id="eq-intro">
+          <h2>Add and subtract films</h2>
+          <p>Pick a film to start, then add what you want more of and take away what you don't.</p>
         </div>
-        <div class="presets" id="presets" role="group" aria-label="Sums to try"></div>
+        <ul class="terms" id="terms" aria-label="Your equation"></ul>
+        <div class="sign" id="sign" role="radiogroup" aria-label="Add or take away" hidden>
+          <button type="button" role="radio" aria-checked="true" data-sign="1" class="plus"><b aria-hidden="true">+</b> Add</button>
+          <button type="button" role="radio" aria-checked="false" data-sign="-1" class="minus" tabindex="-1"><b aria-hidden="true">−</b> Take away</button>
+        </div>
+        <div class="finder" id="find-term"></div>
+        <div id="ideas">
+          <h3>Or try one of these</h3>
+          <div class="presets" id="presets"></div>
+        </div>
         <div id="answer" aria-live="polite">
-          <h3 id="answer-title"></h3>
+          <div class="answer-head"><h3 id="answer-title"></h3><button type="button" class="quiet" id="clear" hidden>Start again</button></div>
           <ol class="matches" id="answer-list"></ol>
           <p class="note" id="answer-note"></p>
         </div>
@@ -91,6 +99,6 @@
   </dialog>
 
   <noscript><p class="no-gl">FilmEmbed needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmembed/js/app.js?v=1"></script>
+  <script type="module" src="/filmembed/js/app.js?v=2"></script>
 </body>
 </html>

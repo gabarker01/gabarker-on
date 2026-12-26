@@ -109,3 +109,41 @@ def popularity_recall(split, which, k=10):
 
 def stderr(p, n):
     return float(np.sqrt(p * (1 - p) / n))
+
+
+def load_hidden():
+    """The three sources with one tag, one fact and one plot word hidden per
+    test film, from 02_combine.py."""
+    d = dict(np.load(DATA / "hidden.npz"))
+    for k in ("tags", "facts", "plot"):
+        d[k], d[k + "_train"] = (sp.load_npz(DATA / f"all_{k}{x}.npz").tocsr() for x in ("", "_train"))
+    d["n_tags"] = len((DATA / "vocab.txt").read_text().split("\n"))
+    return d
+
+
+def hidden_recall(vecs, d, what, which, k=10, hits_only=False):
+    """recall(), for a hidden tag, fact or plot word."""
+    m = {"tag": d["tags_train"][:, :d["n_tags"]], "fact": d["facts_train"], "word": d["plot_train"]}[what]
+    half = slice(None, int(d["half"])) if which == "val" else slice(int(d["half"]), None)
+    f, h = d["films"][half], d[what][half]
+    on = h >= 0
+    s = {"train": m, "n_tags": m.shape[1], "x_films": f[on], "x_tags": h[on]}
+    r, hits = popularity_recall(s, "x", k) if vecs is None else recall(vecs, s, "x", k)
+    return hits if hits_only else r
+
+
+
+def joint(d, x, facts, words):
+    """One bag per film: its tags and genres, its facts repeated `facts` times,
+    and the `words` plot words that say most about it (tf-idf)."""
+    p = d["plot" + x].tocsr()
+    idf = np.log(p.shape[0] / np.maximum(np.asarray((d["plot"] > 0).sum(0)).ravel(), 1))
+    keep = p.copy()
+    score = p.data * idf[p.indices]
+    for a, b in zip(p.indptr, p.indptr[1:]):
+        if b - a > words:
+            keep.data[a:b][np.argsort(-score[a:b], kind="stable")[words:]] = 0
+    keep.data = (keep.data > 0).astype(np.float32)
+    m = sp.hstack([d["tags" + x], d["facts" + x] * facts, keep]).tocsr()
+    m.eliminate_zeros()
+    return m
