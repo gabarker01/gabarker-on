@@ -1,0 +1,28 @@
+{
+  "films": 10006,
+  "extra_muppet_films": 6,
+  "quantisation": {
+    "top10_overlap": 0.9896,
+    "same_nearest_film": 0.9882,
+    "mean_abs_similarity_change": 0.000683,
+    "max_abs_similarity_change": 0.00525
+  },
+  "preset_top10_kept_after_quantising": [
+    10,
+    10,
+    10,
+    10,
+    10
+  ],
+  "muppet_rank_on_the_page": 3,
+  "files": {
+    "vectors.bin": {
+      "bytes": 1000600,
+      "gzipped": 950051
+    },
+    "films.json": {
+      "bytes": 1036672,
+      "gzipped": 411852
+    }
+  }
+}

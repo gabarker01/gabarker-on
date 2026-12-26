@@ -44,5 +44,9 @@
         "seconds": 833
       }
     }
-  ]
+  ],
+  "shipped": "skipgram_tuned",
+  "chosen_on": "validation films",
+  "test_films": 5000,
+  "refitted_on_all_tags": true
 }
