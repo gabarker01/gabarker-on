@@ -76,9 +76,10 @@ test("an address brings back what was on screen", () => {
     else assert.equal(back.film, s.film);
   }
   assert.equal(write({ view: "galaxy", film: -1, terms: [] }, facts), "");
+  assert.deepEqual(read(write({ view: "galaxy", film: -1, terms: [], year: 1985 }, facts), facts), { view: "galaxy", year: 1985 });
 });
 test("a broken address does nothing", () => {
-  for (const h of ["", "#", "#film=", "#film=abc", "#film=999999999", "#mix=", "#mix=g:nope,-x", "#__proto__"]) assert.equal(read(h, facts), null);
+  for (const h of ["", "#", "#film=", "#film=abc", "#film=999999999", "#mix=", "#mix=g:nope,-x", "#years=", "#years=12", "#years=19855", "#__proto__"]) assert.equal(read(h, facts), null);
 });
 test("the daily film doesn't repeat until all have had a turn", () => {
   assert.equal(new Set(Array.from({ length: 400 }, (_, i) => filmFor(20000 + i))).size, 400);

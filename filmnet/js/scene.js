@@ -18,14 +18,14 @@ const clamp01 = (t) => Math.min(1, Math.max(0, t));
 
 const VERT = `
 attribute vec3 tint; attribute float size; attribute float lit;
-uniform float uScale; uniform float uDim; uniform float uMin; uniform float uFade;
+uniform float uScale; uniform float uDim; uniform float uMin; uniform float uFade; uniform float uGrow;
 varying vec3 vTint; varying float vLit;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
   vLit = mix(uDim, 1.0, lit) * uFade;
   vTint = tint;
-  gl_PointSize = clamp(size * (1.0 + lit * step(uDim, 0.99) * 0.5) * uScale / -mv.z, uMin, uMin * 28.0);
+  gl_PointSize = clamp(size * (1.0 + lit * step(uDim, 0.99) * uGrow) * uScale / -mv.z, uMin, uMin * 28.0);
 }`;
 const FRAG = `
 varying vec3 vTint; varying float vLit;
@@ -77,7 +77,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   geo.setAttribute("tint", new BufferAttribute(tint, 3));
   geo.setAttribute("size", new BufferAttribute(size, 1));
   geo.setAttribute("lit", new BufferAttribute(lit, 1));
-  const uniforms = { uScale: { value: 1 }, uDim: { value: 1 }, uMin: { value: 1.5 }, uFade: { value: 1 } };
+  const uniforms = { uScale: { value: 1 }, uDim: { value: 1 }, uMin: { value: 1.5 }, uFade: { value: 1 }, uGrow: { value: 0.5 } };
   const starMaterial = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, blending: AdditiveBlending, depthTest: false, depthWrite: false, transparent: true });
   const stars = new Points(geo, starMaterial);
   stars.frustumCulled = false;
@@ -96,6 +96,13 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   let marks = [], found = -1;      // the daily film: guesses so far, and the answer once it's out
   let trip = [], tripStart = 0;    // a journey: its films in order
   let kind = -1;
+  let year = 0;                    // time travel: the last year showing, or 0 for all time
+  /** How brightly a film shows: all or nothing by kind, fading over ten years by age. */
+  const shows = (i) => {
+    if (kind >= 0 && kinds[i] !== kind) return 0;
+    const age = year - data.years[i];
+    return !year ? 1 : age >= 0 && age < 10 ? 1 - age * 0.03 : 0;
+  };
   let hover = -1;
   let equation = null;
   let dirty = true;
@@ -125,11 +132,12 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const chosen = view === "galaxy" ? selected : -1;
     const only = playing ? marks.length || found >= 0 : going ? trip.length : chosen >= 0;
     const on = new Set(playing ? [found, ...marks] : going ? trip : [chosen, ...near.map((n) => n.film)]);
-    const one = playing || going ? -1 : kind;
+    const some = !playing && !going && (kind >= 0 || year > 0);
     road.visible = going;
-    for (let i = 0; i < count; i++) lit[i] = only ? +on.has(i) : +(one < 0 || kinds[i] === one);
+    for (let i = 0; i < count; i++) lit[i] = only ? +on.has(i) : some ? shows(i) : 1;
     geo.attributes.lit.needsUpdate = true;
-    uniforms.uDim.value = only ? 0.3 : one >= 0 ? 0.08 : 1;
+    uniforms.uDim.value = only ? 0.3 : some ? 0.08 : 1;
+    uniforms.uGrow.value = some && year ? 1.6 : 0.5;      // some decades have few films, so draw them larger
     clear(links);
     if (chosen >= 0) for (const n of near) {
       const g = new BufferGeometry().setFromPoints([at(chosen), at(n.film)]);
@@ -312,7 +320,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
         for (const f of marks) push(at(f), data.titles[f], "", 9);
       } else {
         for (let i = 0, shown = 0; i < count && shown < (w < 600 ? 14 : 30); i++) {
-          if (kind >= 0 && kinds[i] !== kind) continue;
+          if (view === "galaxy" && !shows(i)) continue;
           shown++;
           push(at(i), data.titles[i], "faint", 8);
         }
@@ -384,7 +392,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   function pick(x, y, reach) {
     let best = -1, score = Infinity;
     for (let i = 0; i < count; i++) {
-      if (kind >= 0 && selected < 0 && kinds[i] !== kind) continue;
+      if (view === "galaxy" && selected < 0 && !shows(i)) continue;
       const s = screen(at(i, v3));
       if (!s.seen) continue;
       const d = Math.hypot(s.x - x, s.y - y);
@@ -469,6 +477,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (view === "play" && out) fly(at(answer), 90);
     },
     journey: setTrip,
+    time(y) { year = y; relight(); },
     spotlight(k) { kind = k; relight(); },
     setEquation,
     show(next) {
