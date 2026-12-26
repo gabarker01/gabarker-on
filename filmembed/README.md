@@ -44,6 +44,11 @@ and not *as good as*.
 - **Sums** use unit vectors in all 100 dimensions; a group is the plain mean of its
   films. Films in the sum can't be answers.
 
+- **Network** draws the real model for one film: its 100 numbers, the weights, a score
+  for each of 1,978 tags and facts, and the best guesses. It's simplified: training
+  picks random wrong words to compare with rather than scoring them all, and the
+  weights are relearned by `training/09_words.py` from the finished film numbers.
+
 ## Rebuilding
 
 ```

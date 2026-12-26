@@ -281,6 +281,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
 
   function frame(now) {
     requestAnimationFrame(frame);
+    if (document.body.classList.contains("is-network")) return;   // hidden behind it
     if (flight) {
       const t = clamp01((now - flight.start) / flight.ms);
       const k = ease(t);

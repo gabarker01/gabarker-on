@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"; mkdir -p logs
 PY=${PYTHON:-python3}
-for step in 01_prepare.py 02_fetch_wiki.py 03_combine.py "04_tune.py before" 04_tune.py 05_steady.py 06_train.py 07_muppet.py 08_export.py; do
+for step in 01_prepare.py 02_fetch_wiki.py 03_combine.py "04_tune.py before" 04_tune.py 05_steady.py 06_train.py 07_muppet.py 08_export.py 09_words.py; do
   echo "== $step ($(date -u +%H:%M:%S))"
   $PY -u $step 2>&1 | tee "logs/${step// /_}.log"
 done
