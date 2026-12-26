@@ -1,0 +1,42 @@
+{
+  "before": {
+    "tag": 0.1958,
+    "fact": 0.2886,
+    "word": 0.045
+  },
+  "rows": [
+    {
+      "facts": 2,
+      "words": 20,
+      "runs": 1,
+      "centred": false,
+      "tag": 0.2076,
+      "fact": 0.3164,
+      "word": 0.054,
+      "gain": 0.148,
+      "tags_no_worse": true
+    },
+    {
+      "facts": 2,
+      "words": 20,
+      "runs": 2,
+      "centred": false,
+      "tag": 0.217,
+      "fact": 0.331,
+      "word": 0.0531,
+      "gain": 0.163,
+      "tags_no_worse": true
+    }
+  ],
+  "best": {
+    "facts": 2,
+    "words": 20,
+    "runs": 2,
+    "centred": false,
+    "tag": 0.217,
+    "fact": 0.331,
+    "word": 0.0531,
+    "gain": 0.163,
+    "tags_no_worse": true
+  }
+}

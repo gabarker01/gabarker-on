@@ -26,113 +26,113 @@
   "children_films_in_mean": 1535,
   "result": {
     "all_inputs_excluded": {
-      "rank": 4,
+      "rank": 2,
       "out_of": 29769,
-      "similarity": 0.8131,
+      "similarity": 0.6998,
       "top10": [
         [
-          "A Christmas Carol (1999)",
-          0.848
-        ],
-        [
-          "Scrooge (1970)",
-          0.8418
-        ],
-        [
           "A Christmas Carol (1951)",
-          0.8141
+          0.7396
         ],
         [
           "The Muppet Christmas Carol (1992)",
-          0.8131
+          0.6998
         ],
         [
-          "Scrooged (1988)",
-          0.7685
+          "A Christmas Carol (1999)",
+          0.6647
+        ],
+        [
+          "Scrooge (1970)",
+          0.6022
         ],
         [
           "The Christmas Carol (1949)",
-          0.7142
+          0.5809
         ],
         [
-          "A Muppet Family Christmas (1987)",
-          0.6791
-        ],
-        [
-          "Little Dorrit (2008)",
-          0.6665
+          "Phantom of the Opera (1943)",
+          0.5555
         ],
         [
           "Holiday Inn (1942)",
-          0.6526
+          0.5294
         ],
         [
-          "The Man Who Invented Christmas (2017)",
-          0.6526
+          "Mrs. Palfrey at the Claremont (2005)",
+          0.5294
+        ],
+        [
+          "The Picture of Dorian Gray (1945)",
+          0.5154
+        ],
+        [
+          "It's a Very Merry Muppet Christmas Movie (2002)",
+          0.5144
         ]
       ]
     },
     "children_films_kept": {
-      "rank": 4,
+      "rank": 2,
       "out_of": 31293,
-      "similarity": 0.8131,
+      "similarity": 0.6998,
       "top10": [
         [
-          "A Christmas Carol (1999)",
-          0.848
-        ],
-        [
-          "Scrooge (1970)",
-          0.8418
-        ],
-        [
           "A Christmas Carol (1951)",
-          0.8141
+          0.7396
         ],
         [
           "The Muppet Christmas Carol (1992)",
-          0.8131
+          0.6998
         ],
         [
-          "Scrooged (1988)",
-          0.7685
-        ],
-        [
-          "Mickey's Christmas Carol (1983)",
-          0.7621
-        ],
-        [
-          "Scrooge (1935)",
-          0.7614
+          "A Christmas Carol (1999)",
+          0.6647
         ],
         [
           "A Christmas Carol (2009)",
-          0.7151
+          0.6211
+        ],
+        [
+          "Scrooge (1970)",
+          0.6022
+        ],
+        [
+          "Mickey's Christmas Carol (1983)",
+          0.5985
         ],
         [
           "The Christmas Carol (1949)",
-          0.7142
+          0.5809
         ],
         [
-          "A Muppet Family Christmas (1987)",
-          0.6791
+          "Mister Magoo's Christmas Carol (1962)",
+          0.5561
+        ],
+        [
+          "Phantom of the Opera (1943)",
+          0.5555
+        ],
+        [
+          "Scrooge (1935)",
+          0.5512
         ]
       ]
     }
   },
-  "rank_without_any_arithmetic": 31,
+  "rank_without_any_arithmetic": 6,
   "same_sum_with_other_versions": {
     "A Christmas Carol (1951), 487 likes": {
-      "all_inputs_excluded": 1,
-      "children_films_kept": 1
+      "all_inputs_excluded": 2,
+      "children_films_kept": 2
     },
     "A Christmas Carol (2009), 419 likes": {
       "all_inputs_excluded": 1,
       "children_films_kept": 1
     },
     "A Christmas Carol (1999), 43 likes": {
-      "all_inputs_excluded": 1,
-      "children_films_kept": 1
+      "all_inputs_excluded": 3,
+      "children_films_kept": 5
     }
   }
 }

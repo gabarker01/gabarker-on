@@ -1,0 +1,103 @@
+{
+  "test_recall@10": {
+    "common_guesses": {
+      "tag": {
+        "recall@10": 0.0506,
+        "stderr": 0.0031,
+        "films": 5000
+      },
+      "fact": {
+        "recall@10": 0.0205,
+        "stderr": 0.0023,
+        "films": 3714
+      },
+      "word": {
+        "recall@10": 0.017,
+        "stderr": 0.0022,
+        "films": 3583
+      }
+    },
+    "first_version": {
+      "tag": {
+        "recall@10": 0.1906,
+        "stderr": 0.0056,
+        "films": 5000
+      },
+      "fact": {
+        "recall@10": 0.2658,
+        "stderr": 0.0072,
+        "films": 3714
+      },
+      "word": {
+        "recall@10": 0.0419,
+        "stderr": 0.0033,
+        "films": 3583
+      }
+    },
+    "joint": {
+      "tag": {
+        "recall@10": 0.205,
+        "stderr": 0.0057,
+        "films": 5000
+      },
+      "fact": {
+        "recall@10": 0.3056,
+        "stderr": 0.0076,
+        "films": 3714
+      },
+      "word": {
+        "recall@10": 0.0583,
+        "stderr": 0.0039,
+        "films": 3583
+      }
+    }
+  },
+  "joint_minus_first_version": {
+    "tag": {
+      "mean": 0.0144,
+      "stderr": 0.0054
+    },
+    "fact": {
+      "mean": 0.0398,
+      "stderr": 0.0077
+    },
+    "word": {
+      "mean": 0.0165,
+      "stderr": 0.0047
+    }
+  },
+  "facts_by_kind": {
+    "place": {
+      "films": 2185,
+      "common_guesses": 0.0009,
+      "first_version": 0.2146,
+      "joint": 0.2865
+    },
+    "period": {
+      "films": 722,
+      "common_guesses": 0.1025,
+      "first_version": 0.3546,
+      "joint": 0.3199
+    },
+    "character": {
+      "films": 128,
+      "common_guesses": 0.0,
+      "first_version": 0.2344,
+      "joint": 0.25
+    },
+    "subject": {
+      "films": 679,
+      "common_guesses": 0.0,
+      "first_version": 0.3417,
+      "joint": 0.3623
+    }
+  },
+  "settings": {
+    "facts": 2,
+    "words": 20,
+    "ns_exponent": 0.0,
+    "sample": 0.01,
+    "epochs": 60
+  },
+  "chosen_on": "validation films"
+}

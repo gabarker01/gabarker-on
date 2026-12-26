@@ -7,7 +7,7 @@ from gensim.models.callbacks import CallbackAny2Vec
 from gensim.models.doc2vec import Doc2Vec
 from sklearn.utils.extmath import randomized_svd
 
-from common import CAP, DATA, DIM, MIN_COUNT, SEED
+from common import CAP, DATA, DIM, MIN_COUNT, SEED, unit
 
 
 def write_corpus(m, name, cap=CAP):
@@ -33,7 +33,7 @@ class Log(CallbackAny2Vec):
         self.t = time.time()
 
 
-def skipgram(corpus, workers=4, **kw):
+def skipgram(corpus, workers=4, seed=SEED, **kw):
     """Skip-gram in which the film itself is the word doing the predicting
     (gensim's Doc2Vec, PV-DBOW), trained together with tag-to-tag skip-gram. The
     window covers the whole list, so order doesn't matter. With several workers
@@ -42,7 +42,7 @@ def skipgram(corpus, workers=4, **kw):
                 negative=10, sample=1e-4, min_count=MIN_COUNT, epochs=20)
     opts.update(kw)
     log = Log()
-    m = Doc2Vec(corpus_file=corpus, seed=SEED, workers=workers, callbacks=[log], **opts)
+    m = Doc2Vec(corpus_file=corpus, seed=seed, workers=workers, callbacks=[log], **opts)
     return m.dv.vectors.copy(), log.seconds
 
 
@@ -59,3 +59,11 @@ def ppmi_svd(m, alpha=0.75, shift=1.0, power=0.5):
     p.eliminate_zeros()
     u, s, _ = randomized_svd(p, DIM, n_iter=7, random_state=SEED)
     return (u * s ** power).astype(np.float32)
+
+
+def squeeze(runs):
+    """Several sets of vectors -> one set of DIM numbers per film that keeps as
+    much of all of them as it can. Averages out each run's own noise."""
+    x = np.hstack([unit(v) for v in runs])
+    _, axes = np.linalg.eigh((x.T @ x).astype(np.float64))
+    return (x @ axes[:, ::-1][:, :DIM]).astype(np.float32)
