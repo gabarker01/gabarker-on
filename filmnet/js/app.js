@@ -54,6 +54,7 @@ function fact(id, label, text) {
 function openFilm(film) {
   if (film < 0) return closeFilm();
   show("galaxy");
+  pause();
   opened = film;
   const d = data.dim;
   const near = nearest(data.vecs, d, data.vecs.subarray(film * d, film * d + d), new Set([film]), 10);
@@ -92,19 +93,67 @@ function closeFilm() {
 }
 function buildKey() {
   const counts = KINDS.map((_, i) => data.kinds.filter((k) => k === i).length);
-  let on = -1;
-  $("key-list").replaceChildren(...KINDS.map((k, i) => {
+  const chips = KINDS.map((k, i) => {
     const b = el("button", { type: "button" }, k.label);
     b.hidden = !counts[i];
     b.style.setProperty("--kind", k.color);
     b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", () => {
-      on = on === i ? -1 : i;
-      [...$("key-list").children].forEach((c, j) => c.setAttribute("aria-pressed", String(j === on)));
-      scene?.spotlight(on);
+      kind = kind === i ? -1 : i;
+      chips.forEach((c, j) => c.setAttribute("aria-pressed", String(j === kind)));
+      scene?.spotlight(kind);
+      if (year) setYear(year);
     });
     return b;
-  }));
+  });
+  const time = el("button", { type: "button", id: "years-open" }, "Years");
+  time.setAttribute("aria-expanded", "false");
+  time.setAttribute("aria-controls", "years");
+  time.addEventListener("click", () => setYear(year ? 0 : 1985));
+  $("key-list").replaceChildren(time, ...chips);
+}
+
+// ---- Years: ten years of film at a time, by hand or on its own
+const FROM = 1929, UNTIL = 2023;
+let year = 0;              // the last year showing, or 0 for all time
+let playing = 0;
+let kind = -1;             // the one kind of film showing, if any
+function setYear(next, settled = true) {
+  const opening = !!next !== !!year;
+  year = next && Math.min(UNTIL, Math.max(FROM, next));
+  if (opening) {
+    $("years").hidden = !year;
+    $("years-open").setAttribute("aria-expanded", String(!!year));
+    if (!year) pause();
+    measure();
+    scene?.reframe();
+  }
+  if (year) {
+    const n = data.years.filter((y, i) => y <= year && y > year - 10 && (kind < 0 || data.kinds[i] === kind)).length;
+    $("years-at").value = year;
+    $("years-at").setAttribute("aria-valuetext", `${year - 9} to ${year}`);
+    $("years-at").style.setProperty("--done", `${(100 * (year - FROM)) / (UNTIL - FROM)}%`);
+    $("years-say").replaceChildren(`${year - 9} to ${year}`, el("small", {}, `${n.toLocaleString("en-GB")} ${n === 1 ? "film" : "films"}`));
+  }
+  scene?.time(year);
+  if (settled) sync();
+}
+function pause() {
+  if (!playing) return;
+  clearInterval(playing);
+  playing = 0;
+  $("years").classList.remove("is-playing");
+  $("years-play").setAttribute("aria-label", "Play through the years");
+  sync();
+}
+function playYears() {
+  if (playing) return pause();
+  if (year >= UNTIL) setYear(FROM, false);
+  $("years").classList.add("is-playing");
+  $("years-play").setAttribute("aria-label", "Pause");
+  // With motion turned down it steps by decade rather than sweeping.
+  const step = still.matches ? 10 : 1;
+  playing = setInterval(() => { setYear(year + step, false); if (year >= UNTIL) pause(); }, still.matches ? 1500 : 170);
 }
 
 // ---- Equation
@@ -273,6 +322,7 @@ function idle() {
 }
 function show(next) {
   if (view === next) return;
+  pause();
   view = next;
   for (const v of VIEWS) {
     $(`view-${v}`).hidden = v !== next;
@@ -349,9 +399,9 @@ let ready = false;
 function sync() {
   if (!ready) return;
   const film = view === "network" ? net?.now().film ?? opened : $("film").hidden ? -1 : opened;
-  const hash = write({ view, film, terms, trip }, data);
+  const hash = write({ view, film, terms, trip, year }, data);
   if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname);
-  const name = view === "equation" && terms.length ? mixText() : view === "play" ? "Today's film" : view === "journey" && trip.length > 1 ? $("trip-title").textContent : film >= 0 ? data.titles[film] : "";
+  const name = view === "equation" && terms.length ? mixText() : view === "play" ? "Today's film" : view === "journey" && trip.length > 1 ? $("trip-title").textContent : film >= 0 ? data.titles[film] : view === "galaxy" && year ? `${year - 9} to ${year}` : "";
   document.title = name ? `${name} on FilmNet` : "FilmNet";
 }
 function follow() {
@@ -359,6 +409,7 @@ function follow() {
   if (!to) return;
   if (to.terms) { terms = to.terms; if (view === "equation") renderEquation(); else show("equation"); }
   else if (to.view === "journey") travel(to.from, to.to);
+  else if (to.year) { show("galaxy"); closeFilm(); if (scene) setYear(to.year); }
   else if (to.view === "galaxy") openFilm(to.film);
   else if (to.view === "network") { opened = to.film; if (view === "network" && net) runFilm(to.film); else show("network"); }
   else show(to.view);
@@ -392,7 +443,7 @@ function measure() {
 function wire() {
   for (const v of TABS) {
     // The tab you are on takes you back to its start.
-    $(`tab-${v}`).addEventListener("click", () => { if (view !== v) return show(v); if (v === "galaxy") { closeFilm(); scene?.reframe(); } expand(true); measure(); });
+    $(`tab-${v}`).addEventListener("click", () => { if (view !== v) return show(v); if (v === "galaxy") { closeFilm(); setYear(0); scene?.reframe(); } expand(true); measure(); });
     $(`tab-${v}`).addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       const other = TABS[(TABS.indexOf(v) + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
@@ -410,6 +461,10 @@ function wire() {
     scene?.reframe();
   });
   dragging();
+  Object.assign($("years-at"), { min: FROM, max: UNTIL, step: 1 });
+  $("years-at").addEventListener("input", (e) => { pause(); setYear(Number(e.target.value), false); });
+  $("years-at").addEventListener("change", sync);
+  $("years-play").addEventListener("click", playYears);
   $("trip-back").addEventListener("click", () => openFilm(trip[0]));
   $("film-trip").addEventListener("click", () => show("journey"));
   $("trip-any").addEventListener("click", anywhere);
@@ -430,11 +485,11 @@ function wire() {
     net: createFinder({ root: $("find-net"), label: "Put in another film", placeholder: "Put in another film", data, onPick: (x) => { opened = x.film; if (net) runFilm(x.film); } }),
   };
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !$("how").open) {
+    if (e.key === "/" && document.activeElement?.type !== "search" && !$("how").open) {
       e.preventDefault();
       expand(true);
       (view === "play" ? play : finders[{ galaxy: "film", equation: "term", journey: "trip", network: "net" }[view]]).focus();
-    } else if (e.key === "Escape" && view === "galaxy" && !$("how").open && document.activeElement?.tagName !== "INPUT") closeFilm();
+    } else if (e.key === "Escape" && view === "galaxy" && !$("how").open && document.activeElement?.type !== "search") closeFilm();
   });
   let queued = 0;
   const onResize = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(measure); };
@@ -443,13 +498,13 @@ function wire() {
   // the box and its results are never behind it and iOS has no need to move the page.
   let leaving = 0;
   $("panel").addEventListener("focusin", (e) => {
-    if (e.target.tagName !== "INPUT") return;
+    if (e.target.type !== "search") return;
     clearTimeout(leaving);
     document.body.classList.add("is-searching");
     $("panel-body").scrollTop = 0;
   });
   $("panel").addEventListener("focusout", (e) => {
-    if (e.target.tagName !== "INPUT") return;
+    if (e.target.type !== "search") return;
     // Wait for a tap that caused this to land before anything moves.
     leaving = setTimeout(() => { document.body.classList.remove("is-searching"); window.scrollTo(0, 0); measure(); }, 120);
   });

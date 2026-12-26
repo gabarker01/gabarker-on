@@ -47,6 +47,7 @@ and not *as good as*.
 - **Sums** use unit vectors in all 100 dimensions; a group is the plain mean of its
   films. Films in the sum can't be answers.
 
+- **Years** lights ten years of films at a time, the newest brightest.
 - **Journey** is a shortest path through the 2,500 best-known films, using all 100
   numbers. Big jumps cost far more than small steps, so it prefers several films that
   each lead to the next.

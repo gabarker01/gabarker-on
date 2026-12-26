@@ -163,6 +163,23 @@ button.minus { background: var(--minus); }
 .v-note { display: block; margin-top: 2px; font: 400 14px/1.2 var(--text); color: var(--soft); }
 .v-value { flex: none; font-variant-numeric: tabular-nums; }
 .values .total { border-top: 1px solid var(--soft); font-weight: 700; }
+/* Travelling through time */
+.years { display: grid; grid-template-columns: 48px 1fr; align-items: center; column-gap: 12px; margin-top: 12px; }
+.years output { grid-column: 1 / -1; min-height: 32px; font: 700 26px/1.2 var(--credits); font-variant-numeric: tabular-nums; }
+.years small { margin-left: 8px; font: 400 15px/1 var(--text); color: var(--soft); }
+.years button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--plus); }
+.years svg { width: 24px; height: 24px; fill: var(--on-tone); }
+.years .wait, .is-playing .go { display: none; }
+.is-playing .wait { display: block; }
+.years input { --rail: linear-gradient(90deg, var(--plus) var(--done, 0%), #48698a 0); width: 100%; height: 48px; margin: 0; background: none; appearance: none; -webkit-appearance: none; touch-action: none; cursor: pointer; }
+.years input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--rail); }
+.years input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--rail); }
+.years input::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--screen); -webkit-appearance: none; box-shadow: 0 2px 8px rgb(0 0 0 / .5); }
+.years input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--screen); }
+#years-open { font-weight: 600; }
+#years-open::before { border-radius: 3px; background: linear-gradient(90deg, var(--plus) 50%, var(--minus) 50%); box-shadow: none; }
+.key button[aria-expanded="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.is-flat #years-open { display: none; }
 /* Stops on a journey, on one line running from red to teal. */
 #view-journey h2 { font: 700 30px/1.05 var(--credits); text-wrap: balance; }
 #trip-say { margin: 8px 0 12px; }
@@ -238,7 +255,7 @@ dialog form { margin-top: 20px; }
   .is-idle .finder input { height: 50px; border-radius: 25px; padding: 0 20px; background: #10243a; }
   .is-idle .key { gap: 8px; margin-top: 10px; }
   .is-idle .key button { flex: none; min-height: 44px; padding: 0 14px 0 13px; border-radius: 22px; background: #10243a; white-space: nowrap; }
-  .is-idle .key button[aria-pressed="true"] { background: var(--screen); color: var(--ground); text-decoration: none; }
+  .is-idle .key button:is([aria-pressed="true"], [aria-expanded="true"]) { background: var(--screen); color: var(--ground); text-decoration: none; }
   :not(.is-idle) > .panel #view-galaxy > .finder { display: none; }
 
   /* While the keyboard is up the panel takes all the room above it. */
