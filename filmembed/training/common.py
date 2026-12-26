@@ -109,3 +109,31 @@ def popularity_recall(split, which, k=10):
 
 def stderr(p, n):
     return float(np.sqrt(p * (1 - p) / n))
+
+
+def load_hidden():
+    """The three sources with one tag, one fact and one plot word hidden per
+    test film, from 02_combine.py."""
+    d = dict(np.load(DATA / "hidden.npz"))
+    for k in ("tags", "facts", "plot"):
+        d[k], d[k + "_train"] = (sp.load_npz(DATA / f"all_{k}{x}.npz").tocsr() for x in ("", "_train"))
+    d["n_tags"] = len((DATA / "vocab.txt").read_text().split("\n"))
+    return d
+
+
+def hidden_recall(vecs, d, what, which, k=10, hits_only=False):
+    """recall(), for a hidden tag, fact or plot word."""
+    m = {"tag": d["tags_train"][:, :d["n_tags"]], "fact": d["facts_train"], "word": d["plot_train"]}[what]
+    half = slice(None, int(d["half"])) if which == "val" else slice(int(d["half"]), None)
+    f, h = d["films"][half], d[what][half]
+    on = h >= 0
+    s = {"train": m, "n_tags": m.shape[1], "x_films": f[on], "x_tags": h[on]}
+    r, hits = popularity_recall(s, "x", k) if vecs is None else recall(vecs, s, "x", k)
+    return hits if hits_only else r
+
+
+def blend(parts):
+    """[(vectors, weight)] -> one set of DIM numbers per film."""
+    x = np.hstack([unit(v) * w for v, w in parts if w])
+    vals, axes = np.linalg.eigh((x.T @ x).astype(np.float64))
+    return (x @ axes[:, ::-1][:, :DIM]).astype(np.float32)

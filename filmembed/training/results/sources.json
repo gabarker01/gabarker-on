@@ -1,0 +1,26 @@
+{
+  "films": 31306,
+  "with_wikidata_match_to_an_article": 27743,
+  "with_a_plot": 501,
+  "share_of_the_10000_most_liked": {
+    "a plot": 0.019,
+    "a place": 0.757,
+    "a period": 0.19,
+    "a character": 0.038,
+    "a subject": 0.317
+  },
+  "fact_vocabulary": {
+    "period": 62,
+    "subject": 449,
+    "character": 262,
+    "place": 407
+  },
+  "plot_words": 751,
+  "median_plot_words_used": 63.0,
+  "hidden": {
+    "tags": 10000,
+    "facts": 7767,
+    "plot_words": 199
+  },
+  "seed": 20261226
+}

@@ -20,10 +20,11 @@ const termText = (t) => (t.film !== undefined ? data.titles[t.film] : data.group
 /** `like`: a film to compare with, to say what each match shares with it. */
 function matchList(root, matches, like = -1) {
   root.replaceChildren(...matches.map(({ film, score }) => {
-    const shared = like < 0 ? [] : data.said[film].filter((t) => data.said[like].includes(t)).slice(0, 3);
+    const both = (list, names) => (like < 0 ? [] : list[film].filter((t) => list[like].includes(t)).map((t) => names[t]));
+    const shared = [...both(data.said, data.tags).slice(0, 3), ...both(data.people, data.facts).slice(0, 2), ...both(data.places, data.facts).slice(0, 1)];
     const b = el("button", { type: "button" },
       el("span", { className: "m-name" }, data.titles[film], " ", el("small", {}, String(data.years[film] || "")),
-        shared.length ? el("span", { className: "m-shared" }, shared.map((t) => data.tags[t]).join(", ")) : ""),
+        shared.length ? el("span", { className: "m-shared" }, shared.join(", ")) : ""),
       el("span", { className: "m-score" }, score.toFixed(2)));
     b.style.setProperty("--score", Math.max(0, score).toFixed(3));
     b.style.setProperty("--kind", KINDS[data.kinds[film]].color);
@@ -33,6 +34,10 @@ function matchList(root, matches, like = -1) {
 }
 
 // ---- Galaxy
+function fact(id, label, text) {
+  $(id).hidden = !text;
+  $(id).replaceChildren(el("b", {}, label), " ", text);
+}
 function openFilm(film) {
   if (film < 0) return closeFilm();
   show("galaxy");
@@ -41,6 +46,10 @@ function openFilm(film) {
   $("film-title").textContent = data.titles[film];
   $("film-meta").textContent = [data.years[film] || "", data.genresOf(film).join(", ")].filter(Boolean).join(". ");
   $("film-said").textContent = data.said[film].map((t) => data.tags[t]).join(", ");
+  const names = (list) => list[film].map((t) => data.facts[t]).join(", ");
+  fact("film-place", "Set in", names(data.places));
+  fact("film-period", "When", names(data.periods));
+  fact("film-people", "Characters", names(data.people));
   matchList($("film-near"), near, film);
   $("film-plus").onclick = () => addTerm({ sign: 1, film });
   $("film-minus").onclick = () => addTerm({ sign: -1, film });
