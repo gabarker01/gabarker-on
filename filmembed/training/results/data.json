@@ -1,0 +1,11 @@
+{
+  "tag_applications": 2000072,
+  "kept_after_cleaning_and_deduplicating": 1656824,
+  "distinct_tags_used": 6101,
+  "genre_tokens": 18,
+  "films_described": 31306,
+  "median_tags_per_film": 7.0,
+  "validation_films": 5000,
+  "test_films": 5000,
+  "seed": 20261226
+}

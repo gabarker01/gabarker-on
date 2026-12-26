@@ -1,0 +1,12 @@
+[
+  {"name": "Muppet sum", "look_for": 2083,
+   "terms": [{"sign": 1, "movieId": 1099}, {"sign": 1, "group": "muppets"}, {"sign": -1, "group": "genre-children"}]},
+  {"name": "Samurai Shakespeare",
+   "terms": [{"sign": 1, "movieId": 7069}, {"sign": 1, "movieId": 2019}]},
+  {"name": "Monster spoof",
+   "terms": [{"sign": 1, "movieId": 2648}, {"sign": 1, "movieId": 2791}]},
+  {"name": "Space spoof",
+   "terms": [{"sign": 1, "group": "starwars"}, {"sign": 1, "movieId": 3671}]},
+  {"name": "Fairy tale, live action",
+   "terms": [{"sign": 1, "movieId": 1022}, {"sign": -1, "group": "genre-animation"}]}
+]
