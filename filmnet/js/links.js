@@ -2,13 +2,14 @@
 // needed. Films go by their MovieLens number, which doesn't change if the data
 // is rebuilt.
 //   #film=2324   #inside=2324   #mix=1099,g:muppets,-g:genre-children   #play
-//   #journey=2324-480   #years=1985
+//   #journey=2324-480   #years=1985   #taste=2324-480-1
 
 /** state: {view, film, terms, trip}, with films as positions in the data. */
-export function write({ view, film, terms, trip, year }, data) {
+export function write({ view, film, terms, trip, year, liked }, data) {
   const id = (i) => data.movieIds[i];
   if (view === "play") return "#play";
   if (view === "network" && film >= 0) return `#inside=${id(film)}`;
+  if (view === "taste" && liked?.length) return `#taste=${liked.map(id).join("-")}`;
   if (view === "journey" && trip?.length > 1) return `#journey=${id(trip[0])}-${id(trip.at(-1))}`;
   if (view === "equation" && terms.length)
     return `#mix=${terms.map((t) => (t.sign < 0 ? "-" : "") + (t.group ? `g:${t.group}` : id(t.film))).join(",")}`;
@@ -25,6 +26,10 @@ export function read(hash, data) {
   if (key === "film" || key === "inside") {
     const film = at(value);
     return film < 0 ? null : { view: key === "film" ? "galaxy" : "network", film };
+  }
+  if (key === "taste") {
+    const liked = [...new Set(value.split("-").slice(0, 12).map(at))].filter((i) => i >= 0);
+    return liked.length ? { view: "taste", liked } : null;
   }
   if (key === "years") return /^(19|20)\d\d$/.test(value) ? { view: "galaxy", year: Number(value) } : null;
   if (key === "journey") {
