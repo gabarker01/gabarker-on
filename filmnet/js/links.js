@@ -1,0 +1,40 @@
+// Addresses for sharing: what's on screen, written after the # so no server is
+// needed. Films go by their MovieLens number, which doesn't change if the data
+// is rebuilt.
+//   #film=2324   #inside=2324   #mix=1099,g:muppets,-g:genre-children   #play
+
+/** state: {view, film, terms}, with films as positions in the data. */
+export function write({ view, film, terms }, data) {
+  const id = (i) => data.movieIds[i];
+  if (view === "play") return "#play";
+  if (view === "network" && film >= 0) return `#inside=${id(film)}`;
+  if (view === "equation" && terms.length)
+    return `#mix=${terms.map((t) => (t.sign < 0 ? "-" : "") + (t.group ? `g:${t.group}` : id(t.film))).join(",")}`;
+  if (view === "galaxy" && film >= 0) return `#film=${id(film)}`;
+  return "";
+}
+
+/** The same back again. Anything it doesn't know is left out. */
+export function read(hash, data) {
+  const [key, value = ""] = hash.replace(/^#/, "").split("=");
+  const at = (x) => (/^\d+$/.test(x) ? data.movieIds.indexOf(Number(x)) : -1);
+  if (key === "play") return { view: "play" };
+  if (key === "film" || key === "inside") {
+    const film = at(value);
+    return film < 0 ? null : { view: key === "film" ? "galaxy" : "network", film };
+  }
+  if (key === "mix") {
+    const seen = new Set();
+    const terms = decodeURIComponent(value).split(",").slice(0, 12).flatMap((raw) => {
+      const sign = raw.startsWith("-") ? -1 : 1;
+      const name = raw.replace(/^-/, "");
+      if (seen.has(name)) return [];
+      seen.add(name);
+      if (name.startsWith("g:")) return data.groups.some((g) => g.key === name.slice(2)) ? [{ sign, group: name.slice(2) }] : [];
+      const film = at(name);
+      return film < 0 ? [] : [{ sign, film }];
+    });
+    return terms.length ? { view: "equation", terms } : null;
+  }
+  return null;
+}
