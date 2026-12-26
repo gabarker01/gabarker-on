@@ -6,16 +6,24 @@
       "sample": 0.0001,
       "negative": 10,
       "epochs": 20,
-      "val_recall@10": 0.1678,
-      "seconds": 317
+      "val_recall@10": 0.1776,
+      "seconds": 249
+    },
+    {
+      "ns_exponent": 0.0,
+      "sample": 0.0001,
+      "negative": 10,
+      "epochs": 20,
+      "val_recall@10": 0.1812,
+      "seconds": 269
     }
   ],
   "best": {
-    "ns_exponent": -0.5,
+    "ns_exponent": 0.0,
     "sample": 0.0001,
     "negative": 10,
     "epochs": 20,
-    "val_recall@10": 0.1678,
-    "seconds": 317
+    "val_recall@10": 0.1812,
+    "seconds": 269
   }
 }
