@@ -1,5 +1,5 @@
 """Does averaging several training runs help? Same bar and same validation films
-as 03_joint_tune.py, trying its winner and the runner-up on facts."""
+as 04_tune.py, trying its winner and the runner-up on facts."""
 import json
 
 import numpy as np

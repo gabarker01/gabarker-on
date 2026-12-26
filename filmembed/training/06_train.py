@@ -4,15 +4,18 @@ import json
 
 import numpy as np
 
-from common import DATA, RESULTS, hidden_recall, joint, load_hidden, load_split, save_json, stderr
-from models import skipgram, write_corpus
+from common import DATA, RESULTS, SEED, hidden_recall, joint, load_hidden, load_split, save_json, stderr
+from models import skipgram, squeeze, write_corpus
 
-best, d = json.loads((RESULTS / "tuning_joint.json").read_text())["best"], load_hidden()
+tuned = {k: json.loads((RESULTS / f"tuning_{k}.json").read_text())["best"] for k in ("joint", "steady")}
+best, d = {**tuned["joint"], **tuned["steady"]}, load_hidden()
+assert not best["centred"]
 
 
 def fit(x):
     corpus = write_corpus(joint(d, x, best["facts"], best["words"]), "corpus_final" + x, cap=400)
-    return skipgram(corpus, dbow_words=0, negative=10, **{k: best[k] for k in ("ns_exponent", "sample", "epochs")})[0]
+    return squeeze([skipgram(corpus, seed=SEED + n, dbow_words=0, negative=10, **{k: best[k] for k in ("ns_exponent", "sample", "epochs")})[0]
+                    for n in range(best["runs"])])
 
 
 WHAT = ("tag", "fact", "word")
@@ -29,6 +32,6 @@ save_json("metrics_joint.json", {
     "joint_minus_first_version": {k: {"mean": round(float(x.mean()), 4), "stderr": round(float(x.std() / len(x) ** 0.5), 4)} for k, x in diff.items()},
     "facts_by_kind": {n: {"films": int((kind == n).sum()), **{m: round(float(hits[m]["fact"][kind == n].mean()), 4) for m in hits}}
                       for n in ("place", "period", "character", "subject")},
-    "settings": {k: best[k] for k in ("facts", "words", "ns_exponent", "sample", "epochs")}, "chosen_on": "validation films"})
+    "settings": {k: best[k] for k in ("facts", "words", "ns_exponent", "sample", "epochs", "runs")}, "chosen_on": "validation films"})
 np.savez(DATA / "winner.npz", vecs=fit(""), vocab=load_split()["films"])
 print((RESULTS / "metrics_joint.json").read_text())

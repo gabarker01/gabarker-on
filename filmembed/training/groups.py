@@ -1,5 +1,5 @@
 """Named groups for the equation builder, listed by exact MovieLens title so
-nothing is matched by accident. Genre groups are added by 06_export.py."""
+nothing is matched by accident. Genre groups are added by 08_export.py."""
 
 GROUPS = {
     "ghibli": ("Studio Ghibli films", [

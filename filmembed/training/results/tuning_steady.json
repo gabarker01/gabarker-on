@@ -26,17 +26,83 @@
       "word": 0.0531,
       "gain": 0.163,
       "tags_no_worse": true
+    },
+    {
+      "facts": 2,
+      "words": 20,
+      "runs": 4,
+      "centred": false,
+      "tag": 0.2144,
+      "fact": 0.3362,
+      "word": 0.0523,
+      "gain": 0.164,
+      "tags_no_worse": true
+    },
+    {
+      "facts": 2,
+      "words": 20,
+      "runs": 4,
+      "centred": true,
+      "tag": 0.2136,
+      "fact": 0.359,
+      "word": 0.0425,
+      "gain": 0.094,
+      "tags_no_worse": true
+    },
+    {
+      "facts": 4,
+      "words": 20,
+      "runs": 1,
+      "centred": false,
+      "tag": 0.2094,
+      "fact": 0.3389,
+      "word": 0.0537,
+      "gain": 0.184,
+      "tags_no_worse": true
+    },
+    {
+      "facts": 4,
+      "words": 20,
+      "runs": 2,
+      "centred": false,
+      "tag": 0.2148,
+      "fact": 0.3413,
+      "word": 0.0635,
+      "gain": 0.297,
+      "tags_no_worse": true
+    },
+    {
+      "facts": 4,
+      "words": 20,
+      "runs": 4,
+      "centred": false,
+      "tag": 0.2126,
+      "fact": 0.3516,
+      "word": 0.0543,
+      "gain": 0.212,
+      "tags_no_worse": true
+    },
+    {
+      "facts": 4,
+      "words": 20,
+      "runs": 4,
+      "centred": true,
+      "tag": 0.2144,
+      "fact": 0.3768,
+      "word": 0.0436,
+      "gain": 0.137,
+      "tags_no_worse": true
     }
   ],
   "best": {
-    "facts": 2,
+    "facts": 4,
     "words": 20,
     "runs": 2,
     "centred": false,
-    "tag": 0.217,
-    "fact": 0.331,
-    "word": 0.0531,
-    "gain": 0.163,
+    "tag": 0.2148,
+    "fact": 0.3413,
+    "word": 0.0635,
+    "gain": 0.297,
     "tags_no_worse": true
   }
 }
