@@ -69,13 +69,13 @@ export function explain(chosen, { data, words, now }) {
     const most = Math.max(...big.map((d) => Math.abs(v(d))));
     return {
       title: `${dim} numbers`,
-      text: [`The switch looks up ${dim} numbers: all the network remembers about ${title}. Tap one to see what it picks up.`, "These numbers are the film's embedding. They also place it in the galaxy and do the sums in Equation. Amber is above zero and cyan is below."],
+      text: [`The switch looks up ${dim} numbers: all the network remembers about ${title}. Tap one to see what it picks up.`, "These numbers are the film's embedding. They also place it in the galaxy and do the sums in Mix. Red is above zero and teal is below."],
       lists: [{ title: "Where it differs most from the average film", rows: big.map((d) => ({ name: `Number ${d + 1}`, value: signed(v(d), 3), size: Math.abs(v(d)) / most, color: tone(v(d)), go: { part: 1, d } })) }],
     };
   }
   if (chosen.part === 2) return {
     title: "The weights",
-    text: [`Every word has ${dim} weights. Multiply each of the film's numbers by its weight, add them up, and that's the word's score.`, `Amber wires push a word up and cyan ones pull it down.`],
+    text: [`Every word has ${dim} weights. Multiply each of the film's numbers by its weight, add them up, and that's the word's score.`, `Red wires push a word up and teal ones pull it down.`],
     lists: [{ title: `How “${word(top[0])}” gets its score`, rows: sum(top[0]) }],
   };
   if (chosen.k !== undefined) {

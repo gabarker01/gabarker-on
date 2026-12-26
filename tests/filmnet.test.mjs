@@ -1,11 +1,13 @@
-// FilmEmbed: the page's own arithmetic, checked against the answers Python
-// worked out when it built the data (filmembed/training/08_export.py).
+// FilmNet: the page's own arithmetic, checked against the answers Python
+// worked out when it built the data (filmnet/training/08_export.py).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { axesFor, decode, guess, project, search, solve, fold, wordSum } from "../filmembed/js/maths.js";
+import { cluesFor, filmFor, placesFrom } from "../filmnet/js/daily.js";
+import { read, write } from "../filmnet/js/links.js";
+import { axesFor, decode, guess, project, search, solve, fold, wordSum } from "../filmnet/js/maths.js";
 
-const dir = process.env.FILMEMBED_DATA ? `file://${process.env.FILMEMBED_DATA}/` : new URL("../filmembed/data/", import.meta.url);
+const dir = process.env.FILMNET_DATA ? `file://${process.env.FILMNET_DATA}/` : new URL("../filmnet/data/", import.meta.url);
 const films = JSON.parse(readFileSync(new URL("films.json", dir)));
 const raw = readFileSync(new URL("vectors.bin", dir));
 const vecs = decode(new Int8Array(raw.buffer, raw.byteOffset, raw.length), films.count, films.dim);
@@ -60,5 +62,36 @@ test("the network's guesses match Python, and each sum adds up to its score", ()
       assert.ok(Math.abs(g.scores[k] - score) < 1e-3);
       assert.ok(Math.abs(s.parts.reduce((a, b) => a + b, s.start) - g.scores[k]) < 1e-9);
     }
+  }
+});
+
+const facts = { ...films, vecs, genresOf: (i) => films.genres.filter((g, b) => films.masks[i] & (1 << b)) };
+test("an address brings back what was on screen", () => {
+  const terms = films.presets[0].terms;
+  for (const s of [{ view: "galaxy", film: 5 }, { view: "network", film: 9999 }, { view: "equation", film: 5, terms }, { view: "play" }]) {
+    const back = read(write({ terms: [], film: -1, ...s }, facts), facts);
+    assert.equal(back.view, s.view);
+    if (s.view === "equation") assert.deepEqual(back.terms, terms);
+    else assert.equal(back.film, s.film);
+  }
+  assert.equal(write({ view: "galaxy", film: -1, terms: [] }, facts), "");
+});
+test("a broken address does nothing", () => {
+  for (const h of ["", "#", "#film=", "#film=abc", "#film=999999999", "#mix=", "#mix=g:nope,-x", "#__proto__"]) assert.equal(read(h, facts), null);
+});
+test("the daily film doesn't repeat until all have had a turn", () => {
+  assert.equal(new Set(Array.from({ length: 400 }, (_, i) => filmFor(20000 + i))).size, 400);
+  assert.equal(filmFor(20815), filmFor(20815));
+});
+test("the nearest film to the answer is first in line", () => {
+  const answer = filmFor(20815), places = placesFrom(answer, facts);
+  assert.equal(places[solve([{ sign: 1, film: answer }], vecs, films.dim, films.groups).top[0].film], 1);
+  assert.equal(new Set(places).size, films.count);
+});
+test("every daily film has at least four clues, and none say its title", () => {
+  for (let film = 0; film < 400; film++) {
+    const clues = cluesFor(film, facts);
+    assert.ok(clues.length >= 4, films.titles[film]);
+    assert.ok(!clues.some((c) => c.toLowerCase().includes(films.titles[film].toLowerCase()) && films.titles[film].length > 4), films.titles[film]);
   }
 });

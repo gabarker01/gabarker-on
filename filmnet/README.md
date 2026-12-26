@@ -1,6 +1,6 @@
-# FilmEmbed
+# FilmNet
 
-**gabarker.com/filmembed**: 10,000 films placed by the plots, settings, characters,
+**gabarker.com/filmnet**: 10,000 films placed by the plots, settings, characters,
 themes and moods they share, to explore in 3D and to add and subtract like numbers.
 
 No build step and no backend: plain HTML, CSS and JavaScript modules, with
@@ -8,8 +8,10 @@ three.js and the fonts in `vendor/`. Nothing loads from another site.
 
 ```
 index.html, css/, js/   the page
-  js/maths.js           all the arithmetic (also run by tests/filmembed.test.mjs)
-  js/scene.js           the galaxy and the equation arrows
+  js/maths.js           all the arithmetic (also run by tests/filmnet.test.mjs)
+  js/scene.js           the galaxy and the mix arrows
+  js/daily.js, play.js   the daily film: the same one for everyone, by local date
+  js/links.js           what the address says, so any view can be shared
 data/                   what the page loads, written by training/08_export.py
   vectors.bin           100 int8 numbers per film
   films.json            titles, years, genres, main tags, 3D positions, groups, presets
@@ -39,12 +41,12 @@ and not *as good as*.
 
 - **Galaxy** positions come from UMAP, which keeps neighbours together but bends
   distances.
-- **Equation** arrows use PCA without centring, fitted to the vectors on screen.
+- **Mix** arrows use PCA without centring, fitted to the vectors on screen.
   That map is linear, so the arrows add up exactly.
 - **Sums** use unit vectors in all 100 dimensions; a group is the plain mean of its
   films. Films in the sum can't be answers.
 
-- **Network** draws the real model for one film: its 100 numbers, the weights, a score
+- **Look inside** (on a film) draws the real model for one film: its 100 numbers, the weights, a score
   for each of 1,978 tags and facts, and the best guesses. It's simplified: training
   picks random wrong words to compare with rather than scoring them all, and the
   weights are relearned by `training/09_words.py` from the finished film numbers.
@@ -52,7 +54,7 @@ and not *as good as*.
 ## Rebuilding
 
 ```
-cd filmembed/training
+cd filmnet/training
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./00_download.sh                       # 230 MB, checksums verified
 PYTHON=.venv/bin/python ./run_all.sh   # fetch, train, score, write ../data

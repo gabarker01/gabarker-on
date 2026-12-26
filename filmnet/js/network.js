@@ -5,7 +5,7 @@
 import { KINDS } from "./data.js";
 import { guess, wordSum } from "./maths.js";
 
-const PLUS = "255,194,71", MINUS = "76,201,240", WHITE = "251,247,255", SOFT = "195,178,205";
+const PLUS = "255,90,77", MINUS = "63,216,196", WHITE = "255,255,255", SOFT = "169,191,212";
 const ROWS = 20, DEEP = 5, TALL = 3;
 // How far along each layer sits: the weights get the most room.
 const PLACE = [0, 0.85, 2.3, 3];

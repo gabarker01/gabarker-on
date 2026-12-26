@@ -10,8 +10,8 @@ import { createLabels } from "./labels.js";
 
 const RADIUS = 100;       // the galaxy's size in scene units
 const ARROW = 60;         // scene units per 1.0 of vector length
-const PLUS = "#ffc247";
-const MINUS = "#4cc9f0";
+const PLUS = "#ff5a4d";
+const MINUS = "#3fd8c4";
 const UP = new Vector3(0, 1, 0);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
@@ -46,7 +46,7 @@ export function hasWebGL() {
 
 export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setClearColor(0x000000, 1);
+  renderer.setClearColor(0x02060c, 1);
   const scene = new Scene();
   const camera = new PerspectiveCamera(50, 1, 0.5, 2000);
   camera.position.set(60, 70, 250);
@@ -92,6 +92,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   let view = "galaxy";
   let selected = -1;
   let near = [];
+  let marks = [], found = -1;      // the daily film: guesses so far, and the answer once it's out
   let kind = -1;
   let hover = -1;
   let equation = null;
@@ -118,11 +119,14 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   }
 
   function relight() {
+    const playing = view === "play";
     const chosen = view === "galaxy" ? selected : -1;
-    const on = new Set([chosen, ...near.map((n) => n.film)]);
-    for (let i = 0; i < count; i++) lit[i] = chosen >= 0 ? +on.has(i) : +(kind < 0 || kinds[i] === kind);
+    const only = playing ? marks.length || found >= 0 : chosen >= 0;
+    const on = new Set(playing ? [found, ...marks] : [chosen, ...near.map((n) => n.film)]);
+    const one = playing ? -1 : kind;
+    for (let i = 0; i < count; i++) lit[i] = only ? +on.has(i) : +(one < 0 || kinds[i] === one);
     geo.attributes.lit.needsUpdate = true;
-    uniforms.uDim.value = chosen >= 0 ? 0.3 : kind >= 0 ? 0.08 : 1;
+    uniforms.uDim.value = only ? 0.3 : one >= 0 ? 0.08 : 1;
     clear(links);
     if (chosen >= 0) for (const n of near) {
       const g = new BufferGeometry().setFromPoints([at(chosen), at(n.film)]);
@@ -251,6 +255,9 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (selected >= 0 && view === "galaxy") {
         push(at(selected), data.titles[selected], "chosen", 14);
         for (const n of near) push(at(n.film), data.titles[n.film], "", 9);
+      } else if (view === "play") {
+        if (found >= 0) push(at(found), data.titles[found], "chosen", 14);
+        for (const f of marks) push(at(f), data.titles[f], "", 9);
       } else {
         for (let i = 0, shown = 0; i < count && shown < (w < 600 ? 14 : 30); i++) {
           if (kind >= 0 && kinds[i] !== kind) continue;
@@ -400,6 +407,14 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       relight();
       if (film >= 0 && view === "galaxy") fly(at(film), 34);
     },
+    /** The daily film: light up the guesses, and the answer when it's known. */
+    guesses(films, answer) {
+      const out = answer >= 0 && found !== answer;
+      marks = films;
+      found = answer;
+      relight();
+      if (view === "play" && out) fly(at(answer), 90);
+    },
     spotlight(k) { kind = k; relight(); },
     setEquation,
     show(next) {
@@ -410,11 +425,11 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       stage();
       if (drawing() === "equation") { equation.start = performance.now(); equation.done = false; frameEquation(); }
       else if (next === "equation") home();
-      else if (selected >= 0) fly(at(selected), 34);
+      else if (next === "galaxy" && selected >= 0) fly(at(selected), 34);
       else home();
       touch();
     },
-    reframe() { if (drawing() === "equation") frameEquation(); else if (selected < 0) home(); },
+    reframe() { if (drawing() === "equation") frameEquation(); else if (view !== "galaxy" || selected < 0) home(); },
     setReduced() { controls.enableDamping = !reduced(); if (reduced()) controls.autoRotate = false; touch(); },
   };
 }

@@ -2,118 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="FilmEmbed: 10,000 films placed by what they have in common. Explore them in 3D, and add and subtract films like numbers.">
-  <meta name="author" content="George Barker">
-  <meta name="theme-color" content="#000000">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta property="og:title" content="FilmEmbed">
-  <meta property="og:description" content="10,000 films placed by what they have in common. Explore them in 3D, and add and subtract films like numbers.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://gabarker.com/filmembed/">
-  <title>FilmEmbed</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9'/%3E%3Cpath d='M8 31L19 13' stroke='%23ffc247' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%234cc9f0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
-  <link rel="preload" href="/filmembed/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=5">
-  <link rel="modulepreload" href="/filmembed/js/scene.js">
+  <meta name="robots" content="noindex">
+  <title>FilmEmbed is now FilmNet</title>
+  <link rel="canonical" href="https://gabarker.com/filmnet/">
+  <script>location.replace("/filmnet/" + location.hash);</script>
+  <meta http-equiv="refresh" content="1; url=/filmnet/">
+  <style>body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #02060c; color: #fff; font: 17px/1.4 -apple-system, "Segoe UI", sans-serif; } a { color: inherit; }</style>
 </head>
-<body>
-  <canvas id="sky" tabindex="0" aria-label="3D view of the films. Arrow keys turn it, plus and minus zoom. Everything in it can also be reached from the panel."></canvas>
-  <canvas id="net" role="img" aria-label="The network, drawn from left to right. Every part can also be opened from the panel." hidden></canvas>
-  <div id="labels" class="labels" aria-hidden="true"></div>
-
-  <header class="bar">
-    <h1><a href="/" aria-label="FilmEmbed. Back to gabarker.com">FilmEmbed</a></h1>
-    <button type="button" id="how-open" class="quiet">How it works</button>
-  </header>
-
-  <p id="no-gl" class="no-gl" hidden>This browser can't draw the 3D view, but search, nearest films and the equation builder all still work.</p>
-
-  <button type="button" class="home" id="home" aria-label="Zoom back out" title="Zoom back out" hidden>
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg>
-  </button>
-
-  <main class="panel" id="panel">
-    <button type="button" class="grip" id="grip" aria-expanded="true" aria-controls="panel-body"><span class="vh">Show or hide the panel</span></button>
-    <div class="tabs" role="tablist" aria-label="View">
-      <button type="button" role="tab" id="tab-galaxy" aria-controls="view-galaxy" aria-selected="true">Galaxy</button>
-      <button type="button" role="tab" id="tab-equation" aria-controls="view-equation" aria-selected="false" tabindex="-1">Equation</button>
-      <button type="button" role="tab" id="tab-network" aria-controls="view-network" aria-selected="false" tabindex="-1">Network</button>
-    </div>
-
-    <div id="panel-body" class="panel-body">
-      <p id="status" class="status" role="status">Loading 10,000 films…</p>
-
-      <section id="view-galaxy" role="tabpanel" aria-labelledby="tab-galaxy" hidden>
-        <div class="finder" id="find-film"></div>
-        <div id="film" hidden>
-          <div class="film-head">
-            <h2 id="film-title"></h2>
-            <button type="button" class="quiet" id="film-close">Close</button>
-          </div>
-          <p class="film-meta" id="film-meta"></p>
-          <p class="film-fact" id="film-said" hidden></p>
-          <p class="film-fact" id="film-place" hidden></p>
-          <p class="film-fact" id="film-period" hidden></p>
-          <p class="film-fact" id="film-people" hidden></p>
-          <div class="film-do">
-            <button type="button" class="plus" id="film-plus">Add to equation</button>
-            <button type="button" class="minus" id="film-minus">Subtract</button>
-          </div>
-          <h3>Most in common</h3>
-          <ol class="matches" id="film-near"></ol>
-        </div>
-        <div id="key">
-          <h3>Pick a colour to see just those films</h3>
-          <div class="key" id="key-list"></div>
-        </div>
-      </section>
-
-      <section id="view-equation" role="tabpanel" aria-labelledby="tab-equation" hidden>
-        <div id="eq-intro">
-          <h2>Add and subtract films</h2>
-          <p>Pick a film to start, then add what you want more of and take away what you don't.</p>
-        </div>
-        <ul class="terms" id="terms" aria-label="Your equation"></ul>
-        <div class="sign" id="sign" role="radiogroup" aria-label="Add or take away" hidden>
-          <button type="button" role="radio" aria-checked="true" data-sign="1" class="plus"><b aria-hidden="true">+</b> Add</button>
-          <button type="button" role="radio" aria-checked="false" data-sign="-1" class="minus" tabindex="-1"><b aria-hidden="true">−</b> Take away</button>
-        </div>
-        <div class="finder" id="find-term"></div>
-        <div id="ideas">
-          <h3>Or try one of these</h3>
-          <div class="presets" id="presets"></div>
-        </div>
-        <div id="answer" aria-live="polite">
-          <div class="answer-head"><h3 id="answer-title"></h3><button type="button" class="quiet" id="clear" hidden>Start again</button></div>
-          <ol class="matches" id="answer-list"></ol>
-          <p class="note" id="answer-note"></p>
-        </div>
-      </section>
-
-      <section id="view-network" role="tabpanel" aria-labelledby="tab-network" hidden>
-        <div class="finder" id="find-net"></div>
-        <div id="net-body">
-          <div class="parts" id="net-parts" role="group" aria-label="Parts of the network"></div>
-          <div id="net-about" aria-live="polite"></div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <dialog id="how" aria-labelledby="how-title">
-    <h2 id="how-title" tabindex="-1" autofocus>How it works</h2>
-    <p>FilmEmbed reads what each film is about: its plot, its characters, where and when it’s set, and the two million tags MovieLens members have written, such as “time travel”, “redemption” or “bleak”. Films described in similar ways end up close together. Genres count a little too.</p>
-    <p>A small neural network learned to guess each film’s words from 100 numbers, and those numbers are the film’s position. To test it, one tag was hidden from each of 5,000 films. The film’s nearest neighbours gave the tag away within ten guesses 21% of the time, against 5% for always guessing the most common tags. For hidden settings, characters and subjects it was 32%, against 2%.</p>
-    <p><b>Similarity means shared stories, settings, themes and mood.</b> It ignores who liked a film, how good people thought it was, and which actors were in it. A score of 1 would mean exactly the same direction. It only knows what’s been written down, so little-known films are placed less reliably.</p>
-    <p><b>The sums happen in all 100 dimensions.</b> A group, such as Muppet films, is the average of its films. The answers are the films pointing most nearly the same way as the total. Films already in the sum, including every film in a group, can't be answers.</p>
-    <p><b>3D is a simplified view.</b> The galaxy squeezes 100 dimensions into three, keeping neighbours together where it can, so trust the scores over the distances. The equation view uses a different, straight-line projection so the arrows really do add up.</p>
-    <p class="credit" id="credit">Built from the <a href="https://grouplens.org/datasets/movielens/32m/">MovieLens 32M</a> dataset by GroupLens at the University of Minnesota, which doesn't endorse this site. F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems 5, 4: 19:1–19:19. <a href="https://doi.org/10.1145/2827872">doi.org/10.1145/2827872</a></p>
-    <p class="credit">Plots, settings and characters come from <a href="https://en.wikipedia.org/">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and <a href="https://www.wikidata.org/">Wikidata</a>.</p>
-    <form method="dialog"><button class="plus">Close</button></form>
-  </dialog>
-
-  <noscript><p class="no-gl">FilmEmbed needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmembed/js/app.js?v=5"></script>
-</body>
+<body><p>FilmEmbed is now <a href="/filmnet/">FilmNet</a>.</p></body>
 </html>

@@ -1,4 +1,4 @@
-// The arithmetic, with no page or WebGL in it, so tests/filmembed.test.mjs can
+// The arithmetic, with no page or WebGL in it, so tests/filmnet.test.mjs can
 // run the same code under Node and compare it with the Python answers.
 
 /** int8 rows -> unit-length float rows. */

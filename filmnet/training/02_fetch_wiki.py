@@ -18,7 +18,7 @@ OUT = DATA / "wiki"
 PACE = 3        # seconds between Wikipedia requests of 50 articles each
 OUT.mkdir(parents=True, exist_ok=True)
 http = requests.Session()
-http.headers["User-Agent"] = "FilmEmbed/1.0 (https://gabarker.com) python-requests"
+http.headers["User-Agent"] = "FilmNet/1.0 (https://gabarker.com) python-requests"
 
 
 def ask(method, url, **kw):

@@ -3,6 +3,8 @@ import { nearest, solve } from "./maths.js";
 import { createFinder } from "./finder.js";
 import { createNetwork, PARTS } from "./network.js";
 import { explain } from "./explain.js";
+import { createPlay } from "./play.js";
+import { read, write } from "./links.js";
 
 const $ = (id) => document.getElementById(id);
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -17,6 +19,7 @@ let sign = 1;
 let finders = {};
 let opened = -1;          // the film last looked at, which the network starts with
 let net = null, words = null;
+let play = null;
 
 // ---- Pieces shared by both views
 const termText = (t) => (t.film !== undefined ? data.titles[t.film] : data.groups.find((g) => g.key === t.group).label);
@@ -50,28 +53,34 @@ function openFilm(film) {
   const near = nearest(data.vecs, d, data.vecs.subarray(film * d, film * d + d), new Set([film]), 10);
   $("film-title").textContent = data.titles[film];
   $("film-meta").textContent = [data.years[film] || "", data.genresOf(film).join(", ")].filter(Boolean).join(". ");
-  fact("film-said", "Tags", data.said[film].map((t) => data.tags[t]).join(", "));
+  fact("film-said", "Tags", data.said[film].slice(0, 6).map((t) => data.tags[t]).join(", "));
   const names = (list) => (list?.[film] ?? []).slice(0, 3).map((t) => data.facts[t]).join(", ");
   fact("film-place", "Set in", names(data.places));
   fact("film-period", "When", names(data.periods));
   fact("film-people", "Characters", names(data.people));
   matchList($("film-near"), near, film);
   $("film-plus").onclick = () => addTerm({ sign: 1, film });
-  $("film-minus").onclick = () => addTerm({ sign: -1, film });
+  $("film-share").onclick = () => share(`${data.name(film)} on FilmNet`);
+  $("film-inside").onclick = () => show("network");
   $("film").hidden = false;
+  idle();
   $("key").hidden = true;
   $("panel-body").scrollTop = 0;
   expand(true);
   measure();
   scene?.select(film, near);
+  sync();
 }
 function closeFilm() {
   if ($("film").hidden) return;
   $("film").hidden = true;
+  opened = -1;
+  idle();
   $("key").hidden = false;
   measure();
   scene?.select(-1);
   scene?.home();
+  sync();
 }
 function buildKey() {
   const counts = KINDS.map((_, i) => data.kinds.filter((k) => k === i).length);
@@ -120,6 +129,7 @@ function renderEquation() {
   $("ideas").hidden = !empty;
   $("sign").hidden = empty;
   $("clear").hidden = empty;
+  $("mix-share").hidden = empty;
   if (empty) setSign(1);
   finders.term.input.placeholder = empty ? "Choose a film" : sign > 0 ? "Add a film or group" : "Take away a film or group";
 
@@ -130,8 +140,11 @@ function renderEquation() {
   measure();
   const kept = scene ? scene.setEquation(works ? solved : null, terms.map((t) => ({ sign: t.sign, text: termText(t) }))) : 0;
   $("answer-note").textContent = empty ? "" : !works ? "Those cancel out exactly, so there's no answer to point at. Add something else."
-    : kept ? `The 3D view keeps ${Math.round(kept * 100)}% of this sum's shape. The scores use all ${data.dim} dimensions.` : "";
+    : kept ? `The 3D view keeps ${Math.round(kept * 100)}% of this mix's shape. The scores use all ${data.dim} dimensions.` : "";
+  sync();
 }
+/** The mix in words: "Emma + Mean Girls". */
+const mixText = () => terms.map((t, i) => `${t.sign > 0 ? (i ? " + " : "") : i ? " − " : "−"}${termText(t)}`).join("");
 function buildPresets() {
   $("presets").replaceChildren(...data.presets.map((p) => {
     const sum = el("span", { className: "p-sum" }, ...p.terms.flatMap((t, i) => [
@@ -168,6 +181,8 @@ async function openNetwork() {
 function runFilm(film) {
   if (net.now().film !== film) { opened = film; net.setFilm(film); }
   net.show(view === "network");
+  $("net-from").textContent = data.titles[film];
+  sync();
   lookAt({ part: -1 });
 }
 function lookAt(chosen) {
@@ -192,15 +207,24 @@ function lookAt(chosen) {
 }
 
 // ---- Panel, tabs and layout
-const VIEWS = ["galaxy", "equation", "network"];
+const TABS = ["galaxy", "equation", "play"];
+const VIEWS = [...TABS, "network"];       // the network opens from a film, so it belongs to Explore
+/** With nothing open, a phone shows just the galaxy with the search under it. */
+function idle() {
+  document.body.classList.toggle("is-idle", view === "galaxy" && $("film").hidden);
+}
 function show(next) {
   if (view === next) return;
   view = next;
   for (const v of VIEWS) {
-    $(`tab-${v}`).setAttribute("aria-selected", String(v === next));
-    $(`tab-${v}`).tabIndex = v === next ? 0 : -1;
     $(`view-${v}`).hidden = v !== next;
   }
+  for (const v of TABS) {
+    const on = v === (next === "network" ? "galaxy" : next);
+    $(`tab-${v}`).setAttribute("aria-selected", String(on));
+    $(`tab-${v}`).tabIndex = on ? 0 : -1;
+  }
+  idle();
   $("panel-body").scrollTop = 0;
   expand(true);
   const inside = next === "network";
@@ -210,12 +234,90 @@ function show(next) {
   net?.show(inside);
   measure();
   if (next === "equation") renderEquation();
+  if (next === "play") play.show();
   if (inside) openNetwork();
   else scene?.show(next);
+  sync();
 }
-function expand(open) {
-  $("panel").classList.toggle("is-shut", !open);
-  $("grip").setAttribute("aria-expanded", String(open));
+/** On a phone the panel rests at one of three heights. */
+let size = "half";
+function resize(next) {
+  size = next;
+  $("panel").classList.toggle("is-shut", next === "low");
+  $("panel").classList.toggle("is-tall", next === "tall");
+  $("grip").setAttribute("aria-expanded", String(next !== "low"));
+}
+const expand = (open) => resize(open ? (size === "low" ? "half" : size) : "low");
+/** Drag the top of the panel up or down, or tap the grip to step through. */
+function dragging() {
+  const panel = $("panel");
+  let from = null;
+  panel.addEventListener("pointerdown", (e) => {
+    if (wide.matches || !e.isPrimary || document.body.classList.contains("is-idle") || !e.target.closest(".grip, .film-head") || e.target.closest(".close")) return;
+    from = { y: e.clientY, t: e.timeStamp, h: panel.offsetHeight, moved: false };
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!from || !e.isPrimary) return;
+    const dy = e.clientY - from.y;
+    if (Math.abs(dy) > 6) from.moved = true;
+    if (!from.moved) return;
+    panel.classList.add("is-dragged");
+    panel.style.height = `${Math.min(window.innerHeight - 64, Math.max(120, from.h - dy))}px`;
+  });
+  const end = (e) => {
+    if (!from || !e.isPrimary) return;
+    const dy = e.clientY - from.y, moved = from.moved, fast = Math.abs(dy) / Math.max(1, e.timeStamp - from.t) > 0.5;
+    from = null;
+    panel.classList.remove("is-dragged");
+    panel.style.height = "";
+    if (!moved) return;
+    justDragged = e.timeStamp;
+    const steps = ["low", "half", "tall"], i = steps.indexOf(size);
+    if (e.type === "pointerup" && (fast || Math.abs(dy) > 70)) {
+      const next = steps[i + (dy < 0 ? 1 : -1)] ?? size;
+      resize(next);
+    }
+    measure();
+    scene?.reframe();
+  };
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+}
+let justDragged = -1e9;
+
+// ---- Sharing. The address always says what's on screen, so copying it works too.
+let ready = false;
+function sync() {
+  if (!ready) return;
+  const film = view === "network" ? net?.now().film ?? opened : $("film").hidden ? -1 : opened;
+  const hash = write({ view, film, terms }, data);
+  if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname);
+  const name = view === "equation" && terms.length ? mixText() : view === "play" ? "Today's film" : film >= 0 ? data.titles[film] : "";
+  document.title = name ? `${name} on FilmNet` : "FilmNet";
+}
+function follow() {
+  const to = read(location.hash, data);
+  if (!to) return;
+  if (to.terms) { terms = to.terms; if (view === "equation") renderEquation(); else show("equation"); }
+  else if (to.view === "galaxy") openFilm(to.film);
+  else if (to.view === "network") { opened = to.film; if (view === "network" && net) runFilm(to.film); else show("network"); }
+  else show(to.view);
+}
+let toasting = 0;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toasting);
+  toasting = setTimeout(() => { $("toast").hidden = true; }, 2200);
+}
+async function share(text) {
+  const url = location.href;
+  // Phones have a proper share sheet. Elsewhere, copying is quicker.
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Copied, ready to paste"); }
+  catch { toast("Copy the address from the top of your browser"); }
 }
 /** Tell the scene which part of the screen the panel leaves clear. */
 function measure() {
@@ -228,11 +330,12 @@ function measure() {
 }
 
 function wire() {
-  for (const v of VIEWS) {
-    $(`tab-${v}`).addEventListener("click", () => show(v));
+  for (const v of TABS) {
+    // The tab you are on takes you back to its start.
+    $(`tab-${v}`).addEventListener("click", () => { if (view !== v) return show(v); if (v === "galaxy") { closeFilm(); scene?.reframe(); } expand(true); measure(); });
     $(`tab-${v}`).addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      const other = VIEWS[(VIEWS.indexOf(v) + (e.key === "ArrowRight" ? 1 : VIEWS.length - 1)) % VIEWS.length];
+      const other = TABS[(TABS.indexOf(v) + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
       show(other);
       $(`tab-${other}`).focus();
     });
@@ -240,7 +343,17 @@ function wire() {
   $("film-close").addEventListener("click", closeFilm);
   // Back to the whole galaxy, or to the whole sum if one is showing.
   $("home").addEventListener("click", () => { if (view === "network") { net?.reset(); if (net) lookAt({ part: -1 }); return; } if (view === "galaxy") closeFilm(); scene?.reframe(); });
-  $("grip").addEventListener("click", () => { expand($("panel").classList.contains("is-shut")); measure(); scene?.reframe(); });
+  $("grip").addEventListener("click", (e) => {
+    if (e.timeStamp - justDragged < 400) return;
+    resize({ low: "half", half: "tall", tall: "low" }[size]);
+    measure();
+    scene?.reframe();
+  });
+  dragging();
+  $("net-back").addEventListener("click", () => openFilm(net?.now().film ?? opened));
+  $("mix-share").addEventListener("click", () => share(`${mixText()} = ${document.querySelector("#answer-list .m-name")?.firstChild.textContent ?? "?"}`));
+  play = createPlay({ root: $("view-play"), data, onChange: (films, answer) => { scene?.guesses(films, answer); measure(); }, onOpen: openFilm, onShare: share });
+  window.addEventListener("hashchange", follow);
   signs.forEach((b, i) => {
     b.addEventListener("click", () => { setSign(Number(b.dataset.sign)); finders.term.focus(); });
     b.addEventListener("keydown", (e) => { if (e.key.startsWith("Arrow")) { e.preventDefault(); setSign(Number(signs[1 - i].dataset.sign)); signs[1 - i].focus(); } });
@@ -255,7 +368,7 @@ function wire() {
     if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !$("how").open) {
       e.preventDefault();
       expand(true);
-      finders[{ galaxy: "film", equation: "term", network: "net" }[view]].focus();
+      (view === "play" ? play : finders[{ galaxy: "film", equation: "term", network: "net" }[view]]).focus();
     } else if (e.key === "Escape" && view === "galaxy" && !$("how").open && document.activeElement?.tagName !== "INPUT") closeFilm();
   });
   let queued = 0;
@@ -299,6 +412,7 @@ async function start() {
     return;
   }
   $("status").hidden = true;
+  idle();
   $("view-galaxy").hidden = false;
   buildKey();
   buildPresets();
@@ -307,6 +421,7 @@ async function start() {
     const gl = await import("./scene.js");
     if (!gl.hasWebGL()) throw new Error("WebGL isn't available");
     scene = gl.createScene({ canvas: $("sky"), labelRoot: $("labels"), data, reduced: () => still.matches, onPick: (film) => {
+      if (view === "play") return;
       if (view === "equation" && !terms.length) { if (film >= 0) addTerm({ sign: 1, film }); }     // the galaxy is showing: start a sum with it
       else if (view === "galaxy" || film >= 0) openFilm(film);
     } });
@@ -314,11 +429,14 @@ async function start() {
     scene.settle();
     $("home").hidden = false;
   } catch (e) {
-    console.info("FilmEmbed is running without the 3D view:", e.message);
+    console.info("FilmNet is running without the 3D view:", e.message);
     scene = null;
     $("no-gl").hidden = false;
     $("sky").hidden = true;
     document.body.classList.add("is-flat");
   }
+  follow();
+  ready = true;
+  sync();
 }
 start();
