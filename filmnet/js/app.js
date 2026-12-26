@@ -5,6 +5,7 @@ import { createNetwork, PARTS } from "./network.js";
 import { explain } from "./explain.js";
 import { createPlay } from "./play.js";
 import { journey } from "./journey.js";
+import { MOODS, moodTerms, moodVectors, standUp } from "./moods.js";
 import { MOST, loadLiked, saveLiked, tasteOf } from "./taste.js";
 import { read, write } from "./links.js";
 
@@ -17,6 +18,7 @@ let data;
 let scene = null;
 let view = "galaxy";
 let terms = [];
+let moods = {}, mood = null, toMood = null;    // {key: -100 to 100}, the one its slider shows, and their directions
 let sign = 1;
 let finders = {};
 let opened = -1;          // the film last looked at, which the network starts with
@@ -27,7 +29,7 @@ let liked = [], guest = null;      // films you like, and someone else's if you 
 let trip = [];            // a journey: the films in order. One film means "to where?"
 
 // ---- Pieces shared by both views
-const termText = (t) => (t.film !== undefined ? data.titles[t.film] : data.groups.find((g) => g.key === t.group).label);
+const termText = (t) => (t.film !== undefined ? data.titles[t.film] : t.mood ? MOODS.find((m) => m.key === t.mood).label : data.groups.find((g) => g.key === t.group).label);
 
 /** What two films share, in a few words. */
 function sharedBy(a, b) {
@@ -222,10 +224,11 @@ function addTerm(term) {
   // The same film or group twice cancels or replaces, rather than stacking up.
   terms = terms.filter((t) => !(t.film === term.film && t.group === term.group));
   terms.push(term);
+  mood = null;
   show("equation");
   renderEquation();
 }
-function renderEquation() {
+function renderEquation(live = false) {
   $("terms").replaceChildren(...terms.map((t, i) => {
     const text = termText(t);
     const flip = el("button", { type: "button", className: "t-sign" }, t.sign > 0 ? "+" : "−");
@@ -236,27 +239,63 @@ function renderEquation() {
     drop.addEventListener("click", () => { terms.splice(i, 1); renderEquation(); if (!matchMedia("(pointer: coarse)").matches) finders.term.input.focus({ preventScroll: true }); });
     return el("li", { className: t.sign > 0 ? "plus" : "minus" }, flip, el("span", {}, text), drop);
   }));
-  const empty = !terms.length;
+  const parts = mixed(), empty = !parts.length;
+  $("view-equation").classList.toggle("is-mixing", !empty);
+  $("view-equation").classList.toggle("is-mood", !!mood);
+  renderMoods();
   $("eq-intro").hidden = !empty;
   $("ideas").hidden = !empty;
-  $("sign").hidden = empty;
+  $("sign").hidden = !terms.length;
   $("clear").hidden = empty;
   $("mix-share").hidden = empty;
-  if (empty) setSign(1);
-  finders.term.input.placeholder = empty ? "Choose a film" : sign > 0 ? "Add a film or group" : "Take away a film or group";
+  if (!terms.length) setSign(1);
+  finders.term.input.placeholder = !terms.length ? "Choose a film" : sign > 0 ? "Add a film or group" : "Take away a film or group";
 
-  const solved = terms.length ? solve(terms, data.vecs, data.dim, data.groups) : null;
+  const solved = parts.length ? solve(parts, data.vecs, data.dim, data.groups, 10, parts.length > terms.length ? standUp(data, terms) : []) : null;
   const works = solved && solved.top.length > 0;
-  $("answer-title").textContent = works ? (terms.length > 1 ? "Equals" : "Closest so far") : "";
+  $("answer-title").textContent = works ? (parts.length > 1 ? "Equals" : "Closest so far") : "";
   matchList($("answer-list"), works ? solved.top : []);
   measure();
-  const kept = scene ? scene.setEquation(works ? solved : null, terms.map((t) => ({ sign: t.sign, text: termText(t) }))) : 0;
+  const kept = scene ? scene.setEquation(works ? solved : null, parts.map((t) => ({ sign: t.sign, text: termText(t) })), live) : 0;
   $("answer-note").textContent = empty ? "" : !works ? "Those cancel out exactly, so there's no answer to point at. Add something else."
     : kept ? `The 3D view keeps ${Math.round(kept * 100)}% of this mix's shape. The scores use all ${data.dim} dimensions.` : "";
-  sync();
+  if (!live) sync();
+}
+/** Everything in the mix: films and groups, then moods. */
+function mixed() {
+  if (!Object.keys(moods).length) return terms;
+  return [...terms, ...moodTerms(moods, toMood ??= moodVectors(data))];
+}
+function buildMoods() {
+  $("mood-list").replaceChildren(...MOODS.map((m) => el("button", { type: "button", onclick: () => { mood = mood === m.key ? null : m.key; renderEquation(true); $("panel-body").scrollTop = 0; if (mood) $("mood-at").focus({ preventScroll: true }); } }, m.label)));
+  $("mood-done").onclick = () => { const i = MOODS.findIndex((m) => m.key === mood); mood = null; renderEquation(true); $("mood-list").children[i].focus({ preventScroll: true }); };
+  $("mood-at").oninput = (e) => {
+    const v = Number(e.target.value);
+    if (v) moods[mood] = v; else delete moods[mood];
+    renderEquation(true);
+  };
+  $("mood-at").onchange = () => { scene?.reframe(); renderEquation(true); sync(); };
+}
+function renderMoods() {
+  MOODS.forEach((m, i) => {
+    const b = $("mood-list").children[i], v = moods[m.key] ?? 0;
+    b.textContent = v ? `${m.label} ${v > 0 ? "+" : "−"}${Math.abs(v)}%` : m.label;
+    b.className = v > 0 ? "more" : v < 0 ? "less" : "";
+    b.setAttribute("aria-pressed", String(m.key === mood));
+  });
+  $("mood").hidden = !mood;
+  if (!mood) return;
+  const v = moods[mood] ?? 0, name = MOODS.find((m) => m.key === mood).label.toLowerCase(), at = 50 + v / 2;
+  const say = v ? `${Math.abs(v)}% ${v > 0 ? "more" : "less"} ${name}` : `Slide for more or less ${name}`;
+  $("mood-say").textContent = say;
+  const input = $("mood-at");
+  input.value = v;
+  input.setAttribute("aria-label", name);
+  input.setAttribute("aria-valuetext", v ? say : "No change");
+  input.style.setProperty("--rail", `linear-gradient(90deg, #48698a ${Math.min(50, at)}%, ${v > 0 ? "var(--plus)" : "var(--minus)"} ${Math.min(50, at)}%, ${v > 0 ? "var(--plus)" : "var(--minus)"} ${Math.max(50, at)}%, #48698a ${Math.max(50, at)}%)`);
 }
 /** The mix in words: "Emma + Mean Girls". */
-const mixText = () => terms.map((t, i) => `${t.sign > 0 ? (i ? " + " : "") : i ? " − " : "−"}${termText(t)}`).join("");
+const mixText = () => mixed().map((t, i) => `${t.sign > 0 ? (i ? " + " : "") : i ? " − " : "−"}${termText(t)}`).join("");
 function buildPresets() {
   $("presets").replaceChildren(...data.presets.map((p) => {
     const sum = el("span", { className: "p-sum" }, ...p.terms.flatMap((t, i) => [
@@ -264,6 +303,8 @@ function buildPresets() {
     const b = el("button", { type: "button" }, sum);
     b.addEventListener("click", () => {
       terms = p.terms.map((t) => ({ ...t }));
+      moods = {};
+      mood = null;
       $("panel-body").scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
       renderEquation();
     });
@@ -455,15 +496,15 @@ let ready = false;
 function sync() {
   if (!ready) return;
   const film = view === "network" ? net?.now().film ?? opened : $("film").hidden ? -1 : opened;
-  const hash = write({ view, film, terms, trip, year, liked: guest ?? liked }, data);
+  const hash = write({ view, film, terms, trip, year, liked: guest ?? liked, moods }, data);
   if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname);
-  const name = view === "equation" && terms.length ? mixText() : view === "play" ? "Today's film" : view === "taste" ? $("taste-title").textContent : view === "journey" && trip.length > 1 ? $("trip-title").textContent : film >= 0 ? data.titles[film] : view === "galaxy" && year ? `${year - 9} to ${year}` : "";
+  const name = view === "equation" && mixed().length ? mixText() : view === "play" ? "Today's film" : view === "taste" ? $("taste-title").textContent : view === "journey" && trip.length > 1 ? $("trip-title").textContent : film >= 0 ? data.titles[film] : view === "galaxy" && year ? `${year - 9} to ${year}` : "";
   document.title = name ? `${name} on FilmNet` : "FilmNet";
 }
 function follow() {
   const to = read(location.hash, data);
   if (!to) return;
-  if (to.terms) { terms = to.terms; if (view === "equation") renderEquation(); else show("equation"); }
+  if (to.terms) { terms = to.terms; moods = to.moods; mood = null; if (view === "equation") renderEquation(); else show("equation"); }
   else if (to.view === "journey") travel(to.from, to.to);
   else if (to.view === "taste") {
     guest = to.liked.join() === liked.join() ? null : to.liked;
@@ -542,7 +583,7 @@ function wire() {
     b.addEventListener("click", () => { setSign(Number(b.dataset.sign)); finders.term.focus(); });
     b.addEventListener("keydown", (e) => { if (e.key.startsWith("Arrow")) { e.preventDefault(); setSign(Number(signs[1 - i].dataset.sign)); signs[1 - i].focus(); } });
   });
-  $("clear").addEventListener("click", () => { terms = []; renderEquation(); $("panel-body").scrollTop = 0; });
+  $("clear").addEventListener("click", () => { terms = []; moods = {}; mood = null; renderEquation(); $("panel-body").scrollTop = 0; });
   finders = {
     film: createFinder({ root: $("find-film"), label: "Find a film", placeholder: "Find a film", data, onPick: (x) => openFilm(x.film) }),
     term: createFinder({ root: $("find-term"), label: "Film or group to add or subtract", placeholder: "Film or group", data, groups: true, onPick: (x) => addTerm({ sign, ...x }) }),
@@ -602,13 +643,14 @@ async function start() {
   $("view-galaxy").hidden = false;
   buildKey();
   buildPresets();
+  buildMoods();
   wire();
   try {
     const gl = await import("./scene.js");
     if (!gl.hasWebGL()) throw new Error("WebGL isn't available");
     scene = gl.createScene({ canvas: $("sky"), labelRoot: $("labels"), data, reduced: () => still.matches, onPick: (film) => {
       if (view === "play") return;
-      if (view === "equation" && !terms.length) { if (film >= 0) addTerm({ sign: 1, film }); }     // the galaxy is showing: start a sum with it
+      if (view === "equation" && !mixed().length) { if (film >= 0) addTerm({ sign: 1, film }); }     // the galaxy is showing: start a sum with it
       else if (view === "galaxy" || film >= 0) openFilm(film);
     } });
     measure();

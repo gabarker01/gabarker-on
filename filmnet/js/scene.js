@@ -281,8 +281,9 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   }
 
   /** solved: from maths.solve(); names: a label for each term. Returns the
-      share of the arrangement the three drawn directions keep. */
-  function setEquation(solved, names) {
+      share of the arrangement the three drawn directions keep. `live` is for a
+      slider on the move: draw the result at once and leave the camera alone. */
+  function setEquation(solved, names, live = false) {
     clear(maths);
     equation = null;
     touch();
@@ -319,8 +320,8 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const r = Math.max(12, ...all.map((p) => p.distanceTo(mid)));
     equation = { names, tips, arrows, finish, dash, answer, films, top: solved.top, mid, r, start: performance.now(), done: false };
     stage();
-    frameEquation();
-    pose(reduced() ? 1e9 : 0);
+    if (!live) frameEquation();
+    pose(live || reduced() ? 1e9 : 0);
     return kept;
   }
   const frameEquation = () => view === "equation" && equation && fly(equation.mid, standBack(equation.r * 1.12), new Vector3(0.12, 0.1, 1).normalize(), 700);

@@ -42,12 +42,17 @@ export function nearest(vecs, dim, query, exclude = new Set(), k = 10) {
 export const membersOf = (term, groups) =>
   term.film !== undefined ? [term.film] : groups.find((g) => g.key === term.group).films;
 
-/** terms: [{sign, film} | {sign, group}]. A group is the mean of its films'
-    unit vectors. Films used in the sum are left out of the answers. */
-export function solve(terms, vecs, dim, groups, k = 10) {
+/** terms: [{sign, film} | {sign, group} | {sign, vec}]. A group is the mean of its films'
+    unit vectors. Films used in the sum, or in `skip`, are left out of the answers. */
+export function solve(terms, vecs, dim, groups, k = 10, skip = []) {
   const total = new Float64Array(dim);
-  const used = new Set();
+  const used = new Set(skip);
   const steps = terms.map((term) => {
+    if (term.vec) {
+      const v = term.vec.map((x) => x * term.sign);
+      for (let d = 0; d < dim; d++) total[d] += v[d];
+      return v;
+    }
     const films = membersOf(term, groups);
     const v = new Float64Array(dim);
     for (const f of films) {
