@@ -12,6 +12,7 @@ index.html, css/, js/   the page
   js/scene.js           the galaxy and the mix arrows
   js/daily.js, play.js   the daily film: the same one for everyone, by local date
   js/journey.js          the way from one film to another
+  js/taste.js            the films you like, kept in the browser, and suggestions from them
   js/links.js           what the address says, so any view can be shared
 data/                   what the page loads, written by training/08_export.py
   vectors.bin           100 int8 numbers per film
@@ -51,6 +52,8 @@ and not *as good as*.
 - **Journey** is a shortest path through the 2,500 best-known films, using all 100
   numbers. Big jumps cost far more than small steps, so it prefers several films that
   each lead to the next.
+- **Your taste** suggests from the 4,000 best-known films: 75% how near a film is to its
+  closest one you like, 25% how near it is to them all together. At most one sequel each.
 - **Look inside** (on a film) draws the real model for one film: its 100 numbers, the weights, a score
   for each of 1,978 tags and facts, and the best guesses. It's simplified: training
   picks random wrong words to compare with rather than scoring them all, and the
