@@ -113,6 +113,9 @@ function buildPresets() {
     const sum = el("span", { className: "p-sum" }, ...p.terms.flatMap((t, i) => [
       i || t.sign < 0 ? el("b", { className: t.sign > 0 ? "plus" : "minus" }, t.sign > 0 ? " + " : " − ") : "", termText(t)]));
     const b = el("button", { type: "button" }, sum, el("span", { className: "p-out" }, `= ${data.titles[p.expected[0][0]]}`));
+    // Say where the film a sum was after really came, when it isn't first.
+    const place = p.expected.findIndex(([f]) => f === p.lookFor) + 1;
+    if (place > 1) b.lastChild.append(`, with ${data.titles[p.lookFor]} at number ${place}`);
     b.addEventListener("click", () => {
       terms = p.terms.map((t) => ({ ...t }));
       $("panel-body").scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });

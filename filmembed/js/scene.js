@@ -61,6 +61,12 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   const tint = new Float32Array(count * 3);
   const size = new Float32Array(count);
   const lit = new Float32Array(count).fill(1);
+  // The middle and size of the cloud, ignoring its furthest 3% of films.
+  const heart = new Vector3();
+  for (let i = 0; i < count; i++) heart.add(new Vector3().fromArray(pos, i * 3));
+  heart.divideScalar(count);
+  const reachOf = Float32Array.from({ length: count }, (_, i) => new Vector3().fromArray(pos, i * 3).distanceTo(heart)).sort();
+  const spread = reachOf[Math.floor(count * 0.97)];
   const colors = KINDS.map((k) => new Color(k.color));
   for (let i = 0; i < count; i++) {
     colors[kinds[i]].toArray(tint, i * 3);
@@ -134,7 +140,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const half = Math.tan((camera.fov * Math.PI) / 360) * (Math.min(clearW, clearH) / h);
     return r / half;
   }
-  const home = () => fly(new Vector3(), standBack(RADIUS * 0.72), new Vector3(0.23, 0.27, 0.93).normalize());
+  const home = () => fly(heart, standBack(spread), new Vector3(0.23, 0.27, 0.93).normalize());
 
   // ---- Equation arrows
   function arrow(from, to, color) {
@@ -241,16 +247,19 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       }
     } else if (equation) {
       const e = equation;
-      if (e.shownFilms > 0) push(e.films[0]?.position ?? e.finish, data.titles[e.top[0]?.film] ?? "", "chosen", 13);
       e.names.forEach((n, i) => {
         if (i < e.shownArrows) {
           const a = screen(e.tips[i]), b = screen(e.tips[i + 1]);
           // Across a rising line, above-left is clear; across a falling one, above-right.
           const slope = (b.y - a.y) * Math.sign(b.x - a.x || 1);
           const flat = Math.abs(b.y - a.y) < 0.25 * Math.abs(b.x - a.x);
-          push(e.tips[i].clone().lerp(e.tips[i + 1], 0.5), `${n.sign > 0 ? "+" : "−"} ${n.text}`, n.sign > 0 ? "plus" : "minus", flat ? 7 : 14, flat ? [2, 3, 0, 1] : slope < 0 ? [1, 0, 2, 3] : [0, 1, 2, 3]);
+          // A term taken away often doubles back along the last one, so its name
+          // goes on the other side, nearer its start.
+          const left = (slope < 0) === (n.sign > 0);
+          push(e.tips[i].clone().lerp(e.tips[i + 1], n.sign > 0 ? 0.5 : 0.25), `${n.sign > 0 ? "+" : "−"} ${n.text}`, n.sign > 0 ? "plus" : "minus", flat ? 7 : 14, flat ? (n.sign > 0 ? [2, 3, 0, 1] : [3, 2, 0, 1]) : left ? [1, 3, 0, 2] : [0, 2, 1, 3]);
         }
       });
+      if (e.shownFilms > 0) push(e.films[0]?.position ?? e.finish, data.titles[e.top[0]?.film] ?? "", "chosen", 13);
       if (e.shownFilms >= 0) push(e.finish, "Answer", "answer", 12, [3, 0, 1, 2]);
       for (let i = 1; i < Math.min(e.top.length, e.shownFilms); i++) push(e.films[i].position, data.titles[e.top[i].film], "", 9);
     }
@@ -366,7 +375,8 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     home,
     /** Before the first frame: stand far enough back to see everything. */
     settle() {
-      camera.position.set(0.23, 0.27, 0.93).normalize().multiplyScalar(standBack(RADIUS * 0.72));
+      controls.target.copy(heart);
+      camera.position.set(0.23, 0.27, 0.93).normalize().multiplyScalar(standBack(spread)).add(heart);
       touch();
     },
     select(film, neighbours = []) {
