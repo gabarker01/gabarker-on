@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="FilmNet: 10,000 films in a galaxy, placed by what they have in common. Explore it, mix films together, and guess the film of the day.">
+  <meta name="author" content="George Barker">
+  <meta name="theme-color" content="#02060c">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="FilmNet">
+  <meta property="og:description" content="10,000 films in a galaxy, placed by what they have in common. Explore it, mix films together, and guess the film of the day.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gabarker.com/filmnet/">
+  <title>FilmNet</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2302060c'/%3E%3Cpath d='M8 31L19 13' stroke='%23ff5a4d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%233fd8c4' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preload" href="/filmnet/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=1">
+  <link rel="modulepreload" href="/filmnet/js/scene.js">
+</head>
+<body>
+  <canvas id="sky" tabindex="0" aria-label="3D view of the films. Arrow keys turn it, plus and minus zoom. Everything in it can also be reached from the panel."></canvas>
+  <canvas id="net" role="img" aria-label="The network, drawn from left to right. Every part can also be opened from the panel." hidden></canvas>
+  <div id="labels" class="labels" aria-hidden="true"></div>
+
+  <header class="bar">
+    <h1><a href="/" aria-label="FilmNet. Back to gabarker.com">FilmNet</a></h1>
+    <button type="button" id="how-open" class="quiet">How it works</button>
+  </header>
+
+  <p id="no-gl" class="no-gl" hidden>This browser can't draw the 3D view, but search, nearest films, mixing and the daily film all still work.</p>
+
+  <button type="button" class="home" id="home" aria-label="Zoom back out" title="Zoom back out" hidden>
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg>
+  </button>
+
+  <main class="panel" id="panel">
+    <button type="button" class="grip" id="grip" aria-expanded="true" aria-controls="panel-body"><span class="vh">Resize the panel</span></button>
+    <div id="panel-body" class="panel-body">
+      <p id="status" class="status" role="status">Loading 10,000 films…</p>
+
+      <section id="view-galaxy" role="tabpanel" aria-labelledby="tab-galaxy" hidden>
+        <div class="finder" id="find-film"></div>
+        <div id="film" hidden>
+          <div class="film-head">
+            <h2 id="film-title"></h2>
+            <button type="button" class="close" id="film-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <p class="film-meta" id="film-meta"></p>
+          <p class="film-fact" id="film-said" hidden></p>
+          <p class="film-fact" id="film-place" hidden></p>
+          <p class="film-fact" id="film-period" hidden></p>
+          <p class="film-fact" id="film-people" hidden></p>
+          <div class="does">
+            <button type="button" class="main" id="film-plus">Add to mix</button>
+            <button type="button" id="film-share">Share</button>
+            <button type="button" id="film-inside" class="glow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l14 6M5 18l14-6M5 6l7 12M5 18L12 6"/><circle cx="5" cy="6" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="12" r="2.8"/></svg>Look inside</button>
+          </div>
+          <h3>Most in common</h3>
+          <ol class="matches" id="film-near"></ol>
+        </div>
+        <div id="key">
+          <h3 id="key-title">Show one kind of film</h3>
+          <div class="key" id="key-list" role="group" aria-labelledby="key-title"></div>
+        </div>
+      </section>
+
+      <section id="view-equation" role="tabpanel" aria-labelledby="tab-equation" hidden>
+        <div id="eq-intro">
+          <h2>Mix films together</h2>
+          <p>Pick a film to start, then add what you want more of and take away what you don't.</p>
+        </div>
+        <ul class="terms" id="terms" aria-label="Your mix"></ul>
+        <div class="sign" id="sign" role="radiogroup" aria-label="Add or take away" hidden>
+          <button type="button" role="radio" aria-checked="true" data-sign="1" class="plus"><b aria-hidden="true">+</b> Add</button>
+          <button type="button" role="radio" aria-checked="false" data-sign="-1" class="minus" tabindex="-1"><b aria-hidden="true">−</b> Take away</button>
+        </div>
+        <div class="finder" id="find-term"></div>
+        <div id="ideas">
+          <h3>Or try one of these</h3>
+          <div class="presets" id="presets"></div>
+        </div>
+        <div id="answer" aria-live="polite">
+          <div class="answer-head"><h3 id="answer-title"></h3><span class="answer-do"><button type="button" class="quiet" id="mix-share" hidden>Share</button><button type="button" class="quiet" id="clear" hidden>Start again</button></span></div>
+          <ol class="matches" id="answer-list"></ol>
+          <p class="note" id="answer-note"></p>
+        </div>
+      </section>
+
+      <section id="view-play" class="play" role="tabpanel" aria-labelledby="tab-play" hidden></section>
+
+      <section id="view-network" aria-label="Inside the network" hidden>
+        <button type="button" class="back" id="net-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="net-from">Back</span></button>
+        <div class="finder" id="find-net"></div>
+        <div id="net-body">
+          <div class="parts" id="net-parts" role="group" aria-label="Parts of the network"></div>
+          <div id="net-about" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="FilmNet">
+    <button type="button" role="tab" id="tab-galaxy" aria-controls="view-galaxy" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3.4"/><circle cx="17" cy="6" r="2.2"/><circle cx="16" cy="16.500" r="4"/><circle cx="6" cy="18" r="1.8"/></svg>Explore</button>
+    <button type="button" role="tab" id="tab-equation" aria-controls="view-equation" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a7 7 0 1 0 2.600 13.500 9 9 0 0 1 0-13A7 7 0 0 0 9 5z"/><path d="M15 5a7 7 0 0 0-2.600 .5 9 9 0 0 1 0 13A7 7 0 1 0 15 5z"/></svg>Mix</button>
+    <button type="button" role="tab" id="tab-play" aria-controls="view-play" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm3 5.200v7.600c0 .6.600.9 1.100.6l5.600-3.800a.7.700 0 0 0 0-1.200l-5.600-3.800c-.5-.3-1.100 0-1.100.6z"/></svg>Play</button>
+  </nav>
+  <p class="toast" id="toast" role="status" hidden></p>
+
+  <dialog id="how" aria-labelledby="how-title">
+    <h2 id="how-title" tabindex="-1" autofocus>How it works</h2>
+    <p>FilmNet reads what each film is about: its plot, its characters, where and when it’s set, and the two million tags MovieLens members have written, such as “time travel”, “redemption” or “bleak”. Films described in similar ways end up close together. Genres count a little too.</p>
+    <p>A small neural network learned to guess each film’s words from 100 numbers, and those numbers are the film’s position. To test it, one tag was hidden from each of 5,000 films. The film’s nearest neighbours gave the tag away within ten guesses 21% of the time, against 5% for always guessing the most common tags. For hidden settings, characters and subjects it was 32%, against 2%.</p>
+    <p><b>Similarity means shared stories, settings, themes and mood.</b> It ignores who liked a film, how good people thought it was, and which actors were in it. A score of 1 would mean exactly the same direction. It only knows what’s been written down, so little-known films are placed less reliably.</p>
+    <p><b>The sums happen in all 100 dimensions.</b> A group, such as Muppet films, is the average of its films. In Mix, the answers are the films pointing most nearly the same way as the total. Films already in the sum, including every film in a group, can't be answers.</p>
+    <p><b>3D is a simplified view.</b> The galaxy squeezes 100 dimensions into three, keeping neighbours together where it can, so trust the scores over the distances. Mix uses a different, straight-line projection so the arrows really do add up.</p>
+    <p class="credit" id="credit">Built from the <a href="https://grouplens.org/datasets/movielens/32m/">MovieLens 32M</a> dataset by GroupLens at the University of Minnesota, which doesn't endorse this site. F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems 5, 4: 19:1–19:19. <a href="https://doi.org/10.1145/2827872">doi.org/10.1145/2827872</a></p>
+    <p class="credit">Plots, settings and characters come from <a href="https://en.wikipedia.org/">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and <a href="https://www.wikidata.org/">Wikidata</a>.</p>
+    <form method="dialog"><button class="plus">Close</button></form>
+  </dialog>
+
+  <noscript><p class="no-gl">FilmNet needs JavaScript to run.</p></noscript>
+  <script type="module" src="/filmnet/js/app.js?v=1"></script>
+</body>
+</html>
