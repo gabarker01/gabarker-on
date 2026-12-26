@@ -3,10 +3,10 @@
    "terms": [{"sign": 1, "movieId": 1099}, {"sign": 1, "group": "muppets"}, {"sign": -1, "group": "genre-children"}]},
   {"name": "Samurai Shakespeare",
    "terms": [{"sign": 1, "movieId": 7069}, {"sign": 1, "movieId": 2019}]},
-  {"name": "Monster spoof",
-   "terms": [{"sign": 1, "movieId": 2648}, {"sign": 1, "movieId": 2791}]},
-  {"name": "Space spoof",
-   "terms": [{"sign": 1, "group": "starwars"}, {"sign": 1, "movieId": 3671}]},
-  {"name": "Fairy tale, live action",
-   "terms": [{"sign": 1, "movieId": 1022}, {"sign": -1, "group": "genre-animation"}]}
+  {"name": "Austen at high school",
+   "terms": [{"sign": 1, "movieId": 838}, {"sign": 1, "movieId": 7451}]},
+  {"name": "The ship without the love story",
+   "terms": [{"sign": 1, "movieId": 1721}, {"sign": -1, "group": "genre-romance"}]},
+  {"name": "No jokes, just zombies",
+   "terms": [{"sign": 1, "movieId": 8874}, {"sign": -1, "group": "genre-comedy"}]}
 ]

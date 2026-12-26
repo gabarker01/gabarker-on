@@ -1,0 +1,157 @@
+{
+  "common_guesses": {
+    "tag": 0.052,
+    "fact": 0.0228,
+    "word": 0.0162
+  },
+  "before": {
+    "tag": 0.1958,
+    "fact": 0.2886,
+    "word": 0.045
+  },
+  "rows": [
+    {
+      "facts": 0,
+      "words": 0,
+      "ns_exponent": 0.0,
+      "sample": 0.01,
+      "epochs": 60,
+      "tag": 0.208,
+      "fact": 0.2563,
+      "word": 0.0408,
+      "gain": -0.103,
+      "tags_no_worse": true,
+      "seconds": 34
+    },
+    {
+      "facts": 2,
+      "words": 0,
+      "ns_exponent": 0.0,
+      "sample": 0.01,
+      "epochs": 60,
+      "tag": 0.2068,
+      "fact": 0.3161,
+      "word": 0.0456,
+      "gain": 0.054,
+      "tags_no_worse": true,
+      "seconds": 37
+    },
+    {
+      "facts": 2,
+      "words": 20,
+      "ns_exponent": 0.0,
+      "sample": 0.01,
+      "epochs": 60,
+      "tag": 0.2052,
+      "fact": 0.319,
+      "word": 0.0559,
+      "gain": 0.174,
+      "tags_no_worse": true,
+      "seconds": 49
+    },
+    {
+      "facts": 2,
+      "words": 40,
+      "ns_exponent": 0.0,
+      "sample": 0.01,
+      "epochs": 60,
+      "tag": 0.2034,
+      "fact": 0.3174,
+      "word": 0.0503,
+      "gain": 0.109,
+      "tags_no_worse": true,
+      "seconds": 58
+    },
+    {
+      "facts": 2,
+      "words": 80,
+      "ns_exponent": 0.0,
+      "sample": 0.01,
+      "epochs": 60,
+      "tag": 0.197,
+      "fact": 0.3045,
+      "word": 0.045,
+      "gain": 0.028,
+      "tags_no_worse": true,
+      "seconds": 70
+    },
+    {
+      "facts": 1,
+      "words": 20,
+      "ns_exponent": 0.0,
+      "sample": 0.01,
+      "epochs": 60,
+      "tag": 0.2068,
+      "fact": 0.3034,
+      "word": 0.0557,
+      "gain": 0.145,
+      "tags_no_worse": true,
+      "seconds": 46
+    },
+    {
+      "facts": 4,
+      "words": 20,
+      "ns_exponent": 0.0,
+      "sample": 0.01,
+      "epochs": 60,
+      "tag": 0.21,
+      "fact": 0.3365,
+      "word": 0.0501,
+      "gain": 0.14,
+      "tags_no_worse": true,
+      "seconds": 48
+    },
+    {
+      "facts": 2,
+      "words": 20,
+      "ns_exponent": 0.5,
+      "sample": 0.01,
+      "epochs": 60,
+      "tag": 0.1992,
+      "fact": 0.3201,
+      "word": 0.0417,
+      "gain": 0.018,
+      "tags_no_worse": true,
+      "seconds": 48
+    },
+    {
+      "facts": 2,
+      "words": 20,
+      "ns_exponent": 0.0,
+      "sample": 0.001,
+      "epochs": 60,
+      "tag": 0.2068,
+      "fact": 0.3198,
+      "word": 0.0498,
+      "gain": 0.107,
+      "tags_no_worse": true,
+      "seconds": 46
+    },
+    {
+      "facts": 2,
+      "words": 20,
+      "ns_exponent": 0.0,
+      "sample": 0.01,
+      "epochs": 120,
+      "tag": 0.1978,
+      "fact": 0.2952,
+      "word": 0.049,
+      "gain": 0.056,
+      "tags_no_worse": true,
+      "seconds": 81
+    }
+  ],
+  "best": {
+    "facts": 2,
+    "words": 20,
+    "ns_exponent": 0.0,
+    "sample": 0.01,
+    "epochs": 60,
+    "tag": 0.2052,
+    "fact": 0.319,
+    "word": 0.0559,
+    "gain": 0.174,
+    "tags_no_worse": true,
+    "seconds": 49
+  }
+}

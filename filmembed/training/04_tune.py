@@ -15,7 +15,7 @@ from common import DATA, hidden_recall, joint, load_hidden, save_json
 from models import skipgram, write_corpus
 
 d = load_hidden()
-if sys.argv[1:] == ["before"]:             # the first version: tags alone, settings from 03_tune.py
+if sys.argv[1:] == ["before"]:             # the first version: tags alone, settings from v1_tune.py
     v, _ = skipgram(write_corpus(d["tags_train"], "corpus_before"), ns_exponent=0.0, sample=1e-3, negative=10, epochs=20)
     np.save(DATA / "before.npy", v)
     sys.exit()

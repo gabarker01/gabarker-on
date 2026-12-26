@@ -113,7 +113,7 @@ def stderr(p, n):
 
 def load_hidden():
     """The three sources with one tag, one fact and one plot word hidden per
-    test film, from 02_combine.py."""
+    test film, from 03_combine.py."""
     d = dict(np.load(DATA / "hidden.npz"))
     for k in ("tags", "facts", "plot"):
         d[k], d[k + "_train"] = (sp.load_npz(DATA / f"all_{k}{x}.npz").tocsr() for x in ("", "_train"))

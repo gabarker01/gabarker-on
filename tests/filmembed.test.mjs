@@ -1,5 +1,5 @@
 // FilmEmbed: the page's own arithmetic, checked against the answers Python
-// worked out when it built the data (filmembed/training/06_export.py).
+// worked out when it built the data (filmembed/training/08_export.py).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
