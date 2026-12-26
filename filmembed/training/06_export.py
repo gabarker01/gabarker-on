@@ -133,8 +133,6 @@ for p in json.loads((HERE / "presets.json").read_text()):
     agree.append(len(set(best) & set(exact)))
     presets.append({"name": p["name"], "terms": terms,
                     "expected": [[int(i), round(float(s[i]), 4)] for i in best]})
-    if "look_for" in p:         # the film this sum is after, if it isn't first
-        presets[-1]["lookFor"] = idx[p["look_for"]]
     print(p["name"], [f"{movies.title[ids[i]]} {s[i]:.3f}" for i in best])
     if p["name"].startswith("Muppet"):
         t = next(idx[m] for m in muppet_xmas if movies.title[m] == "The Muppet Christmas Carol")

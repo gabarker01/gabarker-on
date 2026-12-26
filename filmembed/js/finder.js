@@ -13,6 +13,7 @@ export function createFinder({ root, label, placeholder, data, groups = false, o
   const groupKeys = data.groups.map((g) => fold(g.label));
   let found = [];
   let active = 0;
+  let from = null;
 
   function close() {
     list.hidden = true;
@@ -38,8 +39,16 @@ export function createFinder({ root, label, placeholder, data, groups = false, o
       const side = document.createElement("span");
       side.textContent = x.side;
       li.append(x.text, side);
-      // pointerdown would blur the input before the tap lands
-      li.addEventListener("pointerdown", (e) => e.preventDefault());
+      // A tap normally takes focus off the input before the click arrives. On an
+      // iPhone that shuts the keyboard, moves the list and the click misses. So a
+      // finger lifted without scrolling is the choice, and nothing else follows.
+      li.addEventListener("touchstart", (e) => { from = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+      li.addEventListener("touchend", (e) => {
+        if (from === null || Math.abs(e.changedTouches[0].clientY - from) > 10) return;
+        e.preventDefault();
+        choose(i, true);
+      });
+      li.addEventListener("mousedown", (e) => e.preventDefault());
       li.addEventListener("click", () => choose(i));
       return li;
     }));
@@ -53,11 +62,12 @@ export function createFinder({ root, label, placeholder, data, groups = false, o
     input.setAttribute("aria-expanded", "true");
     if (found.length) mark();
   }
-  function choose(i) {
+  function choose(i, touched = matchMedia("(pointer: coarse)").matches) {
     const x = found[i];
     if (!x) return;
     input.value = "";
     close();
+    if (touched) input.blur();        // put the keyboard away, so the map can be seen
     onPick(x.film !== undefined ? { film: x.film } : { group: x.group });
   }
   input.addEventListener("input", update);
