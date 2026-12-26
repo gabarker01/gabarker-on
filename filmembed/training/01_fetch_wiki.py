@@ -3,7 +3,6 @@ the model covers. Films are matched by the IMDb ID in links.csv, never by title.
 
 Everything lands in data/wiki (gitignored) and is kept, so a second run carries
 on where the first stopped. One request at a time, as both sites ask."""
-import gzip
 import json
 import re
 import time
@@ -16,9 +15,10 @@ import requests
 from common import DATA, RAW, load_movies, muppet_ids
 
 OUT = DATA / "wiki"
+PACE = 3        # seconds between Wikipedia requests of 50 articles each
 OUT.mkdir(parents=True, exist_ok=True)
 http = requests.Session()
-http.headers["User-Agent"] = "film-embedding-research/1.0 python-requests"
+http.headers["User-Agent"] = "FilmEmbed/1.0 (https://gabarker.com) python-requests"
 
 
 def ask(method, url, **kw):
@@ -117,10 +117,11 @@ def fetch_plots(imdb):
     facts = [x for x in map(json.loads, open(OUT / "facts.jsonl")) if x["imdb"] in imdb]
     titles = list(dict.fromkeys(x["article"] for x in facts if x["article"]))
     path = OUT / "plots.jsonl"
-    done = {json.loads(l)["article"] for l in open(path)} if path.exists() else set()
+    kept = OUT / "pages.jsonl"
+    done = {json.loads(l)["article"] for l in open(kept)} if kept.exists() else set()
     todo = [t for t in titles if t not in done]
     # The whole page is kept too, for its cast list and "Films set in" categories.
-    with open(path, "a") as f, gzip.open(OUT / "pages.jsonl.gz", "at") as pages:
+    with open(path, "a") as f, open(OUT / "pages.jsonl", "a") as pages:
         for s in range(0, len(todo), 50):
             began = time.time()
             part, text, cont = todo[s:s + 50], {}, {}
@@ -148,7 +149,7 @@ def fetch_plots(imdb):
             f.flush()
             pages.flush()
             print("plots", s + len(part), "of", len(todo), flush=True)
-            time.sleep(max(0, 25 - (time.time() - began)))
+            time.sleep(max(0, PACE - (time.time() - began)))
 
 
 if __name__ == "__main__":
@@ -157,8 +158,7 @@ if __name__ == "__main__":
     links = pd.read_csv(RAW / "links.csv", dtype={"imdbId": str}).set_index("movieId").imdbId
     order = films[np.argsort(-likes, kind="stable")]      # best-known first
     fetch_facts(["tt" + links[m] for m in order])
-    # Wikipedia lets an anonymous client have about 100 articles a minute, so
-    # plots are only fetched for the films the page shows.
+    # Wikipedia limits how fast it can be read, so only the films the page shows.
     muppets, muppet_xmas = muppet_ids(load_movies())
     fetch_plots(["tt" + links[m] for m in [*order[:10_000], *(set(muppets + muppet_xmas) & set(order.tolist()))]])
     print("done", flush=True)

@@ -1,9 +1,10 @@
 """Three descriptions of every film, as film x token matrices:
 
   tags   MovieLens tags and genres, exactly as 01_prepare.py made them
-  facts  Wikidata's places (and their countries), periods, named characters and
-         subjects, plus decades for years mentioned in the plot
-  plot   words of the Wikipedia plot. Names of people are dropped, or every
+  facts  places, periods, named characters and subjects, from Wikidata and from
+         Wikipedia's "Films set in" categories and cast lists, plus decades
+         for years mentioned in the plot
+  plot   words of the Wikipedia plot and of the cast list's descriptions. Names of people are dropped, or every
          film with a Jack in it would look alike
 
 For the scores, each of the 10,000 test films that 01_prepare.py chose has one tag, one
@@ -21,6 +22,7 @@ from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 from common import DATA, RAW, SEED, load_split, save_json
 from tag_rules import clean
+from wiki_pages import load_wiki
 
 MIN_FACT, MIN_WORD, MAX_WORD = 5, 20, 0.2     # films a token must be in; largest share of plots
 MIN_HIDDEN = 10                               # films a hidden fact must be in
@@ -30,10 +32,8 @@ split = load_split()
 films, n_tags = split["films"], split["n_tags"]
 vocab = (DATA / "vocab.txt").read_text().split("\n")
 links = pd.read_csv(RAW / "links.csv", dtype={"imdbId": str}).set_index("movieId").imdbId
-wiki = {j["imdb"]: j for j in map(json.loads, open(DATA / "wiki/facts.jsonl"))}
-plots = {j["article"]: j["plot"] for j in map(json.loads, open(DATA / "wiki/plots.jsonl"))}
-info = [wiki["tt" + links[m]] for m in films]
-text = [plots.get(x["article"]) or "" for x in info]
+info = load_wiki(DATA / "wiki", ["tt" + links[m] for m in films])
+text = [x["plot"] for x in info]
 
 # ---------------------------------------------------------------- facts
 def decade(y):
@@ -60,7 +60,8 @@ for x, t in zip(info, text):
     for n in periods(x["period"]):
         b[tidy(n)] = "period"
     for n in x["character"]:
-        b.setdefault(n.lower(), "character")
+        if " " in n or n.lower() in x["known"]:      # a first name alone isn't the same person
+            b.setdefault(n.lower(), "character")
     for n in x["subject"]:
         b.setdefault(tidy(n), "subject")
     stated.append(list(b))
@@ -80,7 +81,7 @@ facts = sp.csr_matrix((np.ones(len(i), np.float32), (i, j)), shape=(len(films), 
 WORD = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)?|[.!?:\"“”]")
 upper, lower = Counter(), Counter()
 tokens = []
-for t in text:
+for t in (f"{t} . {x['about']}" for t, x in zip(text, info)):
     out, start = [], True
     for w in WORD.findall(t):
         if not w[0].isalpha():
@@ -120,7 +121,7 @@ tcol = {n: i for i, n in enumerate(vocab)}
 held = np.concatenate([split["val_films"], split["test_films"]])
 hidden_tag = np.concatenate([split["val_tags"], split["test_tags"]])
 tags_tr, facts_tr, plot_tr = split["train"].tolil(), facts.tolil(), plot.tolil()
-# Only facts Wikidata itself states are hidden, never a decade guessed from the plot.
+# Only facts the sources state are hidden, never a decade guessed from the plot.
 # Nor one of the ten most common (United States, New York City...), which
 # always guessing the same ten answers would get right.
 sdf = Counter(n for b in stated for n in b)

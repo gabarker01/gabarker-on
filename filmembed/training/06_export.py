@@ -9,6 +9,7 @@ import umap
 
 from common import DATA, HERE, RAW, RESULTS, SEED, SITE, load_movies, load_split, muppet_ids, save_json, unit
 from groups import GROUPS
+from wiki_pages import load_wiki
 
 TOP = 10_000
 movies = load_movies()
@@ -64,10 +65,9 @@ tag_at = {j: i for i, j in enumerate(used_tags)}
 genres = sorted({g for gs in movies.genres for g in gs})
 mask = [sum(1 << genres.index(g) for g in movies.genres[m]) for m in ids]
 
-# Settings and characters, as Wikidata states them. Only for reading, like the tags.
-wiki = {j["imdb"]: j for j in map(json.loads, open(DATA / "wiki/facts.jsonl"))}
+# Settings and characters, as Wikidata and Wikipedia state them. Only for reading, like the tags.
 links = pd.read_csv(RAW / "links.csv", dtype={"imdbId": str}).set_index("movieId").imdbId
-info = [wiki["tt" + links[m]] for m in ids]
+info = load_wiki(DATA / "wiki", ["tt" + links[m] for m in ids])
 facts, fact_at = [], {}
 
 
