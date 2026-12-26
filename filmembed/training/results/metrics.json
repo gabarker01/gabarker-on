@@ -1,0 +1,48 @@
+{
+  "rows": [
+    {
+      "method": "popularity",
+      "val_recall@10": 0.052,
+      "test_recall@10": 0.0506,
+      "test_stderr": 0.0031,
+      "settings": {}
+    },
+    {
+      "method": "ppmi_svd",
+      "val_recall@10": 0.1892,
+      "test_recall@10": 0.1876,
+      "test_stderr": 0.0055,
+      "settings": {
+        "alpha": 1.0,
+        "shift": 6,
+        "power": 1.0
+      }
+    },
+    {
+      "method": "skipgram_default",
+      "val_recall@10": 0.1916,
+      "test_recall@10": 0.1908,
+      "test_stderr": 0.0056,
+      "settings": {
+        "ns_exponent": 0.75,
+        "sample": 0.0001,
+        "negative": 10,
+        "epochs": 20,
+        "seconds": 478
+      }
+    },
+    {
+      "method": "skipgram_tuned",
+      "val_recall@10": 0.1988,
+      "test_recall@10": 0.1966,
+      "test_stderr": 0.0056,
+      "settings": {
+        "ns_exponent": 0.0,
+        "sample": 0.001,
+        "negative": 10,
+        "epochs": 20,
+        "seconds": 833
+      }
+    }
+  ]
+}

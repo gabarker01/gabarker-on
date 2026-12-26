@@ -16,14 +16,62 @@
       "epochs": 20,
       "val_recall@10": 0.1812,
       "seconds": 269
+    },
+    {
+      "ns_exponent": 0.5,
+      "sample": 0.0001,
+      "negative": 10,
+      "epochs": 20,
+      "val_recall@10": 0.18,
+      "seconds": 250
+    },
+    {
+      "ns_exponent": 0.75,
+      "sample": 0.0001,
+      "negative": 10,
+      "epochs": 20,
+      "val_recall@10": 0.179,
+      "seconds": 235
+    },
+    {
+      "ns_exponent": 1.0,
+      "sample": 0.0001,
+      "negative": 10,
+      "epochs": 20,
+      "val_recall@10": 0.1752,
+      "seconds": 230
+    },
+    {
+      "ns_exponent": 0.0,
+      "sample": 1e-05,
+      "negative": 10,
+      "epochs": 20,
+      "val_recall@10": 0.1564,
+      "seconds": 31
+    },
+    {
+      "ns_exponent": 0.0,
+      "sample": 0.001,
+      "negative": 10,
+      "epochs": 20,
+      "val_recall@10": 0.1894,
+      "seconds": 470
+    },
+    {
+      "ns_exponent": 0.0,
+      "sample": 0.0001,
+      "negative": 20,
+      "epochs": 20,
+      "val_recall@10": 0.181,
+      "seconds": 434
     }
   ],
   "best": {
     "ns_exponent": 0.0,
-    "sample": 0.0001,
+    "sample": 0.001,
     "negative": 10,
     "epochs": 20,
-    "val_recall@10": 0.1812,
-    "seconds": 269
+    "val_recall@10": 0.1894,
+    "seconds": 470
   }
 }
