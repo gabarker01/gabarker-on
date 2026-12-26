@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { cluesFor, filmFor, placesFrom } from "../filmnet/js/daily.js";
 import { journey, likeness } from "../filmnet/js/journey.js";
 import { loadLiked, saveLiked, tasteOf } from "../filmnet/js/taste.js";
+import { MOODS, moodTerms, moodVectors } from "../filmnet/js/moods.js";
 import { read, write } from "../filmnet/js/links.js";
 import { axesFor, decode, guess, project, search, solve, fold, wordSum } from "../filmnet/js/maths.js";
 
@@ -130,4 +131,24 @@ test("liked films survive being saved, and a broken save is ignored", () => {
   for (const v of ["{", "null", "7", "[1e9]"]) { box.v = v; assert.deepEqual(loadLiked(facts, box), []); }
   assert.deepEqual(read(write({ view: "taste", film: -1, terms: [], liked: [4, 2, 9] }, facts), facts), { view: "taste", liked: [4, 2, 9] });
   assert.equal(read("#taste=x-", facts), null);
+});
+
+test("every mood moves films towards others tagged with it", () => {
+  const to = moodVectors(facts);
+  for (const m of MOODS) {
+    const want = new Set(m.tags.map((t) => films.tags.indexOf(t)).filter((t) => t >= 0));
+    assert.ok(want.size >= 3, m.key);
+    const share = (much) => {
+      let hits = 0;
+      for (let film = 0; film < 350; film += 7) hits += solve([{ sign: 1, film }, ...moodTerms({ [m.key]: much }, to)], vecs, films.dim, films.groups).top.filter((t) => films.said[t.film].some((x) => want.has(x))).length;
+      return hits;
+    };
+    assert.ok(share(100) > 2 * share(0) && share(100) > 100, `${m.key}: ${share(0)} to ${share(100)} of 500`);
+  }
+});
+test("moods travel in the address", () => {
+  const s = { view: "equation", film: -1, terms: [{ sign: 1, film: 3 }], moods: { funny: 60, dark: -25 } };
+  assert.deepEqual(read(write(s, facts), facts), { view: "equation", terms: s.terms, moods: s.moods });
+  assert.deepEqual(read("#mix=m:sad:900,m:nope:5,m:funny:0", facts), { view: "equation", terms: [], moods: { sad: 100 } });
+  assert.equal(read("#mix=m:nope:5", facts), null);
 });
