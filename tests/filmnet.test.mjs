@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cluesFor, filmFor, placesFrom } from "../filmnet/js/daily.js";
+import { journey, likeness } from "../filmnet/js/journey.js";
 import { read, write } from "../filmnet/js/links.js";
 import { axesFor, decode, guess, project, search, solve, fold, wordSum } from "../filmnet/js/maths.js";
 
@@ -94,4 +95,18 @@ test("every daily film has at least four clues, and none say its title", () => {
     assert.ok(clues.length >= 4, films.titles[film]);
     assert.ok(!clues.some((c) => c.toLowerCase().includes(films.titles[film].toLowerCase()) && films.titles[film].length > 4), films.titles[film]);
   }
+});
+test("a journey joins its two ends without going round in circles", () => {
+  const of = (t) => films.titles.indexOf(t);
+  for (const [a, b] of [["Mean Girls", "The Godfather"], ["Toy Story", "Alien"], ["The Muppet Christmas Carol", "The Matrix"]]) {
+    const path = journey(of(a), of(b), facts);
+    assert.equal(path[0], of(a));
+    assert.equal(path.at(-1), of(b));
+    assert.equal(new Set(path).size, path.length);
+    assert.ok(path.length > 2 && path.length <= 9);
+    const weakest = Math.min(...path.slice(1).map((f, i) => likeness(path[i], f, facts)));
+    assert.ok(weakest > likeness(path[0], path.at(-1), facts), `${a} to ${b}`);
+  }
+  assert.deepEqual(read(write({ view: "journey", trip: [3, 7, 5] }, facts), facts), { view: "journey", from: 3, to: 5 });
+  for (const h of ["#journey=", "#journey=1", "#journey=1-1", "#journey=1-x", "#journey=1-2-3"]) assert.equal(read(h, facts), null);
 });
