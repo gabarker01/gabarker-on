@@ -132,8 +132,18 @@ def hidden_recall(vecs, d, what, which, k=10, hits_only=False):
     return hits if hits_only else r
 
 
-def blend(parts):
-    """[(vectors, weight)] -> one set of DIM numbers per film."""
-    x = np.hstack([unit(v) * w for v, w in parts if w])
-    vals, axes = np.linalg.eigh((x.T @ x).astype(np.float64))
-    return (x @ axes[:, ::-1][:, :DIM]).astype(np.float32)
+
+def joint(d, x, facts, words):
+    """One bag per film: its tags and genres, its facts repeated `facts` times,
+    and the `words` plot words that say most about it (tf-idf)."""
+    p = d["plot" + x].tocsr()
+    idf = np.log(p.shape[0] / np.maximum(np.asarray((d["plot"] > 0).sum(0)).ravel(), 1))
+    keep = p.copy()
+    score = p.data * idf[p.indices]
+    for a, b in zip(p.indptr, p.indptr[1:]):
+        if b - a > words:
+            keep.data[a:b][np.argsort(-score[a:b], kind="stable")[words:]] = 0
+    keep.data = (keep.data > 0).astype(np.float32)
+    m = sp.hstack([d["tags" + x], d["facts" + x] * facts, keep]).tocsr()
+    m.eliminate_zeros()
+    return m

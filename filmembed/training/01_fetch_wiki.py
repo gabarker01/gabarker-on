@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from common import DATA, RAW
+from common import DATA, RAW, load_movies, muppet_ids
 
 OUT = DATA / "wiki"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -111,8 +111,9 @@ def plot_of(wikitext):
     return None
 
 
-def fetch_plots():
-    facts = [json.loads(l) for l in open(OUT / "facts.jsonl")]
+def fetch_plots(imdb):
+    imdb = set(imdb)
+    facts = [x for x in map(json.loads, open(OUT / "facts.jsonl")) if x["imdb"] in imdb]
     titles = list(dict.fromkeys(x["article"] for x in facts if x["article"]))
     path = OUT / "plots.jsonl"
     done = {json.loads(l)["article"] for l in open(path)} if path.exists() else set()
@@ -142,9 +143,8 @@ def fetch_plots():
                 rev, wt = text.get(u, (None, ""))
                 f.write(json.dumps({"article": t, "rev": rev, "plot": plot_of(wt)}, ensure_ascii=False) + "\n")
             f.flush()
-            if s % 1000 == 0:
-                print("plots", s + len(part), "of", len(todo), flush=True)
-            time.sleep(max(0, 6.5 - (time.time() - began)))    # Wikipedia allows about 500 articles a minute
+            print("plots", s + len(part), "of", len(todo), flush=True)
+            time.sleep(max(0, 25 - (time.time() - began)))
 
 
 if __name__ == "__main__":
@@ -153,5 +153,8 @@ if __name__ == "__main__":
     links = pd.read_csv(RAW / "links.csv", dtype={"imdbId": str}).set_index("movieId").imdbId
     order = films[np.argsort(-likes, kind="stable")]      # best-known first
     fetch_facts(["tt" + links[m] for m in order])
-    fetch_plots()
+    # Wikipedia lets an anonymous client have about 100 articles a minute, so
+    # plots are only fetched for the films the page shows.
+    muppets, muppet_xmas = muppet_ids(load_movies())
+    fetch_plots(["tt" + links[m] for m in [*order[:10_000], *(set(muppets + muppet_xmas) & set(order.tolist()))]])
     print("done", flush=True)

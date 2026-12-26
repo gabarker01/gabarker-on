@@ -121,12 +121,15 @@ held = np.concatenate([split["val_films"], split["test_films"]])
 hidden_tag = np.concatenate([split["val_tags"], split["test_tags"]])
 tags_tr, facts_tr, plot_tr = split["train"].tolil(), facts.tolil(), plot.tolil()
 # Only facts Wikidata itself states are hidden, never a decade guessed from the plot.
+# Nor one of the ten most common (United States, New York City...), which
+# always guessing the same ten answers would get right.
 sdf = Counter(n for b in stated for n in b)
+easy = {n for n, _ in sdf.most_common(10)}
 hidden_fact, hidden_word = np.full(len(held), -1), np.full(len(held), -1)
 for n, (f, t) in enumerate(zip(held, hidden_tag)):
     if vocab[t] in fcol:
         facts_tr[f, fcol[vocab[t]]] = 0
-    pool = [fcol[n] for n in sorted(stated[f]) if sdf[n] >= MIN_HIDDEN and n != vocab[t]]
+    pool = [fcol[n] for n in sorted(stated[f]) if sdf[n] >= MIN_HIDDEN and n not in easy and n != vocab[t]]
     if pool:
         h = hidden_fact[n] = rng_fact.choice(pool)
         facts_tr[f, h] = 0
