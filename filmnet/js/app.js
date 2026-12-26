@@ -5,6 +5,7 @@ import { createNetwork, PARTS } from "./network.js";
 import { explain } from "./explain.js";
 import { createPlay } from "./play.js";
 import { journey } from "./journey.js";
+import { MOST, loadLiked, saveLiked, tasteOf } from "./taste.js";
 import { read, write } from "./links.js";
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,8 @@ let finders = {};
 let opened = -1;          // the film last looked at, which the network starts with
 let net = null, words = null;
 let play = null;
+let toTaste = false;       // whether the open film was reached from your taste
+let liked = [], guest = null;      // films you like, and someone else's if you followed their link
 let trip = [];            // a journey: the films in order. One film means "to where?"
 
 // ---- Pieces shared by both views
@@ -31,10 +34,11 @@ function sharedBy(a, b) {
   const both = (list, names) => (list ? list[a].filter((t) => list[b].includes(t)).map((t) => names[t]) : []);
   return [...both(data.said, data.tags).slice(0, 3), ...both(data.people, data.facts).slice(0, 2), ...both(data.places, data.facts).slice(0, 1)];
 }
-/** `like`: a film to compare with, to say what each match shares with it. */
+/** `like`: a film to compare with, to say what each match shares with it.
+    A match can carry its own reason, as `why`. */
 function matchList(root, matches, like = -1) {
-  root.replaceChildren(...matches.map(({ film, score }) => {
-    const shared = like < 0 ? [] : sharedBy(film, like);
+  root.replaceChildren(...matches.map(({ film, score, why }) => {
+    const shared = why ? [why] : like < 0 ? [] : sharedBy(film, like);
     const b = el("button", { type: "button" },
       el("span", { className: "m-name" }, data.titles[film], " ", el("small", {}, String(data.years[film] || "")),
         shared.length ? el("span", { className: "m-shared" }, shared.join(", ")) : ""),
@@ -53,6 +57,7 @@ function fact(id, label, text) {
 }
 function openFilm(film) {
   if (film < 0) return closeFilm();
+  if (view !== "galaxy") toTaste = view === "taste";
   show("galaxy");
   pause();
   opened = film;
@@ -69,8 +74,11 @@ function openFilm(film) {
   $("film-plus").onclick = () => addTerm({ sign: 1, film });
   $("film-share").onclick = () => share(`${data.name(film)} on FilmNet`);
   $("film-inside").onclick = () => show("network");
+  showLike(film);
+  $("film-like").onclick = () => { like(film); showLike(film); };
   $("film-journey").onclick = () => { trip = [film]; show("journey"); };
-  $("film-trip").hidden = !(trip.length > 1 && trip.includes(film));
+  $("film-trip").hidden = !toTaste && !(trip.length > 1 && trip.includes(film));
+  $("film-back").textContent = !toTaste ? "Back to the journey" : guest ? "Back to their taste" : "Back to your taste";
   $("film").hidden = false;
   idle();
   $("key").hidden = true;
@@ -84,6 +92,7 @@ function closeFilm() {
   if ($("film").hidden) return;
   $("film").hidden = true;
   opened = -1;
+  toTaste = false;
   idle();
   $("key").hidden = false;
   measure();
@@ -110,7 +119,53 @@ function buildKey() {
   time.setAttribute("aria-expanded", "false");
   time.setAttribute("aria-controls", "years");
   time.addEventListener("click", () => setYear(year ? 0 : 1985));
-  $("key-list").replaceChildren(time, ...chips);
+  const you = el("button", { type: "button", id: "taste-open", onclick: () => { guest = null; if (view === "taste") renderTaste(); else show("taste"); } }, "Your taste");
+  $("key-list").replaceChildren(you, time, ...chips);
+}
+
+// ---- Your taste
+function showLike(film) {
+  const on = liked.includes(film);
+  $("film-like").setAttribute("aria-pressed", String(on));
+  $("film-like").title = on ? "In your taste" : "I like this film";
+}
+/** Add a film to your taste, or take it out again. */
+function like(film) {
+  if (liked.includes(film)) liked = liked.filter((f) => f !== film);
+  else if (liked.length >= MOST) { toast("That's full. Take one out first"); return; }
+  else liked = [...liked, film];
+  const kept = saveLiked(liked, data);
+  if (view !== "taste") toast(!liked.includes(film) ? "Taken out of your taste" : kept ? "Added to your taste" : "Added, until you close the page");
+}
+function renderTaste() {
+  const films = guest ?? liked, mine = !guest;
+  const t = tasteOf(films, data);
+  $("taste-title").textContent = mine ? "Your taste" : "A friend's taste";
+  $("taste-say").textContent = !mine ? `These are the films they like${scene ? ", and where that puts them in the galaxy" : ""}.`
+    : !films.length ? `Add a few films you like. You'll get ${scene ? "a place in the galaxy and " : ""}ideas for what to watch next.`
+    : films.length < 3 ? "Good start. Three to five films work best." : `${scene ? "The dot is you, among the films most like yours. " : ""}Kept on this device only.`;
+  $("liked").replaceChildren(...films.map((film) => {
+    const li = el("li", { className: "plus" }, el("span", {}, data.titles[film]));
+    if (mine) {
+      const drop = el("button", { type: "button", className: "t-drop", onclick: () => { like(film); renderTaste(); } }, "×");
+      drop.setAttribute("aria-label", `Remove ${data.titles[film]}`);
+      li.append(drop);
+    }
+    return li;
+  }));
+  $("find-taste").hidden = !mine;
+  $("taste-own").hidden = mine;
+  $("taste-top").hidden = !t;
+  $("taste-next").textContent = mine ? "You might like" : "They might like";
+  $("taste-clear").hidden = $("taste-share").hidden = !mine;
+  finders.taste.input.placeholder = films.length ? "Add another" : "Choose a film you like";
+  matchList($("taste-list"), (t?.top ?? []).map((x) => {
+    const shared = sharedBy(x.film, x.like).slice(0, 2);
+    return { ...x, why: `Like ${data.titles[x.like]}${shared.length ? `: ${shared.join(", ")}` : ""}` };
+  }));
+  measure();
+  scene?.taste(films, (t?.top ?? []).slice(0, 5).map((x) => x.film), t?.spot, mine ? "You" : "Them");
+  sync();
 }
 
 // ---- Years: ten years of film at a time, by hand or on its own
@@ -315,7 +370,7 @@ function lookAt(chosen) {
 
 // ---- Panel, tabs and layout
 const TABS = ["galaxy", "equation", "play"];
-const VIEWS = [...TABS, "journey", "network"];       // these two open from a film, so they belong to Explore
+const VIEWS = [...TABS, "taste", "journey", "network"];       // these open from a film, so they belong to Explore
 /** With nothing open, a phone shows just the galaxy with the search under it. */
 function idle() {
   document.body.classList.toggle("is-idle", view === "galaxy" && $("film").hidden);
@@ -346,6 +401,7 @@ function show(next) {
   if (inside) openNetwork();
   else scene?.show(next);
   if (next === "journey") renderTrip();
+  if (next === "taste") renderTaste();
   sync();
 }
 /** On a phone the panel rests at one of three heights. */
@@ -362,7 +418,7 @@ function dragging() {
   const panel = $("panel");
   let from = null;
   panel.addEventListener("pointerdown", (e) => {
-    if (wide.matches || !e.isPrimary || document.body.classList.contains("is-idle") || !e.target.closest(".grip, .film-head") || e.target.closest(".close")) return;
+    if (wide.matches || !e.isPrimary || document.body.classList.contains("is-idle") || !e.target.closest(".grip, .film-head") || e.target.closest(".close, .heart")) return;
     from = { y: e.clientY, t: e.timeStamp, h: panel.offsetHeight, moved: false };
   });
   window.addEventListener("pointermove", (e) => {
@@ -399,9 +455,9 @@ let ready = false;
 function sync() {
   if (!ready) return;
   const film = view === "network" ? net?.now().film ?? opened : $("film").hidden ? -1 : opened;
-  const hash = write({ view, film, terms, trip, year }, data);
+  const hash = write({ view, film, terms, trip, year, liked: guest ?? liked }, data);
   if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname);
-  const name = view === "equation" && terms.length ? mixText() : view === "play" ? "Today's film" : view === "journey" && trip.length > 1 ? $("trip-title").textContent : film >= 0 ? data.titles[film] : view === "galaxy" && year ? `${year - 9} to ${year}` : "";
+  const name = view === "equation" && terms.length ? mixText() : view === "play" ? "Today's film" : view === "taste" ? $("taste-title").textContent : view === "journey" && trip.length > 1 ? $("trip-title").textContent : film >= 0 ? data.titles[film] : view === "galaxy" && year ? `${year - 9} to ${year}` : "";
   document.title = name ? `${name} on FilmNet` : "FilmNet";
 }
 function follow() {
@@ -409,7 +465,10 @@ function follow() {
   if (!to) return;
   if (to.terms) { terms = to.terms; if (view === "equation") renderEquation(); else show("equation"); }
   else if (to.view === "journey") travel(to.from, to.to);
-  else if (to.year) { show("galaxy"); closeFilm(); if (scene) setYear(to.year); }
+  else if (to.view === "taste") {
+    guest = to.liked.join() === liked.join() ? null : to.liked;
+    if (view === "taste") renderTaste(); else show("taste");
+  } else if (to.year) { show("galaxy"); closeFilm(); if (scene) setYear(to.year); }
   else if (to.view === "galaxy") openFilm(to.film);
   else if (to.view === "network") { opened = to.film; if (view === "network" && net) runFilm(to.film); else show("network"); }
   else show(to.view);
@@ -465,8 +524,14 @@ function wire() {
   $("years-at").addEventListener("input", (e) => { pause(); setYear(Number(e.target.value), false); });
   $("years-at").addEventListener("change", sync);
   $("years-play").addEventListener("click", playYears);
+  liked = loadLiked(data);
+  const leaveTaste = () => { show("galaxy"); closeFilm(); scene?.reframe(); };
+  $("taste-close").addEventListener("click", leaveTaste);
+  $("taste-own").addEventListener("click", () => { guest = null; renderTaste(); });
+  $("taste-share").addEventListener("click", () => share(`My taste in films: ${liked.map((f) => data.titles[f]).join(", ")}`));
+  $("taste-clear").addEventListener("click", () => { liked = []; saveLiked(liked, data); renderTaste(); });
   $("trip-back").addEventListener("click", () => openFilm(trip[0]));
-  $("film-trip").addEventListener("click", () => show("journey"));
+  $("film-trip").addEventListener("click", () => show(toTaste ? "taste" : "journey"));
   $("trip-any").addEventListener("click", anywhere);
   $("trip-share").addEventListener("click", () => share(`${trip.map((f) => data.titles[f]).join(" → ")}`));
   $("net-back").addEventListener("click", () => openFilm(net?.now().film ?? opened));
@@ -481,6 +546,7 @@ function wire() {
   finders = {
     film: createFinder({ root: $("find-film"), label: "Find a film", placeholder: "Find a film", data, onPick: (x) => openFilm(x.film) }),
     term: createFinder({ root: $("find-term"), label: "Film or group to add or subtract", placeholder: "Film or group", data, groups: true, onPick: (x) => addTerm({ sign, ...x }) }),
+    taste: createFinder({ root: $("find-taste"), label: "Film you like", placeholder: "Choose a film you like", data, onPick: (x) => { if (liked.includes(x.film)) toast("That one's already in"); else { like(x.film); renderTaste(); } } }),
     trip: createFinder({ root: $("find-trip"), label: "Film to go to", placeholder: "Where to?", data, onPick: (x) => travel(trip[0], x.film) }),
     net: createFinder({ root: $("find-net"), label: "Put in another film", placeholder: "Put in another film", data, onPick: (x) => { opened = x.film; if (net) runFilm(x.film); } }),
   };
@@ -488,7 +554,7 @@ function wire() {
     if (e.key === "/" && document.activeElement?.type !== "search" && !$("how").open) {
       e.preventDefault();
       expand(true);
-      (view === "play" ? play : finders[{ galaxy: "film", equation: "term", journey: "trip", network: "net" }[view]]).focus();
+      (view === "play" ? play : finders[{ galaxy: "film", equation: "term", taste: "taste", journey: "trip", network: "net" }[view]]).focus();
     } else if (e.key === "Escape" && view === "galaxy" && !$("how").open && document.activeElement?.type !== "search") closeFilm();
   });
   let queued = 0;
@@ -506,7 +572,7 @@ function wire() {
   $("panel").addEventListener("focusout", (e) => {
     if (e.target.type !== "search") return;
     // Wait for a tap that caused this to land before anything moves.
-    leaving = setTimeout(() => { document.body.classList.remove("is-searching"); window.scrollTo(0, 0); measure(); }, 120);
+    leaving = setTimeout(() => { document.body.classList.remove("is-searching"); window.scrollTo(0, 0); measure(); if (view === "taste" || view === "journey") scene?.reframe(); }, 120);
   });
   const keyboard = () => {
     const vv = window.visualViewport;

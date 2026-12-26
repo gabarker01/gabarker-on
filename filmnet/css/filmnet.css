@@ -49,6 +49,7 @@ ol, ul { list-style: none; }
 .labels .chosen { font-size: 25px; font-weight: 700; max-width: min(340px, 70vw); }
 .labels .hot { font-size: 19px; font-weight: 700; max-width: 320px; }
 .labels .plus { color: var(--plus); font-size: 19px; font-weight: 650; }
+.labels .you { font-size: 27px; font-weight: 800; }
 .labels .minus { color: var(--minus); font-size: 19px; font-weight: 650; }
 .labels .answer { font: 600 14px/1.1 var(--text); }
 
@@ -163,6 +164,17 @@ button.minus { background: var(--minus); }
 .v-note { display: block; margin-top: 2px; font: 400 14px/1.2 var(--text); color: var(--soft); }
 .v-value { flex: none; font-variant-numeric: tabular-nums; }
 .values .total { border-top: 1px solid var(--soft); font-weight: 700; }
+/* Your taste */
+.film-head h2 { flex: 1; }
+.heart { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -2px -10px 0 0; }
+.heart svg { width: 30px; height: 30px; fill: none; stroke: var(--soft); stroke-width: 2; }
+.heart[aria-pressed="true"] svg { fill: var(--plus); stroke: var(--plus); }
+#taste-say { margin: 6px 0 14px; }
+#liked { margin-bottom: 10px; }
+#liked li > span { padding-left: 14px; }
+#liked li > span:last-child { padding-right: 14px; }
+#taste-open { font-weight: 600; }
+.key #taste-open::before { background: var(--plus); box-shadow: none; clip-path: polygon(50% 100%, 0 40%, 0 15%, 22% 0, 50% 18%, 78% 0, 100% 15%, 100% 40%); width: 14px; height: 13px; border-radius: 0; }
 /* Travelling through time */
 .years { display: grid; grid-template-columns: 48px 1fr; align-items: center; column-gap: 12px; margin-top: 12px; }
 .years output { grid-column: 1 / -1; min-height: 32px; font: 700 26px/1.2 var(--credits); font-variant-numeric: tabular-nums; }
@@ -262,7 +274,7 @@ dialog form { margin-top: 20px; }
   .is-searching :is(.home, .tabs) { display: none; }
   .is-searching .panel { top: max(8px, env(safe-area-inset-top)); max-height: none; background: var(--panel); border-radius: 26px 26px 0 0; }
   .is-searching .panel-body { padding-top: 14px; padding-bottom: 14px; }
-  .is-searching .panel :is(#film, #key, #ideas, #eq-intro, #answer, #net-body, .stops, #trip-say, .back, .play > :not(.finder)) { display: none; }
+  .is-searching .panel :is(#film, #key, #ideas, #eq-intro, #answer, #net-body, .stops, #trip-say, #taste-say, #liked, #taste-top, .back, .play > :not(.finder)) { display: none; }
 }
 /* A phone on its side: the column fits better than a sheet. */
 @media (max-height: 480px) and (min-width: 800px) {

@@ -83,8 +83,9 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   stars.frustumCulled = false;
   const links = new Group();
   const road = new Group();
+  const taste = new Group();
   const galaxy = new Group();
-  galaxy.add(stars, links, road);
+  galaxy.add(stars, links, road, taste);
   const maths = new Group();
   maths.visible = false;
   scene.add(galaxy, maths);
@@ -94,6 +95,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   let selected = -1;
   let near = [];
   let marks = [], found = -1;      // the daily film: guesses so far, and the answer once it's out
+  let likes = [], next10 = [], you = null, youName = "You";      // your taste: films, suggestions and where that puts you
   let trip = [], tripStart = 0;    // a journey: its films in order
   let kind = -1;
   let year = 0;                    // time travel: the last year showing, or 0 for all time
@@ -128,12 +130,13 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   }
 
   function relight() {
-    const playing = view === "play", going = view === "journey";
+    const playing = view === "play", going = view === "journey", mine = view === "taste";
     const chosen = view === "galaxy" ? selected : -1;
-    const only = playing ? marks.length || found >= 0 : going ? trip.length : chosen >= 0;
-    const on = new Set(playing ? [found, ...marks] : going ? trip : [chosen, ...near.map((n) => n.film)]);
-    const some = !playing && !going && (kind >= 0 || year > 0);
+    const only = playing ? marks.length || found >= 0 : going ? trip.length : mine ? likes.length : chosen >= 0;
+    const on = new Set(playing ? [found, ...marks] : going ? trip : mine ? [...likes, ...next10] : [chosen, ...near.map((n) => n.film)]);
+    const some = !playing && !going && !mine && (kind >= 0 || year > 0);
     road.visible = going;
+    taste.visible = mine;
     for (let i = 0; i < count; i++) lit[i] = only ? +on.has(i) : some ? shows(i) : 1;
     geo.attributes.lit.needsUpdate = true;
     uniforms.uDim.value = only ? 0.3 : some ? 0.08 : 1;
@@ -200,20 +203,56 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   const travelling = (now) => view === "journey" && trip.length > 1 && now - tripStart < 700 + trip.length * LEG;
   function frameTrip() {
     if (!trip.length) return home();
-    const stops = trip.map((f) => at(f));
+    fit(trip.map((f) => at(f)));
+  }
+  /** Fly to where all these points show, looking across from the first to the last. */
+  function fit(stops, facing) {
     const mid = stops.reduce((s, p) => s.add(p), new Vector3()).divideScalar(stops.length);
     // Look across the journey, so its ends sit apart on screen.
     const along = stops.at(-1).clone().sub(stops[0]).normalize();
-    const dir = camera.position.clone().sub(controls.target).normalize();
+    const dir = facing ?? camera.position.clone().sub(controls.target).normalize();
     dir.addScaledVector(along, -dir.dot(along));
     if (dir.length() < 0.2) dir.crossVectors(along, UP);
     dir.normalize();
     // Stand just far enough back for every stop to fit, with room for its name.
     const right = new Vector3().crossVectors(UP, dir).normalize(), up = new Vector3().crossVectors(dir, right);
+    const middle = (axis) => { const x = stops.map((p) => p.dot(axis)); return (Math.min(...x) + Math.max(...x)) / 2 - mid.dot(axis); };
+    mid.addScaledVector(right, middle(right)).addScaledVector(up, middle(up));
     const half = Math.tan((camera.fov * Math.PI) / 360) / h;
-    const wide = half * Math.max(120, w - insets.left) * 0.62, tall = half * Math.max(120, h - insets.top - insets.bottom) * 0.7;
+    const wide = half * Math.max(120, w - insets.left) * 0.62, tall = half * Math.max(120, h - insets.top - insets.bottom) * 0.8;
     const back = stops.map((p) => { p.sub(mid); return p.dot(dir) + Math.max(Math.abs(p.dot(right)) / wide, Math.abs(p.dot(up)) / tall); });
     fly(mid, Math.max(30, ...back), dir);
+  }
+
+  // ---- Your taste: a dot for you, tied to each film you like
+  function setTaste(liked, suggested, spot, name) {
+    youName = name;
+    likes = liked;
+    next10 = suggested;
+    you = spot && new Vector3().fromArray(spot).multiplyScalar(RADIUS / 1000);
+    clear(taste);
+    if (you) {
+      const dot = new Mesh(new SphereGeometry(1.7, 20, 14), new MeshBasicMaterial({ color: "#ffffff", depthTest: false }));
+      const ring = new Mesh(new SphereGeometry(3.4, 24, 16), new MeshBasicMaterial({ color: PLUS, transparent: true, opacity: 0.5, depthTest: false }));
+      dot.position.copy(you);
+      ring.position.copy(you);
+      for (const f of liked) taste.add(new Line(new BufferGeometry().setFromPoints([you, at(f)]), new LineBasicMaterial({ color: PLUS, transparent: true, opacity: 0.8, depthTest: false })));
+      taste.add(ring, dot);
+    }
+    relight();
+    if (view === "taste") frameTaste();
+  }
+  function frameTaste() {
+    if (!you) return home();
+    const films = likes.map((f) => at(f));
+    // Face the films side on, so they spread out rather than line up.
+    let flat = null;
+    if (films.length > 1) {
+      flat = films[0].clone().sub(you).cross(films.at(-1).clone().sub(you)).normalize();
+      if (flat.z < 0) flat.negate();
+      if (flat.length() < 0.5 || Math.abs(flat.y) > 0.9) flat = null;
+    }
+    fit([you.clone(), ...films], flat);
   }
 
   // ---- Equation arrows
@@ -315,6 +354,10 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
         for (const n of near) push(at(n.film), data.titles[n.film], "", 9);
       } else if (view === "journey" && trip.length) {
         trip.forEach((f, i) => push(at(f), data.titles[f], i && i < trip.length - 1 ? "" : "chosen", 11));
+      } else if (view === "taste" && you) {
+        push(you, youName, "plus you", 18);
+        for (const f of likes) push(at(f), data.titles[f], "hot", 11);
+        for (const f of next10) push(at(f), data.titles[f], "", 9);
       } else if (view === "play") {
         if (found >= 0) push(at(found), data.titles[found], "chosen", 14);
         for (const f of marks) push(at(f), data.titles[f], "", 9);
@@ -477,6 +520,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (view === "play" && out) fly(at(answer), 90);
     },
     journey: setTrip,
+    taste: setTaste,
     time(y) { year = y; relight(); },
     spotlight(k) { kind = k; relight(); },
     setEquation,
@@ -489,11 +533,12 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (drawing() === "equation") { equation.start = performance.now(); equation.done = false; frameEquation(); }
       else if (next === "equation") home();
       else if (next === "journey") frameTrip();
+      else if (next === "taste") frameTaste();
       else if (next === "galaxy" && selected >= 0) fly(at(selected), 34);
       else home();
       touch();
     },
-    reframe() { if (drawing() === "equation") frameEquation(); else if (view === "journey") frameTrip(); else if (view !== "galaxy" || selected < 0) home(); },
+    reframe() { if (drawing() === "equation") frameEquation(); else if (view === "journey") frameTrip(); else if (view === "taste") frameTaste(); else if (view !== "galaxy" || selected < 0) home(); },
     setReduced() { controls.enableDamping = !reduced(); if (reduced()) controls.autoRotate = false; touch(); },
   };
 }

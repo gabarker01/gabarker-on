@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cluesFor, filmFor, placesFrom } from "../filmnet/js/daily.js";
 import { journey, likeness } from "../filmnet/js/journey.js";
+import { loadLiked, saveLiked, tasteOf } from "../filmnet/js/taste.js";
 import { read, write } from "../filmnet/js/links.js";
 import { axesFor, decode, guess, project, search, solve, fold, wordSum } from "../filmnet/js/maths.js";
 
@@ -110,4 +111,23 @@ test("a journey joins its two ends without going round in circles", () => {
   }
   assert.deepEqual(read(write({ view: "journey", trip: [3, 7, 5] }, facts), facts), { view: "journey", from: 3, to: 5 });
   for (const h of ["#journey=", "#journey=1", "#journey=1-1", "#journey=1-x", "#journey=1-2-3"]) assert.equal(read(h, facts), null);
+});
+test("your taste suggests films you haven't picked, spread across the ones you have", () => {
+  const of = (t) => films.titles.indexOf(t);
+  const mine = ["Alien", "Clueless", "Paddington"].map(of);
+  const { top, spot } = tasteOf(mine, facts);
+  assert.equal(top.length, 10);
+  assert.equal(new Set([...top.map((t) => t.film), ...mine]).size, 13);
+  assert.deepEqual(new Set(top.map((t) => t.like)), new Set(mine));
+  assert.ok(!top.some((t) => facts.genresOf(t.film).includes("Documentary")));
+  assert.ok(spot.every((x) => Number.isFinite(x) && Math.abs(x) <= 1000));
+  assert.equal(tasteOf([], facts), null);
+});
+test("liked films survive being saved, and a broken save is ignored", () => {
+  const box = { v: null, getItem() { return this.v; }, setItem(k, v) { this.v = v; } };
+  saveLiked([4, 2, 9], facts, box);
+  assert.deepEqual(loadLiked(facts, box), [4, 2, 9]);
+  for (const v of ["{", "null", "7", "[1e9]"]) { box.v = v; assert.deepEqual(loadLiked(facts, box), []); }
+  assert.deepEqual(read(write({ view: "taste", film: -1, terms: [], liked: [4, 2, 9] }, facts), facts), { view: "taste", liked: [4, 2, 9] });
+  assert.equal(read("#taste=x-", facts), null);
 });

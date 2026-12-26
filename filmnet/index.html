@@ -14,7 +14,7 @@
   <title>FilmNet</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2302060c'/%3E%3Cpath d='M8 31L19 13' stroke='%23ff5a4d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%233fd8c4' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="/filmnet/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=3">
+  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=4">
   <link rel="modulepreload" href="/filmnet/js/scene.js">
 </head>
 <body>
@@ -41,9 +41,10 @@
       <section id="view-galaxy" role="tabpanel" aria-labelledby="tab-galaxy" hidden>
         <div class="finder" id="find-film"></div>
         <div id="film" hidden>
-          <button type="button" class="back" id="film-trip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back to the journey</span></button>
+          <button type="button" class="back" id="film-trip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="film-back"></span></button>
           <div class="film-head">
             <h2 id="film-title"></h2>
+            <button type="button" class="heart" id="film-like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.300 4.300 12.600a4.900 4.900 0 0 1 6.900-6.900l.8.8.8-.8a4.900 4.900 0 0 1 6.900 6.900z"/></svg><span class="vh">I like this film</span></button>
             <button type="button" class="close" id="film-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
           <p class="film-meta" id="film-meta"></p>
@@ -95,6 +96,21 @@
 
       <section id="view-play" class="play" role="tabpanel" aria-labelledby="tab-play" hidden></section>
 
+      <section id="view-taste" aria-label="Your taste" hidden>
+        <div class="film-head">
+          <h2 id="taste-title"></h2>
+          <button type="button" class="close" id="taste-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <p id="taste-say"></p>
+        <ul class="terms" id="liked" aria-label="Films liked"></ul>
+        <div class="finder" id="find-taste"></div>
+        <div id="taste-top" hidden>
+          <div class="answer-head"><h3 id="taste-next">You might like</h3><span class="answer-do"><button type="button" class="quiet" id="taste-share">Share</button><button type="button" class="quiet" id="taste-clear">Start again</button></span></div>
+          <ol class="matches" id="taste-list" aria-labelledby="taste-next"></ol>
+        </div>
+        <div class="does"><button type="button" class="main" id="taste-own" hidden>See your own taste</button></div>
+      </section>
+
       <section id="view-journey" aria-label="Journey" hidden>
         <button type="button" class="back" id="trip-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="trip-from"></span></button>
         <h2 id="trip-title"></h2>
@@ -138,6 +154,6 @@
   </dialog>
 
   <noscript><p class="no-gl">FilmNet needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmnet/js/app.js?v=3"></script>
+  <script type="module" src="/filmnet/js/app.js?v=4"></script>
 </body>
 </html>
