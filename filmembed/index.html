@@ -14,11 +14,12 @@
   <title>FilmEmbed</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9'/%3E%3Cpath d='M8 31L19 13' stroke='%23ffc247' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%234cc9f0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="/filmembed/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=4">
+  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=5">
   <link rel="modulepreload" href="/filmembed/js/scene.js">
 </head>
 <body>
   <canvas id="sky" tabindex="0" aria-label="3D view of the films. Arrow keys turn it, plus and minus zoom. Everything in it can also be reached from the panel."></canvas>
+  <canvas id="net" role="img" aria-label="The network, drawn from left to right. Every part can also be opened from the panel." hidden></canvas>
   <div id="labels" class="labels" aria-hidden="true"></div>
 
   <header class="bar">
@@ -37,6 +38,7 @@
     <div class="tabs" role="tablist" aria-label="View">
       <button type="button" role="tab" id="tab-galaxy" aria-controls="view-galaxy" aria-selected="true">Galaxy</button>
       <button type="button" role="tab" id="tab-equation" aria-controls="view-equation" aria-selected="false" tabindex="-1">Equation</button>
+      <button type="button" role="tab" id="tab-network" aria-controls="view-network" aria-selected="false" tabindex="-1">Network</button>
     </div>
 
     <div id="panel-body" class="panel-body">
@@ -88,6 +90,14 @@
           <p class="note" id="answer-note"></p>
         </div>
       </section>
+
+      <section id="view-network" role="tabpanel" aria-labelledby="tab-network" hidden>
+        <div class="finder" id="find-net"></div>
+        <div id="net-body">
+          <div class="parts" id="net-parts" role="group" aria-label="Parts of the network"></div>
+          <div id="net-about" aria-live="polite"></div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -104,6 +114,6 @@
   </dialog>
 
   <noscript><p class="no-gl">FilmEmbed needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmembed/js/app.js?v=4"></script>
+  <script type="module" src="/filmembed/js/app.js?v=5"></script>
 </body>
 </html>

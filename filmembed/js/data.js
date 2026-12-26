@@ -1,7 +1,7 @@
 import { decode, fold } from "./maths.js";
 
 // Bump when data/ is rebuilt, so phones don't mix old and new files.
-const VERSION = 2;
+const VERSION = 3;
 
 // Most films have several genres. Each point takes the first of these it has,
 // most telling first, so "Drama" only colours films that are nothing else.
@@ -26,8 +26,9 @@ async function get(path) {
   return r;
 }
 
+const base = new URL("../data/", import.meta.url);
+
 export async function load() {
-  const base = new URL("../data/", import.meta.url);
   const [films, bytes] = await Promise.all([
     get(new URL(`films.json?v=${VERSION}`, base)).then((r) => r.json()),
     get(new URL(`vectors.bin?v=${VERSION}`, base)).then((r) => r.arrayBuffer()),
@@ -45,4 +46,14 @@ export async function load() {
     genresOf: (i) => genres.filter((g, b) => g !== "IMAX" && films.masks[i] & (1 << b)),
     name: (i) => (films.years[i] ? `${films.titles[i]} (${films.years[i]})` : films.titles[i]),
   };
+}
+
+/** The word half of the network. Only fetched when its tab is opened. */
+export async function loadWords() {
+  const [info, weights, right] = await Promise.all([
+    get(new URL(`words.json?v=${VERSION}`, base)).then((r) => r.json()),
+    get(new URL(`words.bin?v=${VERSION}`, base)).then((r) => r.arrayBuffer()),
+    get(new URL(`words-right.bin?v=${VERSION}`, base)).then((r) => r.arrayBuffer()),
+  ]);
+  return { ...info, accuracy: info.right, weights: new Int8Array(weights), right: new Uint8Array(right) };
 }

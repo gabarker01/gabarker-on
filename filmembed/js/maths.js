@@ -123,3 +123,30 @@ export function search(query, keys, limit = 8) {
   });
   return tiers.flat().slice(0, limit);
 }
+
+/** The network's sum for one word: each of the film's numbers times that word's
+    weight for it, plus a head start for common words. */
+export function wordSum(vecs, dim, film, words, k) {
+  const parts = new Float64Array(dim);
+  let score = words.start[k];
+  for (let d = 0; d < dim; d++) {
+    parts[d] = vecs[film * dim + d] * words.weights[k * dim + d] * words.scale[k];
+    score += parts[d];
+  }
+  return { parts, start: words.start[k], score };
+}
+
+/** Every word's score and its share of 100%, with word indices best first. */
+export function guess(vecs, dim, film, words) {
+  const n = words.words.length;
+  const scores = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    let s = 0;
+    for (let d = 0; d < dim; d++) s += vecs[film * dim + d] * words.weights[k * dim + d];
+    scores[k] = s * words.scale[k] + words.start[k];
+  }
+  const order = [...scores.keys()].sort((a, b) => scores[b] - scores[a]);
+  const e = scores.map((s) => Math.exp(s - scores[order[0]]));
+  const all = e.reduce((a, b) => a + b);
+  return { scores, chances: e.map((x) => x / all), order };
+}
