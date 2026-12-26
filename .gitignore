@@ -1,5 +1,5 @@
-# FilmEmbed: raw MovieLens data, per-user files and models never get committed
-filmembed/training/data/
-filmembed/training/logs/
+# FilmNet: raw MovieLens data, per-user files and models never get committed
+filmnet/training/data/
+filmnet/training/logs/
 __pycache__/
 .venv/

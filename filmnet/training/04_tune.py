@@ -3,7 +3,7 @@ films only. Each film's 100 numbers are trained to predict every word in its
 bag (gensim's PV-DBOW), so a film with no plot simply has less to predict.
 
 The bar was set before looking: a setting must be no worse than the first
-version of FilmEmbed (`before`) at hidden tags; of those, the best average gain
+version of FilmNet (`before`) at hidden tags; of those, the best average gain
 over it on hidden facts and hidden plot words wins."""
 import json
 import sys
