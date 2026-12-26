@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="FilmEmbed: 10,000 films placed by what they have in common. Explore them in 3D, and add and subtract films like numbers.">
+  <meta name="author" content="George Barker">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="FilmEmbed">
+  <meta property="og:description" content="10,000 films placed by what they have in common. Explore them in 3D, and add and subtract films like numbers.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gabarker.com/filmembed/">
+  <title>FilmEmbed</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9'/%3E%3Cpath d='M8 31L19 13' stroke='%23ffc247' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%234cc9f0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preload" href="/filmembed/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/filmembed/css/filmembed.css?v=1">
+  <link rel="modulepreload" href="/filmembed/js/scene.js">
+</head>
+<body>
+  <canvas id="sky" tabindex="0" aria-label="3D view of the films. Arrow keys turn it, plus and minus zoom. Everything in it can also be reached from the panel."></canvas>
+  <div id="labels" class="labels" aria-hidden="true"></div>
+
+  <header class="bar">
+    <h1><a href="/" aria-label="FilmEmbed. Back to gabarker.com">FilmEmbed</a></h1>
+    <button type="button" id="how-open" class="quiet">How it works</button>
+  </header>
+
+  <p id="no-gl" class="no-gl" hidden>This browser can't draw the 3D view, but search, nearest films and the equation builder all still work.</p>
+
+  <main class="panel" id="panel">
+    <button type="button" class="grip" id="grip" aria-expanded="true" aria-controls="panel-body"><span class="vh">Show or hide the panel</span></button>
+    <div class="tabs" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="tab-galaxy" aria-controls="view-galaxy" aria-selected="true">Galaxy</button>
+      <button type="button" role="tab" id="tab-equation" aria-controls="view-equation" aria-selected="false" tabindex="-1">Equation</button>
+    </div>
+
+    <div id="panel-body" class="panel-body">
+      <p id="status" class="status" role="status">Loading 10,000 films…</p>
+
+      <section id="view-galaxy" role="tabpanel" aria-labelledby="tab-galaxy" hidden>
+        <div class="finder" id="find-film"></div>
+        <div id="film" hidden>
+          <div class="film-head">
+            <h2 id="film-title"></h2>
+            <button type="button" class="quiet" id="film-close">Close</button>
+          </div>
+          <p class="film-meta" id="film-meta"></p>
+          <p class="film-said"><span class="vh">Described as: </span><span id="film-said"></span></p>
+          <div class="film-do">
+            <button type="button" class="plus" id="film-plus">Add to equation</button>
+            <button type="button" class="minus" id="film-minus">Subtract</button>
+          </div>
+          <h3>Most in common</h3>
+          <ol class="matches" id="film-near"></ol>
+        </div>
+        <div id="key">
+          <h3>Pick a colour to see just those films</h3>
+          <div class="key" id="key-list"></div>
+        </div>
+      </section>
+
+      <section id="view-equation" role="tabpanel" aria-labelledby="tab-equation" hidden>
+        <ul class="terms" id="terms" aria-label="Your equation"></ul>
+        <div class="adder">
+          <div class="sign" role="radiogroup" aria-label="Add or subtract">
+            <button type="button" role="radio" aria-checked="true" data-sign="1" aria-label="Add" class="plus">+</button>
+            <button type="button" role="radio" aria-checked="false" data-sign="-1" aria-label="Subtract" class="minus" tabindex="-1">−</button>
+          </div>
+          <div class="finder" id="find-term"></div>
+        </div>
+        <div class="presets" id="presets" role="group" aria-label="Sums to try"></div>
+        <div id="answer" aria-live="polite">
+          <h3 id="answer-title"></h3>
+          <ol class="matches" id="answer-list"></ol>
+          <p class="note" id="answer-note"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <p>FilmEmbed reads how people describe films. MovieLens members have tagged them nearly two million times: things in them (“train”, “puppets”), themes (“redemption”, “time travel”) and mood (“bleak”, “heartwarming”). Films described in similar ways end up close together. Genres count a little too.</p>
+    <p id="how-method"></p>
+    <p><b>Similarity means shared things, themes and mood.</b> It ignores who liked a film, how good people thought it was, and who was in it. A score of 1 would mean exactly the same direction. It can only know what people wrote, so films with few tags are placed less reliably.</p>
+    <p><b>The sums happen in all 100 dimensions.</b> A group, such as Muppet films, is the average of its films. The answers are the films pointing most nearly the same way as the total. Films already in the sum, including every film in a group, can't be answers.</p>
+    <p><b>3D is a simplified view.</b> The galaxy squeezes 100 dimensions into three, keeping neighbours together where it can, so trust the scores over the distances. The equation view uses a different, straight-line projection so the arrows really do add up.</p>
+    <p class="credit" id="credit">Built from the <a href="https://grouplens.org/datasets/movielens/32m/">MovieLens 32M</a> dataset by GroupLens at the University of Minnesota, which doesn't endorse this site. F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems 5, 4: 19:1–19:19. <a href="https://doi.org/10.1145/2827872">doi.org/10.1145/2827872</a></p>
+    <form method="dialog"><button class="plus">Close</button></form>
+  </dialog>
+
+  <noscript><p class="no-gl">FilmEmbed needs JavaScript to run.</p></noscript>
+  <script type="module" src="/filmembed/js/app.js?v=1"></script>
+</body>
+</html>

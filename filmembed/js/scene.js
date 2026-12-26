@@ -1,0 +1,394 @@
+// The WebGL half: the galaxy of films, and the arrows of an equation.
+import {
+  AdditiveBlending, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Group, Line,
+  LineBasicMaterial, LineDashedMaterial, Mesh, MeshBasicMaterial, OrbitControls, PerspectiveCamera, Points,
+  Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
+} from "../vendor/three-0.188.0.min.js";
+import { axesFor, project } from "./maths.js";
+import { KINDS } from "./data.js";
+import { createLabels } from "./labels.js";
+
+const RADIUS = 100;       // the galaxy's size in scene units
+const ARROW = 60;         // scene units per 1.0 of vector length
+const PLUS = "#ffc247";
+const MINUS = "#4cc9f0";
+const UP = new Vector3(0, 1, 0);
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const clamp01 = (t) => Math.min(1, Math.max(0, t));
+
+const VERT = `
+attribute vec3 tint; attribute float size; attribute float lit;
+uniform float uScale; uniform float uDim; uniform float uMin; uniform float uFade;
+varying vec3 vTint; varying float vLit;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  vLit = mix(uDim, 1.0, lit) * uFade;
+  vTint = tint;
+  gl_PointSize = clamp(size * (1.0 + lit * step(uDim, 0.99) * 0.5) * uScale / -mv.z, uMin, uMin * 28.0);
+}`;
+const FRAG = `
+varying vec3 vTint; varying float vLit;
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  if (r > 1.0) discard;
+  float core = smoothstep(0.42, 0.18, r);
+  float halo = pow(1.0 - r, 2.4);
+  vec3 c = mix(vTint, vec3(1.0), core * 0.35);
+  gl_FragColor = vec4(c * (core * 0.8 + halo * 0.5) * vLit, 1.0);
+}`;
+
+export function hasWebGL() {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch { return false; }
+}
+
+export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.setClearColor(0x000000, 1);
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(50, 1, 0.5, 2000);
+  camera.position.set(60, 70, 250);
+  const controls = new OrbitControls(camera, canvas);
+  Object.assign(controls, { enableDamping: !reduced(), dampingFactor: 0.08, rotateSpeed: 0.7, minDistance: 6, maxDistance: 600, autoRotateSpeed: 0.35, zoomToCursor: false });
+  controls.autoRotate = !reduced();
+  const drawLabels = createLabels(labelRoot);
+
+  // ---- Galaxy
+  const { count, xyz, kinds } = data;
+  const pos = new Float32Array(count * 3).map((_, i) => (xyz[i] / 1000) * RADIUS);
+  const tint = new Float32Array(count * 3);
+  const size = new Float32Array(count);
+  const lit = new Float32Array(count).fill(1);
+  const colors = KINDS.map((k) => new Color(k.color));
+  for (let i = 0; i < count; i++) {
+    colors[kinds[i]].toArray(tint, i * 3);
+    size[i] = 1.5 + 2.6 * Math.exp(-i / 500);
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new BufferAttribute(pos, 3));
+  geo.setAttribute("tint", new BufferAttribute(tint, 3));
+  geo.setAttribute("size", new BufferAttribute(size, 1));
+  geo.setAttribute("lit", new BufferAttribute(lit, 1));
+  const uniforms = { uScale: { value: 1 }, uDim: { value: 1 }, uMin: { value: 1.5 }, uFade: { value: 1 } };
+  const starMaterial = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, blending: AdditiveBlending, depthTest: false, depthWrite: false, transparent: true });
+  const stars = new Points(geo, starMaterial);
+  stars.frustumCulled = false;
+  const links = new Group();
+  const galaxy = new Group();
+  galaxy.add(stars, links);
+  const maths = new Group();
+  maths.visible = false;
+  scene.add(galaxy, maths);
+
+  const at = (i, out = new Vector3()) => out.fromArray(pos, i * 3);
+  let view = "galaxy";
+  let selected = -1;
+  let near = [];
+  let kind = -1;
+  let hover = -1;
+  let equation = null;
+  let dirty = true;
+  let w = 1, h = 1, insets = { left: 0, top: 0, bottom: 0 };
+  const touch = () => { dirty = true; };
+
+  function clear(group) {
+    for (const c of [...group.children]) {
+      group.remove(c);
+      c.traverse?.((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    }
+  }
+
+  function relight() {
+    const on = new Set([selected, ...near.map((n) => n.film)]);
+    for (let i = 0; i < count; i++) lit[i] = selected >= 0 ? +on.has(i) : +(kind < 0 || kinds[i] === kind);
+    geo.attributes.lit.needsUpdate = true;
+    uniforms.uDim.value = selected >= 0 ? 0.3 : kind >= 0 ? 0.08 : 1;
+    clear(links);
+    if (selected >= 0) for (const n of near) {
+      const g = new BufferGeometry().setFromPoints([at(selected), at(n.film)]);
+      links.add(new Line(g, new LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.35, depthTest: false })));
+    }
+    touch();
+  }
+
+  // ---- Camera flights
+  let flight = null;
+  function fly(target, distance, dir, ms = 1100) {
+    const from = { t: controls.target.clone(), p: camera.position.clone() };
+    const d = dir || from.p.clone().sub(from.t).normalize();
+    const to = { t: target.clone(), p: target.clone().addScaledVector(d, distance) };
+    controls.autoRotate = false;
+    if (reduced()) {
+      controls.target.copy(to.t); camera.position.copy(to.p); flight = null; touch();
+      return;
+    }
+    flight = { from, to, start: performance.now(), ms };
+    touch();
+  }
+  // How far back to stand for a ball of radius r to fill the clear part of the screen.
+  function standBack(r) {
+    const clearW = Math.max(120, w - insets.left);
+    const clearH = Math.max(120, h - insets.top - insets.bottom);
+    const half = Math.tan((camera.fov * Math.PI) / 360) * (Math.min(clearW, clearH) / h);
+    return r / half;
+  }
+  const home = () => fly(new Vector3(), standBack(RADIUS * 0.72), new Vector3(0.23, 0.27, 0.93).normalize());
+
+  // ---- Equation arrows
+  function arrow(from, to, color) {
+    const g = new Group();
+    const dir = to.clone().sub(from);
+    const len = dir.length();
+    g.position.copy(from);
+    if (len > 1e-4) g.quaternion.setFromUnitVectors(UP, dir.normalize());
+    const head = Math.min(5, len * 0.4);
+    const mat = new MeshBasicMaterial({ color });
+    const shaft = new Mesh(new CylinderGeometry(0.42, 0.42, 1, 12), mat);
+    const cone = new Mesh(new ConeGeometry(1.5, head, 20), mat);
+    g.add(shaft, cone);
+    g.userData.grow = (t) => {
+      const l = Math.max(0.001, len * t);
+      const hl = Math.min(head, l);
+      shaft.scale.y = Math.max(0.001, l - hl);
+      shaft.position.y = shaft.scale.y / 2;
+      cone.scale.setScalar(hl / head);
+      cone.position.y = l - hl / 2;
+      g.visible = t > 0;
+    };
+    g.userData.grow(0);
+    return g;
+  }
+
+  /** solved: from maths.solve(); names: a label for each term. Returns the
+      share of the arrangement the three drawn directions keep. */
+  function setEquation(solved, names) {
+    clear(maths);
+    equation = null;
+    touch();
+    if (!solved || !solved.steps.length) return 0;
+    const { dim, vecs } = data;
+    // A film's direction is what counts, so nearby films are drawn as long as
+    // the answer: close in direction then looks close on screen.
+    const around = solved.top.map((n) => Float64Array.from(vecs.subarray(n.film * dim, (n.film + 1) * dim), (x) => x * solved.length));
+    const { axes, kept } = axesFor([...solved.steps, solved.total, ...around], dim);
+    const end = project(axes, solved.total);
+    if (end[0] < 0) axes[0] = axes[0].map((x) => -x);
+    if (project(axes, solved.steps[0])[1] < 0) axes[1] = axes[1].map((x) => -x);
+    const place = (v) => new Vector3(...project(axes, v)).multiplyScalar(ARROW);
+
+    const tips = [new Vector3()];
+    solved.steps.forEach((v) => tips.push(tips[tips.length - 1].clone().add(place(v))));
+    const arrows = solved.steps.map((_, i) => arrow(tips[i], tips[i + 1], names[i].sign > 0 ? PLUS : MINUS));
+    const finish = tips[tips.length - 1];
+    const dash = new Line(new BufferGeometry().setFromPoints([tips[0], finish]),
+      new LineDashedMaterial({ color: "#ffffff", dashSize: 1.6, gapSize: 1.4, transparent: true, opacity: 0 }));
+    dash.computeLineDistances();
+    const ball = (p, r, color) => {
+      const m = new Mesh(new SphereGeometry(r, 20, 14), new MeshBasicMaterial({ color }));
+      m.position.copy(p);
+      return m;
+    };
+    const start = ball(tips[0], 0.9, "#ffffff");
+    const answer = ball(finish, 1.9, "#ffffff");
+    const films = around.map((v, i) => ball(place(v), i ? 1 : 1.4, KINDS[kinds[solved.top[i].film]].color));
+    maths.add(start, dash, answer, ...arrows, ...films);
+
+    const all = [...tips, ...films.map((f) => f.position)];
+    const mid = all.reduce((s, p) => s.add(p), new Vector3()).divideScalar(all.length);
+    const r = Math.max(12, ...all.map((p) => p.distanceTo(mid)));
+    equation = { names, tips, arrows, finish, dash, answer, films, top: solved.top, mid, r, start: performance.now(), done: false };
+    frameEquation();
+    pose(reduced() ? 1e9 : 0);
+    return kept;
+  }
+  const frameEquation = () => view === "equation" && equation && fly(equation.mid, standBack(equation.r * 1.12), new Vector3(0.12, 0.1, 1).normalize(), 700);
+
+  const STEP = 650;
+  function pose(ms) {
+    const e = equation;
+    e.arrows.forEach((a, i) => a.userData.grow(ease(clamp01((ms - 250 - i * STEP) / (STEP - 60)))));
+    const after = ms - 250 - e.arrows.length * STEP;
+    e.dash.material.opacity = 0.7 * clamp01(after / 300);
+    e.answer.scale.setScalar(Math.max(0.001, ease(clamp01(after / 300))));
+    e.films.forEach((f, i) => f.scale.setScalar(Math.max(0.001, ease(clamp01((after - 250 - i * 60) / 260)))));
+    e.shownArrows = Math.floor((ms - 250) / STEP + 0.6);
+    e.shownFilms = after > 300 ? Math.floor((after - 300) / 60) : -1;
+    e.done = after > 250 + 60 * e.films.length + 300;
+  }
+
+  // ---- Drawing
+  const v3 = new Vector3();
+  function screen(p) {
+    v3.copy(p).project(camera);
+    return { x: ((v3.x + 1) / 2) * w, y: ((1 - v3.y) / 2) * h, z: v3.z, seen: v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 };
+  }
+  function labels() {
+    const items = [];
+    const push = (p, text, cls, gap, sides) => { const s = screen(p); if (s.seen) items.push({ text, cls, x: s.x, y: s.y, gap, sides }); };
+    if (view === "galaxy") {
+      if (hover >= 0 && hover !== selected) push(at(hover), data.name(hover), "hot", 12);
+      if (selected >= 0) {
+        push(at(selected), data.titles[selected], "chosen", 14);
+        for (const n of near) push(at(n.film), data.titles[n.film], "", 9);
+      } else {
+        for (let i = 0, shown = 0; i < count && shown < (w < 600 ? 14 : 30); i++) {
+          if (kind >= 0 && kinds[i] !== kind) continue;
+          shown++;
+          push(at(i), data.titles[i], "faint", 8);
+        }
+      }
+    } else if (equation) {
+      const e = equation;
+      if (e.shownFilms > 0) push(e.films[0]?.position ?? e.finish, data.titles[e.top[0]?.film] ?? "", "chosen", 13);
+      e.names.forEach((n, i) => {
+        if (i < e.shownArrows) {
+          const a = screen(e.tips[i]), b = screen(e.tips[i + 1]);
+          // Across a rising line, above-left is clear; across a falling one, above-right.
+          const slope = (b.y - a.y) * Math.sign(b.x - a.x || 1);
+          const flat = Math.abs(b.y - a.y) < 0.25 * Math.abs(b.x - a.x);
+          push(e.tips[i].clone().lerp(e.tips[i + 1], 0.5), `${n.sign > 0 ? "+" : "−"} ${n.text}`, n.sign > 0 ? "plus" : "minus", flat ? 7 : 14, flat ? [2, 3, 0, 1] : slope < 0 ? [1, 0, 2, 3] : [0, 1, 2, 3]);
+        }
+      });
+      if (e.shownFilms >= 0) push(e.finish, "Answer", "answer", 12, [3, 0, 1, 2]);
+      for (let i = 1; i < Math.min(e.top.length, e.shownFilms); i++) push(e.films[i].position, data.titles[e.top[i].film], "", 9);
+    }
+    drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 });
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (flight) {
+      const t = clamp01((now - flight.start) / flight.ms);
+      const k = ease(t);
+      controls.target.lerpVectors(flight.from.t, flight.to.t, k);
+      camera.position.lerpVectors(flight.from.p, flight.to.p, k);
+      if (t >= 1) flight = null;
+      dirty = true;
+    }
+    if (view === "equation" && equation && !equation.done) {
+      pose(reduced() ? 1e9 : now - equation.start);
+      dirty = true;
+    }
+    if (controls.update()) dirty = true;
+    if (!dirty) return;
+    dirty = false;
+    renderer.render(scene, camera);
+    labels();
+  }
+  controls.addEventListener("change", touch);
+  controls.addEventListener("start", () => { controls.autoRotate = false; flight = null; });
+
+  function resize(next = insets) {
+    insets = next;
+    w = canvas.clientWidth || 1;
+    h = canvas.clientHeight || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // Shift the picture so its middle is the middle of the uncovered part.
+    camera.setViewOffset(w, h, -insets.left / 2, (insets.bottom - insets.top) / 2, w, h);
+    camera.updateProjectionMatrix();
+    uniforms.uScale.value = (h * dpr) / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    uniforms.uMin.value = 2.4 * dpr;
+    touch();
+  }
+
+  // ---- Tapping
+  function pick(x, y, reach) {
+    let best = -1, score = Infinity;
+    for (let i = 0; i < count; i++) {
+      if (kind >= 0 && selected < 0 && kinds[i] !== kind) continue;
+      const s = screen(at(i, v3));
+      if (!s.seen) continue;
+      const d = Math.hypot(s.x - x, s.y - y);
+      if (d > reach) continue;
+      // Close to the finger first, then nearer the viewer; lit films win ties.
+      const rank = d + s.z * 40 - (selected >= 0 && lit[i] ? 12 : 0);
+      if (rank < score) { score = rank; best = i; }
+    }
+    return best;
+  }
+  function pickMaths(x, y, reach) {
+    let best = -1, near = reach;
+    equation?.films.forEach((f, i) => {
+      const s = screen(f.position);
+      const d = Math.hypot(s.x - x, s.y - y);
+      if (d < near) { near = d; best = equation.top[i].film; }
+    });
+    return best;
+  }
+  let down = null;
+  let fingers = 0;
+  canvas.addEventListener("pointerdown", (e) => { fingers++; down = fingers === 1 ? { x: e.offsetX, y: e.offsetY, t: e.timeStamp } : null; });
+  canvas.addEventListener("pointercancel", () => { fingers = Math.max(0, fingers - 1); down = null; });
+  canvas.addEventListener("pointerup", (e) => {
+    fingers = Math.max(0, fingers - 1);
+    if (!down || Math.hypot(e.offsetX - down.x, e.offsetY - down.y) > 8 || e.timeStamp - down.t > 500) return;
+    down = null;
+    const reach = e.pointerType === "mouse" ? 14 : 26;
+    const film = view === "galaxy" ? pick(e.offsetX, e.offsetY, reach) : pickMaths(e.offsetX, e.offsetY, reach);
+    onPick(film);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || e.buttons || view !== "galaxy") return;
+    const next = pick(e.offsetX, e.offsetY, 10);
+    canvas.style.cursor = next >= 0 ? "pointer" : "";
+    if (next !== hover) { hover = next; touch(); }
+  });
+  canvas.addEventListener("pointerleave", () => { if (hover >= 0) { hover = -1; touch(); } });
+  canvas.addEventListener("keydown", (e) => {
+    const turn = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    const zoom = { "+": 0.85, "=": 0.85, "-": 1.18 }[e.key];
+    if (!turn && !zoom) return;
+    e.preventDefault();
+    flight = null;
+    controls.autoRotate = false;
+    const off = camera.position.clone().sub(controls.target);
+    if (zoom) off.multiplyScalar(zoom).clampLength(controls.minDistance, controls.maxDistance);
+    else {
+      const r = off.length();
+      const theta = Math.atan2(off.x, off.z) + turn[0] * 0.12;
+      const phi = Math.min(Math.PI - 0.1, Math.max(0.1, Math.acos(off.y / r) + turn[1] * 0.1));
+      off.set(r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.cos(theta));
+    }
+    camera.position.copy(controls.target).add(off);
+    touch();
+  });
+
+  resize();
+  requestAnimationFrame(frame);
+
+  return {
+    resize,
+    home,
+    /** Before the first frame: stand far enough back to see everything. */
+    settle() {
+      camera.position.set(0.23, 0.27, 0.93).normalize().multiplyScalar(standBack(RADIUS * 0.72));
+      touch();
+    },
+    select(film, neighbours = []) {
+      selected = film;
+      near = neighbours;
+      relight();
+      if (film >= 0 && view === "galaxy") fly(at(film), 34);
+    },
+    spotlight(k) { kind = k; relight(); },
+    setEquation,
+    show(next) {
+      if (view === next) return;
+      view = next;
+      hover = -1;
+      galaxy.visible = next === "galaxy";
+      maths.visible = next === "equation";
+      if (next === "equation") { if (equation) { equation.start = performance.now(); equation.done = false; } frameEquation(); }
+      else if (selected >= 0) fly(at(selected), 34);
+      else home();
+      touch();
+    },
+    reframe() { if (view === "equation") frameEquation(); else if (selected < 0) home(); },
+    setReduced() { controls.enableDamping = !reduced(); if (reduced()) controls.autoRotate = false; touch(); },
+  };
+}
