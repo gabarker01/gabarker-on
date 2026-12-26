@@ -2,12 +2,14 @@
 // needed. Films go by their MovieLens number, which doesn't change if the data
 // is rebuilt.
 //   #film=2324   #inside=2324   #mix=1099,g:muppets,-g:genre-children   #play
+//   #journey=2324-480
 
-/** state: {view, film, terms}, with films as positions in the data. */
-export function write({ view, film, terms }, data) {
+/** state: {view, film, terms, trip}, with films as positions in the data. */
+export function write({ view, film, terms, trip }, data) {
   const id = (i) => data.movieIds[i];
   if (view === "play") return "#play";
   if (view === "network" && film >= 0) return `#inside=${id(film)}`;
+  if (view === "journey" && trip?.length > 1) return `#journey=${id(trip[0])}-${id(trip.at(-1))}`;
   if (view === "equation" && terms.length)
     return `#mix=${terms.map((t) => (t.sign < 0 ? "-" : "") + (t.group ? `g:${t.group}` : id(t.film))).join(",")}`;
   if (view === "galaxy" && film >= 0) return `#film=${id(film)}`;
@@ -22,6 +24,10 @@ export function read(hash, data) {
   if (key === "film" || key === "inside") {
     const film = at(value);
     return film < 0 ? null : { view: key === "film" ? "galaxy" : "network", film };
+  }
+  if (key === "journey") {
+    const [from, to, extra] = value.split("-").map(at);
+    return extra === undefined && from >= 0 && to >= 0 && from !== to ? { view: "journey", from, to } : null;
   }
   if (key === "mix") {
     const seen = new Set();

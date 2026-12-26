@@ -82,8 +82,9 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   const stars = new Points(geo, starMaterial);
   stars.frustumCulled = false;
   const links = new Group();
+  const road = new Group();
   const galaxy = new Group();
-  galaxy.add(stars, links);
+  galaxy.add(stars, links, road);
   const maths = new Group();
   maths.visible = false;
   scene.add(galaxy, maths);
@@ -93,6 +94,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   let selected = -1;
   let near = [];
   let marks = [], found = -1;      // the daily film: guesses so far, and the answer once it's out
+  let trip = [], tripStart = 0;    // a journey: its films in order
   let kind = -1;
   let hover = -1;
   let equation = null;
@@ -119,11 +121,12 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   }
 
   function relight() {
-    const playing = view === "play";
+    const playing = view === "play", going = view === "journey";
     const chosen = view === "galaxy" ? selected : -1;
-    const only = playing ? marks.length || found >= 0 : chosen >= 0;
-    const on = new Set(playing ? [found, ...marks] : [chosen, ...near.map((n) => n.film)]);
-    const one = playing ? -1 : kind;
+    const only = playing ? marks.length || found >= 0 : going ? trip.length : chosen >= 0;
+    const on = new Set(playing ? [found, ...marks] : going ? trip : [chosen, ...near.map((n) => n.film)]);
+    const one = playing || going ? -1 : kind;
+    road.visible = going;
     for (let i = 0; i < count; i++) lit[i] = only ? +on.has(i) : +(one < 0 || kinds[i] === one);
     geo.attributes.lit.needsUpdate = true;
     uniforms.uDim.value = only ? 0.3 : one >= 0 ? 0.08 : 1;
@@ -157,6 +160,53 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     return r / half;
   }
   const home = () => fly(heart, standBack(spread), new Vector3(0.23, 0.27, 0.93).normalize());
+
+  // ---- A journey: a line from film to film, red at the start and teal at the end
+  const LEG = 420;
+  function setTrip(films) {
+    trip = films;
+    clear(road);
+    const a = new Color(PLUS), b = new Color(MINUS);
+    for (let i = 1; i < films.length; i++) {
+      const from = at(films[i - 1]), dir = at(films[i]).sub(from), len = Math.max(0.01, dir.length());
+      const g = new CylinderGeometry(0.4, 0.4, 1, 8).translate(0, 0.5, 0);
+      const leg = new Mesh(g, new MeshBasicMaterial({ color: a.clone().lerp(b, (i - 0.5) / (films.length - 1)), depthTest: false }));
+      leg.position.copy(from);
+      leg.quaternion.setFromUnitVectors(UP, dir.divideScalar(len));
+      leg.userData.len = len;
+      road.add(leg);
+    }
+    tripStart = performance.now();
+    relight();
+    travel(tripStart);
+    if (view === "journey") frameTrip();
+  }
+  function travel(now) {
+    road.children.forEach((leg, i) => {
+      const t = reduced() ? 1 : ease(clamp01((now - tripStart - 500 - i * LEG) / LEG));
+      leg.visible = t > 0;
+      leg.scale.y = Math.max(0.001, leg.userData.len * t);
+    });
+    touch();
+  }
+  const travelling = (now) => view === "journey" && trip.length > 1 && now - tripStart < 700 + trip.length * LEG;
+  function frameTrip() {
+    if (!trip.length) return home();
+    const stops = trip.map((f) => at(f));
+    const mid = stops.reduce((s, p) => s.add(p), new Vector3()).divideScalar(stops.length);
+    // Look across the journey, so its ends sit apart on screen.
+    const along = stops.at(-1).clone().sub(stops[0]).normalize();
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    dir.addScaledVector(along, -dir.dot(along));
+    if (dir.length() < 0.2) dir.crossVectors(along, UP);
+    dir.normalize();
+    // Stand just far enough back for every stop to fit, with room for its name.
+    const right = new Vector3().crossVectors(UP, dir).normalize(), up = new Vector3().crossVectors(dir, right);
+    const half = Math.tan((camera.fov * Math.PI) / 360) / h;
+    const wide = half * Math.max(120, w - insets.left) * 0.62, tall = half * Math.max(120, h - insets.top - insets.bottom) * 0.7;
+    const back = stops.map((p) => { p.sub(mid); return p.dot(dir) + Math.max(Math.abs(p.dot(right)) / wide, Math.abs(p.dot(up)) / tall); });
+    fly(mid, Math.max(30, ...back), dir);
+  }
 
   // ---- Equation arrows
   function arrow(from, to, color) {
@@ -255,6 +305,8 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (selected >= 0 && view === "galaxy") {
         push(at(selected), data.titles[selected], "chosen", 14);
         for (const n of near) push(at(n.film), data.titles[n.film], "", 9);
+      } else if (view === "journey" && trip.length) {
+        trip.forEach((f, i) => push(at(f), data.titles[f], i && i < trip.length - 1 ? "" : "chosen", 11));
       } else if (view === "play") {
         if (found >= 0) push(at(found), data.titles[found], "chosen", 14);
         for (const f of marks) push(at(f), data.titles[f], "", 9);
@@ -301,6 +353,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       pose(reduced() ? 1e9 : now - equation.start);
       dirty = true;
     }
+    if (travelling(now)) travel(now);
     if (controls.update()) dirty = true;
     if (!dirty) return;
     dirty = false;
@@ -415,6 +468,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       relight();
       if (view === "play" && out) fly(at(answer), 90);
     },
+    journey: setTrip,
     spotlight(k) { kind = k; relight(); },
     setEquation,
     show(next) {
@@ -425,11 +479,12 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       stage();
       if (drawing() === "equation") { equation.start = performance.now(); equation.done = false; frameEquation(); }
       else if (next === "equation") home();
+      else if (next === "journey") frameTrip();
       else if (next === "galaxy" && selected >= 0) fly(at(selected), 34);
       else home();
       touch();
     },
-    reframe() { if (drawing() === "equation") frameEquation(); else if (view !== "galaxy" || selected < 0) home(); },
+    reframe() { if (drawing() === "equation") frameEquation(); else if (view === "journey") frameTrip(); else if (view !== "galaxy" || selected < 0) home(); },
     setReduced() { controls.enableDamping = !reduced(); if (reduced()) controls.autoRotate = false; touch(); },
   };
 }
