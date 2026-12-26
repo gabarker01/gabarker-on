@@ -3,6 +3,7 @@ the model covers. Films are matched by the IMDb ID in links.csv, never by title.
 
 Everything lands in data/wiki (gitignored) and is kept, so a second run carries
 on where the first stopped. One request at a time, as both sites ask."""
+import gzip
 import json
 import re
 import time
@@ -118,7 +119,8 @@ def fetch_plots(imdb):
     path = OUT / "plots.jsonl"
     done = {json.loads(l)["article"] for l in open(path)} if path.exists() else set()
     todo = [t for t in titles if t not in done]
-    with open(path, "a") as f:
+    # The whole page is kept too, for its cast list and "Films set in" categories.
+    with open(path, "a") as f, gzip.open(OUT / "pages.jsonl.gz", "at") as pages:
         for s in range(0, len(todo), 50):
             began = time.time()
             part, text, cont = todo[s:s + 50], {}, {}
@@ -142,7 +144,9 @@ def fetch_plots(imdb):
                     u = moved.get(u, u)
                 rev, wt = text.get(u, (None, ""))
                 f.write(json.dumps({"article": t, "rev": rev, "plot": plot_of(wt)}, ensure_ascii=False) + "\n")
+                pages.write(json.dumps({"article": t, "rev": rev, "text": wt}, ensure_ascii=False) + "\n")
             f.flush()
+            pages.flush()
             print("plots", s + len(part), "of", len(todo), flush=True)
             time.sleep(max(0, 25 - (time.time() - began)))
 
