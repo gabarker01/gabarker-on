@@ -1,7 +1,8 @@
+import { readDetails } from "./details.js";
 import { decode, fold } from "./maths.js";
 
 // Bump when data/ is rebuilt, so phones don't mix old and new files.
-const VERSION = 4;
+const VERSION = 5;
 
 // Most films have several genres. Each point takes the first of these it has,
 // most telling first, so "Drama" only colours films that are nothing else.
@@ -46,6 +47,15 @@ export async function load() {
     genresOf: (i) => genres.filter((g, b) => g !== "IMAX" && films.masks[i] & (1 << b)),
     name: (i) => (films.years[i] ? `${films.titles[i]} (${films.years[i]})` : films.titles[i]),
   };
+}
+
+/** The small things in each film. Fetched once the galaxy is up; the page works without. */
+export async function loadDetails() {
+  const [info, bytes] = await Promise.all([
+    get(new URL(`details.json?v=${VERSION}`, base)).then((r) => r.json()),
+    get(new URL(`details.bin?v=${VERSION}`, base)).then((r) => r.arrayBuffer()),
+  ]);
+  return readDetails(info, new Uint8Array(bytes));
 }
 
 /** The word half of the network. Only fetched when its tab is opened. */

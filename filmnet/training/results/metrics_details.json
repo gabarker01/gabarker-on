@@ -1,0 +1,27 @@
+{
+  "share": 0.3,
+  "tag": {
+    "numbers_alone": 0.213,
+    "with_details": 0.2133,
+    "stderr_of_difference": 0.0038,
+    "films": 3685
+  },
+  "fact": {
+    "numbers_alone": 0.3931,
+    "with_details": 0.4101,
+    "stderr_of_difference": 0.0053,
+    "films": 3065
+  },
+  "word": {
+    "numbers_alone": 0.0521,
+    "with_details": 0.0518,
+    "stderr_of_difference": 0.0025,
+    "films": 3554
+  },
+  "small": {
+    "numbers_alone": 0.651,
+    "with_details": 0.7873,
+    "stderr_of_difference": 0.0022,
+    "films": 3685
+  }
+}
