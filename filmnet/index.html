@@ -14,7 +14,7 @@
   <title>FilmNet</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2302060c'/%3E%3Cpath d='M8 31L19 13' stroke='%23ff5a4d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%233fd8c4' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="/filmnet/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=7">
+  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=8">
   <link rel="modulepreload" href="/filmnet/js/scene.js">
 </head>
 <body>
@@ -155,7 +155,7 @@
     <h2 id="how-title" tabindex="-1" autofocus>How it works</h2>
     <p>FilmNet reads what each film is about: its plot, its characters, where and when it’s set, and the two million tags MovieLens members have written, such as “time travel”, “redemption” or “bleak”. Films described in similar ways end up close together. Genres count a little too.</p>
     <p>A small neural network learned to fill in each film’s missing words, squeezing what it knows into 100 numbers. Those numbers are the film’s position. It’s also told what kinds of character are in a film, and starts out knowing what words mean, so Kermit and Mr Toad count as alike. To test it, one tag was hidden from each of 5,000 films. The film’s nearest neighbours gave the tag away within ten guesses 22% of the time, against 5% for always guessing the most common tags. For hidden settings, characters and subjects it was 40%, against 2%.</p>
-    <p><b>Small details count too.</b> 100 numbers can only sum a film up, so each film also keeps a list of up to 60 things in it, from ghosts to birthday cakes. The fewer films have something, the more it counts. A frog is also an amphibian, which counts for less. Scores are 70% numbers and 30% details, and the words under each match are what the two films share. In Mix, “Small details” changes that balance.</p>
+    <p><b>Small details count too.</b> 100 numbers can only sum a film up, so each film also keeps a list of up to 60 things in it, from ghosts to birthday cakes, and up to 15 things that happen, like “ghost visits someone” or “stealing a car”. The fewer films have something, the more it counts. A frog is also an amphibian, which counts for less. Scores are 70% numbers and 30% details, and the words under each match are what the two films share. In Mix, “Small details” changes that balance.</p>
     <p><b>Similarity means shared stories, settings, themes and mood.</b> It ignores who liked a film, how good people thought it was, and which actors were in it. It only knows what’s been written down, so little-known films are placed less reliably.</p>
     <p><b>The sums happen in all 100 dimensions.</b> A group, such as Muppet films, is the average of its films. In Mix, the answers are the films pointing most nearly the same way as the total. Films already in the sum, including every film in a group, can't be answers.</p>
     <p><b>3D is a simplified view.</b> The galaxy squeezes 100 dimensions into three, keeping neighbours together where it can, so trust the scores over the distances. Mix uses a different, straight-line projection so the arrows really do add up.</p>
@@ -165,6 +165,6 @@
   </dialog>
 
   <noscript><p class="no-gl">FilmNet needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmnet/js/app.js?v=7"></script>
+  <script type="module" src="/filmnet/js/app.js?v=8"></script>
 </body>
 </html>

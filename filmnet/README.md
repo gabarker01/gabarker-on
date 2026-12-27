@@ -90,6 +90,13 @@ up to 60 details: tags, settings, characters, kinds of character, and things nam
 its plot (`training/07b_details.py`). Words for the same thing are one detail, and each
 also counts, for less, as the broader kinds above it, both by WordNet.
 
+Each also has up to 15 things that happen in it: who does what (`02c_parse_plots.py`,
+`actions.py`). spaCy finds the grammar of every sentence of the plot, so "Scrooge is
+visited by three ghosts" and "three ghosts visit Scrooge" are the same. Names become what
+the character is, where the plot, the cast list or Wikidata says, and an action is kept if
+4 films share it. "Ghost visits someone" links the versions of *A Christmas Carol*. The
+parser and the dictionary make mistakes, so a few are odd ("cutting a power").
+
 A detail weighs more the fewer films have it. Two films' details score the square root
 of the cosine between them; in a mix, each film is compared separately and the scores
 averaged, so an answer needs some of both. That counts for 30% and the numbers for 70%,
@@ -100,14 +107,18 @@ sequels.
 The 30% did best on hidden words of the validation films
 (`training/results/details_tuning.json`). On test films, among the 10,000 on the page:
 
-| | Numbers alone | With details |
-|---|---|---|
-| hidden tag guessed within ten | 21.3% | 21.3% |
-| hidden setting, character or subject | 39.3% | 41.0% |
-| hidden plot word | 5.2% | 5.2% |
-| of the ten best matches, those sharing something fewer than 1 in 100 films have | 65% | 79% |
+| | Numbers alone | With details | And who does what |
+|---|---|---|---|
+| hidden tag guessed within ten | 21.3% | 21.4% | 21.4% |
+| hidden setting, character or subject | 39.3% | 40.9% | 40.8% |
+| hidden plot word | 5.2% | 5.2% | 5.2% |
+| of the ten best matches, those sharing something fewer than 1 in 100 films have | 65% | 79% | 78% |
+| of the ten best matches, those sharing something that happens | 9% | 9% | 11% |
 
-Nothing is hidden for the last row: it shows that small things now count.
+Nothing is hidden for the last two rows: they show that small things now count. Who does
+what doesn't help to guess hidden words (the last column is within error of the one
+before). It's there because shared events are worth finding and showing. On the validation
+films it was given the most weight that cost nothing at any balance of the slider.
 
 ## Rebuilding
 
