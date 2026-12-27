@@ -25,7 +25,7 @@ After rebuilding `data/`, bump `VERSION` in `js/data.js`.
 
 ## What the numbers mean
 
-Each film is a bag of words from three places:
+Each film is a bag of words from four places:
 
 - **Tags** from MovieLens members ("time travel", "bittersweet") plus genres. Tags
   about cast, quality, awards and disc formats are dropped by hand-written rules in
@@ -35,8 +35,26 @@ Each film is a bag of words from three places:
 - **Plot**: the 20 words that say most about each film's Wikipedia plot and roles.
   People's names are left out, or every film with a Jack in it would look alike.
 
-A small neural network (gensim's PV-DBOW) learns 100 numbers per film that predict
-its words. Two training runs are averaged to steady them. Who liked a film plays no
+- **Kinds of character**: Kermit the Frog is a frog, so also an amphibian. From
+  Wikidata, cast lists and WordNet (`training/03b_characters.py`).
+
+A neural network with a hidden layer (`training/net.py`) sees a film's words with half
+blanked out, squeezes them through 512 units into 100 numbers, and guesses them all. It
+starts out with GloVe's meanings for each word, so "frog" and "toad" begin alike. The
+result is blended with a simpler one-layer model (gensim's PV-DBOW).
+
+On hidden words of test films, and on sums of two random films
+(`training/results/metrics_layers.json`):
+
+| | One layer | Now |
+|---|---|---|
+| hidden tag guessed within ten | 21.3% | 22.4% |
+| hidden setting, character or subject | 32.2% | 40.1% |
+| hidden plot word | 5.7% | 5.3% (within the margin of error) |
+| answers to film + film that share a tag or fact with both | 10.7% | 27.5% |
+
+The last row uses words the model learned from, so it shows how well sums blend films
+rather than how well it guesses unseen things. Who liked a film plays no
 part; likes only choose which 10,000 films are shown.
 
 So a high score means *described in similar ways*, not *liked by the same people*
@@ -68,7 +86,7 @@ and not *as good as*.
 ```
 cd filmnet/training
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-./00_download.sh                       # 230 MB, checksums verified
+./00_download.sh                       # 640 MB, MovieLens checksums verified
 PYTHON=.venv/bin/python ./run_all.sh   # fetch, train, score, write ../data
 ```
 
@@ -96,4 +114,6 @@ to everything in `data/`:
 
 Settings and characters shown on film pages come from [Wikidata](https://www.wikidata.org/)
 (CC0) and [Wikipedia](https://en.wikipedia.org/) (CC BY-SA 4.0). No Wikipedia text is
-published here, only facts and the numbers learned from it.
+published here, only facts and the numbers learned from it. Training also uses
+[GloVe](https://nlp.stanford.edu/projects/glove/) word vectors and
+[WordNet](https://wordnet.princeton.edu/).

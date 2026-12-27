@@ -1,0 +1,95 @@
+{
+  "one_layer": {
+    "tag": 0.2148,
+    "fact": 0.3413,
+    "word": 0.0635,
+    "mix": 0.1019,
+    "cast": 0.2482
+  },
+  "tries": {
+    "layers": {
+      "tag": 0.2104,
+      "fact": 0.4421,
+      "word": 0.049,
+      "mix": 0.2568,
+      "cast": 0.305
+    },
+    "layers + kinds": {
+      "tag": 0.2146,
+      "fact": 0.4326,
+      "word": 0.047,
+      "mix": 0.2391,
+      "cast": 0.4471
+    },
+    "layers + English": {
+      "tag": 0.2118,
+      "fact": 0.4337,
+      "word": 0.0531,
+      "mix": 0.265,
+      "cast": 0.313
+    },
+    "layers + kinds + English": {
+      "tag": 0.2118,
+      "fact": 0.4226,
+      "word": 0.0506,
+      "mix": 0.2384,
+      "cast": 0.4519
+    },
+    "all, 200 numbers per film": {
+      "tag": 0.214,
+      "fact": 0.4281,
+      "word": 0.0529,
+      "mix": 0.2455,
+      "cast": 0.4628
+    },
+    "all, heat 20": {
+      "tag": 0.2104,
+      "fact": 0.4165,
+      "word": 0.0543,
+      "mix": 0.2541,
+      "cast": 0.4597
+    },
+    "all, 30% blanked out": {
+      "tag": 0.2122,
+      "fact": 0.4207,
+      "word": 0.0476,
+      "mix": 0.2418,
+      "cast": 0.4493
+    },
+    "all, tags count most": {
+      "tag": 0.2176,
+      "fact": 0.4125,
+      "word": 0.0425,
+      "mix": 0.2747,
+      "cast": 0.4186
+    }
+  },
+  "blends_of_the_last_with_one_layer_by_share": {
+    "0.5": {
+      "tag": 0.2228,
+      "fact": 0.4173,
+      "word": 0.0478,
+      "mix": 0.2668,
+      "cast": 0.4075
+    },
+    "0.7": {
+      "tag": 0.224,
+      "fact": 0.4175,
+      "word": 0.0481,
+      "mix": 0.2574,
+      "cast": 0.3959
+    },
+    "1.0": {
+      "tag": 0.2308,
+      "fact": 0.4305,
+      "word": 0.0484,
+      "mix": 0.2387,
+      "cast": 0.3671
+    }
+  },
+  "chosen": {
+    "layers": "all, tags count most",
+    "share": 0.5
+  },
+  "chosen_on": "validation films"
+}

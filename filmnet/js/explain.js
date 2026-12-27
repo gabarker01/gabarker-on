@@ -98,13 +98,13 @@ export function explain(chosen, { data, words, now }) {
   if (chosen.part === 4) return {
     title: "The guesses",
     text: [`The scores become chances that add up to 100%.`,
-      `In training, whenever the network guessed badly, all its numbers were nudged to do a little better. That was repeated for every word of every film, 60 times over. It's how films with words in common ended up with similar numbers.`],
+      `In training, whenever the network guessed badly, all its numbers were nudged to do a little better. That was repeated for every film, many times over. It's how films with words in common ended up with similar numbers.`],
     lists: [{ title: `Its best guesses for ${title}`, rows: top.map((k, i) => ({ name: word(k), note: right(i) ? "Right" : "Wrong", value: percent(chances[k]), size: chances[k] / chances[top[0]], color: right(i) ? plus : plain, go: { part: 4, k } })) }],
   };
   return {
     title: "Inside the network",
     text: [`${title} goes in on the left, and guesses at the words that describe it come out on the right. Tap any part to see what it does.`],
     lists: [],
-    note: `Slightly simplified. It's a small network with one layer of weights. The weights here were relearned from the finished film numbers, without plot words or explicit ones. ${Math.round(words.accuracy * 100)}% of its top ${words.shown} guesses are right, but it learned from these same words, so that isn't a test.`,
+    note: `Simplified. The network that made these numbers also has a hidden layer of 512 units before them; this shows the last step, from numbers to words. The weights here were relearned from the finished film numbers, without plot words or explicit ones. ${Math.round(words.accuracy * 100)}% of its top ${words.shown} guesses are right, but it learned from these same words, so that isn't a test.`,
   };
 }

@@ -1,0 +1,37 @@
+{
+  "tag": {
+    "one_layer": 0.2134,
+    "layered_blend": 0.2242,
+    "difference": 0.0108,
+    "stderr_of_difference": 0.0052,
+    "scored_on": 5000
+  },
+  "fact": {
+    "one_layer": 0.3215,
+    "layered_blend": 0.4009,
+    "difference": 0.0794,
+    "stderr_of_difference": 0.0077,
+    "scored_on": 3714
+  },
+  "word": {
+    "one_layer": 0.0569,
+    "layered_blend": 0.0525,
+    "difference": -0.0045,
+    "stderr_of_difference": 0.0045,
+    "scored_on": 3583
+  },
+  "mix": {
+    "one_layer": 0.1067,
+    "layered_blend": 0.2747,
+    "difference": 0.168,
+    "stderr_of_difference": 0.0054,
+    "scored_on": 1500
+  },
+  "cast": {
+    "one_layer": 0.2518,
+    "layered_blend": 0.4068,
+    "difference": 0.1551,
+    "stderr_of_difference": 0.0045,
+    "scored_on": 2000
+  }
+}

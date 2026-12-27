@@ -1,0 +1,86 @@
+"""A network with hidden layers, for comparison with models.skipgram.
+
+  words of a film, half of them blanked out at random
+    -> 512 tanh units -> DIM numbers -> a score for every word
+
+It learns to fill in the blanks. Every layer has biases. The DIM numbers in the
+middle are what the page would use.
+
+It can also start out knowing English: `known` holds 300 numbers for each word,
+learned from 6 billion words of text (GloVe). They feed the first layer and
+shape the last, so "frog" and "toad" start alike however few films have them."""
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from common import DIM, SEED
+
+
+class Net(nn.Module):
+    def __init__(self, n, known=None, dim=DIM, hidden=512, drop=0.5, heat=10.0):
+        super().__init__()
+        self.inp = nn.Parameter(torch.randn(n, hidden) * 0.02)
+        self.bias = nn.Parameter(torch.zeros(hidden))
+        self.mid = nn.Linear(hidden, dim)
+        self.out = nn.Parameter(torch.randn(n, dim) * 0.02)
+        self.start = nn.Parameter(torch.zeros(n))
+        self.drop, self.heat = drop, heat
+        self.known = known
+        if known is not None:
+            self.k_in, self.k_out = nn.Linear(known.shape[1], hidden, bias=False), nn.Linear(known.shape[1], dim, bias=False)
+
+    def encode(self, x):
+        h = x @ self.inp + self.bias
+        if self.known is not None:
+            h = h + self.k_in(x @ self.known)
+        return F.normalize(self.mid(torch.tanh(h)), dim=1)
+
+    def forward(self, x):
+        z = self.encode(F.dropout(x, self.drop, self.training))
+        w = self.out if self.known is None else self.out + self.k_out(self.known)
+        return self.heat * (z @ w.T) + self.start
+
+
+def train(parts, weights, known=None, epochs=30, batch=256, lr=2e-3, seed=SEED, log=None, **kw):
+    """parts: film x word matrices, one per source. Each source gets its own
+    softmax, so one with many words can't drown the others."""
+    torch.manual_seed(seed)
+    m = [p.tocsr().astype(np.float32) for p in parts]
+    n = [p.shape[1] for p in m]
+    edges = np.cumsum([0, *n])
+    films = m[0].shape[0]
+    idf = [np.log(films / np.maximum(np.asarray((p > 0).sum(0)).ravel(), 1)).astype(np.float32) for p in m]
+
+    def inputs(rows):
+        x = [torch.from_numpy(p[rows].toarray() * i * w ** 0.5) for p, i, w in zip(m, idf, weights)]
+        return F.normalize(torch.cat([F.normalize(a, dim=1) * w ** 0.5 for a, w in zip(x, weights)], 1), dim=1)
+
+    net = Net(sum(n), None if known is None else torch.from_numpy(known), **kw)
+    opt = torch.optim.Adam(net.parameters(), lr=lr)
+    plan = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=epochs * (films // batch + 1), pct_start=0.1)
+    order = np.random.default_rng(seed)
+    for e in range(epochs):
+        net.train()
+        total = 0.0
+        for rows in np.array_split(order.permutation(films), films // batch + 1):
+            score = net(inputs(rows))
+            loss = 0
+            for p, w, a, b in zip(m, weights, edges, edges[1:]):
+                y = torch.from_numpy((p[rows].toarray() > 0).astype(np.float32))
+                share = y / y.sum(1, keepdim=True).clamp(min=1)
+                loss = loss - w * (share * F.log_softmax(score[:, a:b], 1)).sum(1).mean()
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            plan.step()
+            total += float(loss.detach())
+        if log and (e + 1) % log[0] == 0:
+            log[1](e + 1, total / (films // batch + 1), vectors(net, inputs, films))
+    return vectors(net, inputs, films), net
+
+
+@torch.no_grad()
+def vectors(net, inputs, films, batch=1000):
+    net.eval()
+    return np.vstack([net.encode(inputs(np.arange(s, min(films, s + batch)))).numpy() for s in range(0, films, batch)])

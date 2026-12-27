@@ -13,4 +13,11 @@ got=$(md5sum ml-32m.zip | cut -d' ' -f1)
 [ -n "$want" ] && [ "$want" = "$got" ] || { echo "MD5 mismatch: want $want, got $got" >&2; exit 1; }
 echo "ml-32m.zip: OK ($got)"
 unzip -qo ml-32m.zip
-cd ml-32m && md5sum -c checksums.txt
+(cd ml-32m && md5sum -c checksums.txt)
+cd ..
+# Word meanings (GloVe, PDDL) and WordNet, for 03b_characters.py and net.py.
+mkdir -p glove nltk/corpora
+[ -f glove/glove300.gz ] || curl -fsSL --retry 4 -o glove/glove300.gz https://github.com/RaRe-Technologies/gensim-data/releases/download/glove-wiki-gigaword-300/glove-wiki-gigaword-300.gz
+[ -f nltk/corpora/wordnet.zip ] || curl -fsSL --retry 4 -o nltk/corpora/wordnet.zip https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip
+(cd nltk/corpora && unzip -qo wordnet.zip)
+chmod -R go-w nltk
