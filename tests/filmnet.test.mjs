@@ -6,9 +6,10 @@ import { readFileSync } from "node:fs";
 import { cluesFor, filmFor, placesFrom } from "../filmnet/js/daily.js";
 import { journey, likeness } from "../filmnet/js/journey.js";
 import { loadLiked, saveLiked, tasteOf } from "../filmnet/js/taste.js";
-import { MOODS, moodTerms, moodVectors } from "../filmnet/js/moods.js";
+import { MOODS, moodTerms, moodVectors, room } from "../filmnet/js/moods.js";
+import { bestOf, readDetails, reasons } from "../filmnet/js/details.js";
 import { read, write } from "../filmnet/js/links.js";
-import { axesFor, decode, guess, project, search, solve, fold, wordSum } from "../filmnet/js/maths.js";
+import { axesFor, decode, guess, project, search, solve, fold, membersOf, wordSum } from "../filmnet/js/maths.js";
 
 const dir = process.env.FILMNET_DATA ? `file://${process.env.FILMNET_DATA}/` : new URL("../filmnet/data/", import.meta.url);
 const films = JSON.parse(readFileSync(new URL("films.json", dir)));
@@ -151,4 +152,52 @@ test("moods travel in the address", () => {
   assert.deepEqual(read(write(s, facts), facts), { view: "equation", terms: s.terms, moods: s.moods });
   assert.deepEqual(read("#mix=m:sad:900,m:nope:5,m:funny:0", facts), { view: "equation", terms: [], moods: { sad: 100 } });
   assert.equal(read("#mix=m:nope:5", facts), null);
+});
+
+const info = JSON.parse(readFileSync(new URL("details.json", dir)));
+const details = readDetails(info, new Uint8Array(readFileSync(new URL("details.bin", dir))));
+const match = (some, share = info.share, sign = () => 1) => {
+  const terms = some.map((film, i) => ({ sign: sign(i), film }));
+  const { total } = solve(terms, vecs, films.dim, films.groups);
+  return bestOf({ vecs, dim: films.dim, details, total, share, skip: new Set(some), parts: terms.map((t) => ({ sign: t.sign, films: [t.film] })) });
+};
+const named = (t) => films.titles.indexOf(t);
+
+test("every film has details, and the matches agree with Python", () => {
+  assert.equal(details.count, films.count);
+  for (const { films: some, top } of info.checks) match(some).forEach((m, i) => {
+    assert.equal(m.film, top[i][0]);
+    assert.ok(Math.abs(m.score - top[i][1]) < 1e-3);
+  });
+});
+test("the examples on the page agree with Python, details included", () => {
+  films.presets.forEach((p, i) => {
+    const { total } = solve(p.terms, vecs, films.dim, films.groups);
+    const parts = p.terms.map((t) => ({ sign: t.sign, films: membersOf(t, films.groups) }));
+    const top = bestOf({ vecs, dim: films.dim, details, total, parts, share: info.share, skip: new Set(parts.flatMap((x) => x.films)) });
+    assert.deepEqual(top.map((m) => m.film), info.presets[i].map(([film]) => film));
+    top.forEach((m, j) => assert.ok(Math.abs(m.score - info.presets[i][j][1]) < 1e-3));
+  });
+});
+test("moods turn the details down", () => {
+  assert.equal(room({}), 1);
+  assert.ok(Math.abs(room({ funny: -50 }) - 0.6) < 1e-9);
+  assert.equal(room({ funny: 100, sad: 100 }), 0);
+});
+test("with no share for details, matches are the numbers alone", () => {
+  const terms = [{ sign: 1, film: 3 }, { sign: -1, film: 40 }];
+  assert.deepEqual(match([3, 40], 0, (i) => (i ? -1 : 1)).map((m) => m.film), solve(terms, vecs, films.dim, films.groups).top.map((m) => m.film));
+});
+test("reasons are shared by both, and say frog rather than amphibian", () => {
+  const said = reasons(details, named("The Muppet Christmas Carol"), [named("Mr. Toad's Wild Ride")], 30);
+  assert.ok(said.includes("frog") && !said.includes("amphibian"), said.join());
+  assert.ok(reasons(details, 0, [1, 2]).length <= 4);
+});
+test("how much details count survives being shared", () => {
+  const state = { view: "equation", terms: [{ sign: 1, film: 5 }], moods: {}, small: 0.7 };
+  const hash = write(state, films);
+  assert.ok(hash.startsWith("#mix=d:70,"));
+  assert.equal(read(hash, films).small, 0.7);
+  assert.equal(read("#mix=d:900,1", films)?.small, 1);
+  assert.equal(write({ ...state, small: null }, films).includes("d:"), false);
 });

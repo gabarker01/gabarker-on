@@ -171,7 +171,9 @@ button.minus { background: var(--minus); }
 .mood { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 8px; }
 .mood[hidden] { display: none; }
 .mood output { font: 700 24px/1.2 var(--credits); font-variant-numeric: tabular-nums; }
-.mood input { grid-column: 1 / -1; }
+.mood input, .ends { grid-column: 1 / -1; }
+.ends { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
+.ends[hidden] { display: none; }
 .is-mood :is(#sign, #find-term) { display: none; }
 #mood-list button::before { display: none; }
 #mood-list button:is(.more, .less) { min-height: 34px; padding: 0 12px; border-radius: 17px; background: var(--plus); color: var(--on-tone); font-weight: 600; text-decoration-color: currentColor; }

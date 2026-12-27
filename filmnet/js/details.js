@@ -1,0 +1,100 @@
+// The small things in each film (a frog, a loan shark, a Victorian Christmas) and
+// how much two films share. The same sums as training/details.py. No page or WebGL
+// in it, so the tests can run it.
+
+/** details.json and details.bin -> every film's details and their weights. */
+export function readDetails(info, bytes) {
+  const { names, up, films, level, broader, steps } = info;
+  const total = info.count;
+  const rarity = films.map((n) => Math.log(total / n));
+  let at = 0, count = 0;
+  const number = () => { let x = 0, s = 0, b; do { b = bytes[at++]; x |= (b & 127) << s; s += 7; } while (b > 127); return x; };
+  const best = new Float32Array(names.length);
+  const starts = [0], ids = [], weights = [];
+  while (at < bytes.length) {
+    const mine = [];
+    const add = (id, w) => { if (!best[id]) mine.push(id); if (w > best[id]) best[id] = w; };
+    for (const l of level) {
+      for (let n = number(), id = 0; n > 0; n--) {
+        id += number();
+        for (let k = id, w = l, s = 0; k >= 0 && s <= steps; k = up[k], w *= broader, s++) add(k, w);
+      }
+    }
+    count++;
+    let len = 0;
+    const row = mine.map((id) => { const w = best[id] * rarity[id]; best[id] = 0; len += w * w; return w; });
+    len = Math.sqrt(len) || 1;
+    mine.forEach((id, j) => { ids.push(id); weights.push(row[j] / len); });
+    starts.push(ids.length);
+  }
+  return { names, up, films, share: info.share, count, starts: Uint32Array.from(starts), ids: Uint16Array.from(ids), weights: Float32Array.from(weights) };
+}
+
+/** Films' details added together, as one long row with a length of 1. */
+function row(details, films) {
+  const { names, starts, ids, weights } = details;
+  const q = new Float32Array(names.length);
+  for (const f of films) for (let j = starts[f]; j < starts[f + 1]; j++) q[ids[j]] += weights[j];
+  let len = 0;
+  for (const x of q) len += x * x;
+  len = Math.sqrt(len) || 1;
+  return q.map((x) => x / len);
+}
+
+/** How much every film shares with these, 0 to 1. The square root puts it on the
+    same scale as the 100 numbers, and means a little of two films beats a lot of one. */
+function sharedWith(details, films) {
+  const { count, starts, ids, weights } = details;
+  const q = row(details, films);
+  const out = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    let s = 0;
+    for (let j = starts[i]; j < starts[i + 1]; j++) s += weights[j] * q[ids[j]];
+    out[i] = Math.sqrt(s);
+  }
+  return out;
+}
+
+/** The k best answers, by the numbers and the details together. `total` is what the
+    numbers add up to; `parts` is [{sign, films}]; share is how much details count. */
+export function bestOf({ vecs, dim, details, total, parts, share, skip, k = 10 }) {
+  const len = Math.hypot(...total);
+  if (len < 1e-6) return [];
+  const each = share > 0 ? parts.map((p) => ({ sign: p.sign, shared: sharedWith(details, p.films) })) : [];
+  const over = parts.filter((p) => p.sign > 0).length || parts.length;
+  const much = each.length ? share : 0;       // moods alone have no details
+  const best = [];
+  for (let i = 0; i < details.count; i++) {
+    if (skip.has(i)) continue;
+    let near = 0, small = 0;
+    for (let d = 0; d < dim; d++) near += vecs[i * dim + d] * total[d];
+    for (const e of each) small += (e.sign * e.shared[i]) / over;
+    const score = ((1 - much) * near) / len + much * small;
+    if (best.length === k && score <= best[k - 1].score) continue;
+    let j = best.length;
+    while (j > 0 && best[j - 1].score < score) j--;
+    best.splice(j, 0, { film: i, score });
+    if (best.length > k) best.pop();
+  }
+  return best;
+}
+
+/** What a film shares with each of `others`, taking turns between them, rarest and
+    most central first. "Frog" makes "amphibian" not worth saying. */
+export function reasons(details, film, others, most = 4) {
+  const { names, up, starts, ids, weights } = details;
+  const lists = others.map((o) => {
+    const q = row(details, [o]);
+    const both = [];
+    for (let j = starts[film]; j < starts[film + 1]; j++) if (q[ids[j]] > 0) both.push([ids[j], q[ids[j]] * weights[j]]);
+    const wider = new Set(both.flatMap(([id]) => { const out = []; for (let a = up[id]; a >= 0; a = up[a]) out.push(a); return out; }));
+    return both.filter(([id]) => !wider.has(id)).sort((a, b) => b[1] - a[1]).map(([id]) => names[id]);
+  });
+  const said = [], plain = (t) => t.toLowerCase().replace(/[^a-z0-9]|s\b/g, "");
+  for (let turn = 0; said.length < most && lists.some((l) => l.length > turn); turn++)
+    for (const l of lists) {
+      const t = l[turn];
+      if (t && said.length < most && !said.some((s) => plain(s).includes(plain(t)) || plain(t).includes(plain(s)))) said.push(t);
+    }
+  return said;
+}

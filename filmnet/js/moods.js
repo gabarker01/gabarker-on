@@ -38,6 +38,10 @@ export function moodVectors({ vecs, dim, count, tags, said }) {
   }));
 }
 
+/** How much of the details' say is left, 1 to 0. Moods live in the 100 numbers, and
+    details would hold a film to its sequels, so the more mood, the less they count. */
+export const room = (moods) => Math.max(0, 1 - Object.values(moods).reduce((s, v) => s + Math.abs(v), 0) * FULL / 100);
+
 /** moods: {key: -100 to 100}. Terms for maths.solve(), in the order above. */
 export const moodTerms = (moods, vectors) =>
   MOODS.filter((m) => moods[m.key]).map((m) => ({

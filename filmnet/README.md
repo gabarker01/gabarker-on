@@ -14,9 +14,11 @@ index.html, css/, js/   the page
   js/journey.js          the way from one film to another
   js/taste.js            the films you like, kept in the browser, and suggestions from them
   js/moods.js            what "Funny" and the other moods mean as directions
+  js/details.js         the small things in each film, and what two films share
   js/links.js           what the address says, so any view can be shared
 data/                   what the page loads, written by training/08_export.py
   vectors.bin           100 int8 numbers per film
+  details.bin, .json    up to 60 small things per film
   films.json            titles, years, genres, main tags, 3D positions, groups, presets
 training/               Python that makes data/, and results/ with every metric
 ```
@@ -80,6 +82,32 @@ and not *as good as*.
   for each of 1,978 tags and facts, and the best guesses. It's simplified: training
   picks random wrong words to compare with rather than scoring them all, and the
   weights are relearned by `training/09_words.py` from the finished film numbers.
+
+## Small details
+
+100 numbers are a summary, so one frog gets lost in them. Each film also has a list of
+up to 60 details: tags, settings, characters, kinds of character, and things named in
+its plot (`training/07b_details.py`). Words for the same thing are one detail, and each
+also counts, for less, as the broader kinds above it, both by WordNet.
+
+A detail weighs more the fewer films have it. Two films' details score the square root
+of the cosine between them; in a mix, each film is compared separately and the scores
+averaged, so an answer needs some of both. That counts for 30% and the numbers for 70%,
+in Mix and in a film's matches. Journeys, taste, moods and the daily film use the
+numbers alone. Adding a mood in Mix turns the details down, as they hold a film to its
+sequels.
+
+The 30% did best on hidden words of the validation films
+(`training/results/details_tuning.json`). On test films, among the 10,000 on the page:
+
+| | Numbers alone | With details |
+|---|---|---|
+| hidden tag guessed within ten | 21.3% | 21.3% |
+| hidden setting, character or subject | 39.3% | 41.0% |
+| hidden plot word | 5.2% | 5.2% |
+| of the ten best matches, those sharing something fewer than 1 in 100 films have | 65% | 79% |
+
+Nothing is hidden for the last row: it shows that small things now count.
 
 ## Rebuilding
 
