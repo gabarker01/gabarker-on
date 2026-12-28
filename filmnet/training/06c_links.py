@@ -6,11 +6,13 @@
   try    train each on the validation films' setting: the hidden words are missing from
          the details too. Scored after the same blend as 06b_layers.py, as the 100
          numbers alone (map, journeys) and as the page's matches (70% numbers, 30% details)
-  test   the best one against the net without them, on the test films
+  pick   compare them with the net the page uses
 
-Rules set before any result: the best average gain in tag, fact, word and mix wins, by
-the numbers alone. It's used only if that average gain holds on the test films by more
-than twice its error, and the page's matches lose no more than theirs."""
+It doesn't, so the page doesn't use this and run_all.sh leaves it out. Rules set before
+any result: the best average gain in tag, fact, word and mix wins, by the numbers alone,
+and is used only if it then holds on the test films by more than twice its error. Every
+version lost on the validation films (results/tuning_links.json), so the test films were
+never looked at."""
 import json
 import sys
 import time
@@ -19,7 +21,7 @@ from importlib import import_module
 import numpy as np
 import scipy.sparse as sp
 
-from common import DATA, RESULTS, SITE, load_split, save_json, unit
+from common import DATA, SITE, load_split, save_json, unit
 from details import Details
 from meanings import known_vectors
 from net import Links, train
@@ -95,22 +97,7 @@ if __name__ == "__main__":
             g["average_gain"] = round(float(np.mean([g["numbers"][k] / got["live"]["numbers"][k] for k in KEYS])) - 1, 4)
             g["average_gain_page"] = round(float(np.mean([g["page"][k] / got["live"]["page"][k] for k in g["page"]])) - 1, 4)
         best = max(TRIES, key=lambda n: got[n]["average_gain"])
-        save_json("tuning_links.json", {"tries": got, "chosen": best, "chosen_on": "validation films"})
+        save_json("tuning_links.json", {"tries": got, "best": best, "used": got[best]["average_gain"] > 0, "chosen_on": "validation films"})
         for n, g in got.items():
             print(n, g)
-        print("chosen", best)
-    else:
-        best = json.loads((RESULTS / "tuning_links.json").read_text())["chosen"]
-        s, p, v = Scores(), Page(Scores(), "test"), blend(np.load(file(best)))
-        out = {}
-        for name, a, b in (("numbers", s.all(blend(live), "test"), s.all(v, "test")), ("page", p.all(blend(live)), p.all(v))):
-            # Each score as a share of what it was, so the four count alike.
-            gain = {k: (b[k] - a[k]) / a[k].mean() for k in a}
-            err = {k: float(g.std() / len(g) ** 0.5) for k, g in gain.items()}
-            on = [k for k in KEYS if k in a]
-            out[name] = {**{k: {"live": round(float(a[k].mean()), 4), "with_links": round(float(b[k].mean()), 4), "stderr_of_difference": round(err[k] * float(a[k].mean()), 4), "scored_on": len(a[k])} for k in a},
-                         "average_gain": round(float(np.mean([gain[k].mean() for k in on])), 4), "stderr_of_average_gain": round(float(np.sqrt(sum(err[k] ** 2 for k in on)) / len(on)), 4)}
-        n, g = out["numbers"], out["page"]
-        out["use_it"] = n["average_gain"] > 2 * n["stderr_of_average_gain"] and g["average_gain"] > -2 * g["stderr_of_average_gain"]
-        save_json("metrics_links.json", {"version": best, **out})
-        print(json.dumps(out, indent=1))
+        print("best", best)
