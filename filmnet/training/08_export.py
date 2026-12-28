@@ -8,7 +8,9 @@ import pandas as pd
 import umap
 
 from common import DATA, HERE, RAW, RESULTS, SEED, SITE, load_movies, load_split, muppet_ids, save_json, unit
+from details import AWAY
 from groups import GROUPS
+from series import series_of
 from wiki_pages import load_wiki
 
 TOP = 10_000
@@ -117,7 +119,7 @@ def solve(terms, vecs, k=10):
     for t in terms:
         f = [t["film"]] if "film" in t else by_key[t["group"]]
         used |= set(f)
-        total += t["sign"] * vecs[f].astype(np.float64).mean(0)
+        total += (1 if t["sign"] > 0 else -AWAY) * vecs[f].astype(np.float64).mean(0)
     s = vecs @ (total / np.linalg.norm(total))
     s[list(used)] = -np.inf
     return s, np.argsort(-s, kind="stable")[:k]
@@ -143,7 +145,7 @@ SITE.mkdir(exist_ok=True)
 films = {"count": len(ids), "dim": q.shape[1], "genres": genres, "movieIds": [int(m) for m in ids],
          "titles": [movies.title[m] for m in ids], "years": [int(movies.year[m]) for m in ids],
          "masks": mask, "tags": [tags[j] for j in used_tags], "said": [[tag_at[int(j)] for j in x] for x in said],
-         "facts": facts, "places": places, "periods": periods, "people": people,
+         "facts": facts, "places": places, "periods": periods, "people": people, "series": series_of(ids, [movies.title[m] for m in ids], [x["character"] for x in info]),
          "xyz": xyz.ravel().tolist(), "groups": groups, "presets": presets}
 text = json.dumps(films, ensure_ascii=False, separators=(",", ":"))
 (SITE / "films.json").write_text(text)

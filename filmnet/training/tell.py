@@ -65,6 +65,10 @@ def tell(names, has):
             say.append(RENAME.get(n, n))
             grade.append(act(n, len(got)))
             continue
+        if (got == 5).any():                     # the story it's based on
+            say.append(n)
+            grade.append(3)
+            continue
         say.append(RENAME.get(n, re.sub(r"^setting:(.)", lambda m: m[1].upper(), n)))
         named = bool(re.search(r"[A-Z0-9]", n))
         low = n.lower()

@@ -31,7 +31,7 @@ export function readDetails(info, bytes) {
     mine.forEach((id, j) => { ids.push(id); weights.push(row[j] / len); });
     starts.push(ids.length);
   }
-  return { names, tell: info.tell, up, films, share: info.share, count, acts, starts: Uint32Array.from(starts), ids: Uint16Array.from(ids), weights: Float32Array.from(weights) };
+  return { names, tell: info.tell, up, films, share: info.share, away: info.away, lopsided: info.lopsided, count, acts, starts: Uint32Array.from(starts), ids: Uint16Array.from(ids), weights: Float32Array.from(weights) };
 }
 
 /** Films' details added together, as one long row with a length of 1. */
@@ -76,20 +76,43 @@ export function sharedAmong({ names, films: having, count, starts, ids, weights 
 }
 
 /** The k best answers, by the numbers and the details together. `total` is what the
-    numbers add up to; `parts` is [{sign, films}]; share is how much details count. */
+    numbers add up to, moods included; `parts` is [{sign, films}]; share is how much
+    details count. training/answers.py has the same sums, and says why: an answer should
+    be like everything added, so one that's like only some of it loses by how uneven it is. */
 export function bestOf({ vecs, dim, details, total, parts, share, skip, k = 10 }) {
   const len = Math.hypot(...total);
   if (len < 1e-6) return [];
-  const each = share > 0 ? parts.map((p) => ({ sign: p.sign, shared: sharedWith(details, p.films) })) : [];
-  const over = parts.filter((p) => p.sign > 0).length || parts.length;
+  const plus = parts.filter((p) => p.sign > 0).length, over = plus || parts.length;
+  const each = parts.map(({ sign, films }) => {
+    const middle = new Float64Array(dim);
+    for (const f of films) for (let d = 0; d < dim; d++) middle[d] += vecs[f * dim + d] / films.length;
+    return { size: sign > 0 ? 1 : plus ? -details.away : -1, sign, middle, long: Math.hypot(...middle), shared: share > 0 ? sharedWith(details, films) : null };
+  });
+  // Without moods the numbers' score is an average over what's added. Moods stretch the
+  // total, so it's scaled back by as much.
+  const bare = new Float64Array(dim);
+  for (const e of each) for (let d = 0; d < dim; d++) bare[d] += e.size * e.middle[d];
+  const alone = Math.hypot(...bare), sum = each.reduce((s, e) => s + (e.sign > 0 ? e.long : 0), 0);
+  const scale = sum && alone > 1e-6 ? (sum * len) / alone : len;
   const much = each.length ? share : 0;       // moods alone have no details
+  const uneven = plus > 1 ? each.filter((e) => e.sign > 0) : [], like = new Float64Array(uneven.length);
   const best = [];
   for (let i = 0; i < details.count; i++) {
     if (skip.has(i)) continue;
-    let near = 0, small = 0;
+    let near = 0, small = 0, off = 0;
     for (let d = 0; d < dim; d++) near += vecs[i * dim + d] * total[d];
-    for (const e of each) small += (e.sign * e.shared[i]) / over;
-    const score = ((1 - much) * near) / len + much * small;
+    if (much) for (const e of each) small += (e.size * e.shared[i]) / over;
+    if (uneven.length) {
+      let mean = 0;
+      uneven.forEach((e, n) => {
+        let s = 0;
+        for (let d = 0; d < dim; d++) s += vecs[i * dim + d] * e.middle[d];
+        like[n] = ((1 - much) * s) / e.long + (much ? much * e.shared[i] : 0);
+        mean += like[n] / uneven.length;
+      });
+      for (const x of like) off += Math.abs(x - mean) / uneven.length;
+    }
+    const score = ((1 - much) * near) / scale + much * small - details.lopsided * off;
     if (best.length === k && score <= best[k - 1].score) continue;
     let j = best.length;
     while (j > 0 && best[j - 1].score < score) j--;

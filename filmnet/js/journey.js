@@ -6,6 +6,7 @@ import { sharedAmong } from "./details.js";
 const POOL = 2500;      // step through the better-known films, so the stops are recognisable
 const LONGEST = 9;      // films in the chain, ends included
 const BARE = 0.5;
+const SAME = 0.6;       // two films of one series seem this much as alike, so a journey isn't a run of sequels
 
 /** The chain from `a` to `b` whose weakest links are as strong as they can be.
     Each step costs (1 - likeness) to a power: the higher the power, the more it
@@ -13,7 +14,7 @@ const BARE = 0.5;
     the power is eased until it doesn't.
     With `details`, those count as they do in a film's matches, and two films with
     nothing rare in common seem only BARE as alike, so each step has something to say. */
-export function journey(a, b, { vecs, dim, count }, details = null, pool = POOL) {
+export function journey(a, b, { vecs, dim, count, series }, details = null, pool = POOL) {
   if (a === b) return [a];
   const films = [...new Set([a, b, ...Array(Math.min(pool, count)).keys()])];
   const n = films.length, rows = [], share = details?.share ?? 0;
@@ -24,7 +25,8 @@ export function journey(a, b, { vecs, dim, count }, details = null, pool = POOL)
     return Float32Array.from(films, (film, i) => {
       let near = 0;
       for (let d = 0, to = film * dim; d < dim; d++) near += vecs[from + d] * vecs[to + d];
-      return small ? ((1 - share) * near + share * small.shared[i]) * (small.rare[i] ? 1 : BARE) : near;
+      const much = series?.[film] && series[film] === series[films[at]] ? SAME : 1;
+      return much * (small ? ((1 - share) * near + share * small.shared[i]) * (small.rare[i] ? 1 : BARE) : near);
     });
   })();
   for (let power = 4; ; power -= 0.5) {

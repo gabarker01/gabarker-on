@@ -1,10 +1,10 @@
 {
   "words": 1978,
-  "share_of_top8_guesses_the_film_really_has": 0.833,
+  "share_of_top8_guesses_the_film_really_has": 0.798,
   "same_for_the_commonest_words": 0.175,
   "gzipped_bytes": {
-    "words.bin": 187553,
-    "words.json": 20610,
-    "words-right.bin": 6171
+    "words.bin": 187316,
+    "words.json": 20627,
+    "words-right.bin": 6915
   }
 }

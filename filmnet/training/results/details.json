@@ -1,9 +1,9 @@
 {
-  "details": 26664,
-  "listed": 478172,
+  "details": 26983,
+  "listed": 479023,
   "median_per_film": 48.0,
   "gzipped_bytes": {
-    "details.bin": 809789,
-    "details.json": 178651
+    "details.bin": 821631,
+    "details.json": 181953
   }
 }

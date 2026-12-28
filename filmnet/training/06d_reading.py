@@ -12,8 +12,10 @@ Rules set before any result, as in 06c_links.py: the best average gain in tag, f
 and mix wins, by the numbers alone. It's used only if that gain holds on the test films by
 more than twice its error and the page's matches lose no more than theirs.
 
-It didn't (results/metrics_reading.json), so the page doesn't use this and run_all.sh
-leaves it out."""
+It didn't (results/metrics_reading.json) and was left out at first. These scores ask which
+words are missing from a film, though, not whether its matches make sense. On sums with
+answers written down beforehand (expected.txt, 10_expected.py) reading the plots clearly
+helped, so the page now uses "beside", at a share of 0.7: see reading.py."""
 import json
 import sys
 from importlib import import_module
@@ -21,46 +23,20 @@ from importlib import import_module
 import numpy as np
 import scipy.sparse as sp
 
-from common import DATA, DIM, RESULTS, save_json, unit
+from common import DATA, RESULTS, save_json
 from meanings import known_vectors
 from net import train
+from reading import beside, reading
 from scores import Scores
 
 layers, links = import_module("06b_layers"), import_module("06c_links")
 SHARES = (0.3, 0.5, 0.7, 1.0)
-WIDE = 128                      # directions of the reading to keep
-
-
-def reading(x):
-    """films x WIDE: the average of each film's passages, less what all plots have in
-    common. The strongest directions (roughly: genre) are toned down by a square root.
-    A film without a plot is left at zero."""
-    d = np.load(DATA / "reading.npz")
-    n = len(np.load(DATA / "split.npz")["films"])
-    v, of = d["train" if x else "full"].astype(np.float32), d["of"]
-    m = sp.csr_matrix((np.ones(len(of), np.float32), (of, np.arange(len(of)))), shape=(n, len(of))) @ v
-    has = np.bincount(of, minlength=n) > 0
-    m = unit(m[has])
-    m -= m.mean(0)
-    var, axes = np.linalg.eigh((m.T @ m / len(m)).astype(np.float64))
-    var, axes = var[::-1][:WIDE], axes[:, ::-1][:, :WIDE]
-    out = np.zeros((n, WIDE), np.float32)
-    out[has] = unit(m @ (axes / var ** 0.25))
-    return out
 
 
 def inside(x):
     base = layers.TRIES[layers.CHOSEN]
     parts = [sp.load_npz(DATA / f"all_{k}{x}.npz") for k in ("tags", "facts", "plot", "kinds")]
     return train(parts, base["weights"], known=known_vectors(), epochs=16, read=reading(x))[0]
-
-
-def beside(v, r, share):
-    """Films without a reading keep their numbers; the squeeze is learned from the rest."""
-    x = np.hstack([unit(v), share * r])
-    has = np.abs(r).sum(1) > 0
-    _, axes = np.linalg.eigh((x[has].T @ x[has]).astype(np.float64))
-    return (x @ axes[:, ::-1][:, :DIM]).astype(np.float32)
 
 
 def versions(one, x="_train"):

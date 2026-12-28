@@ -8,7 +8,8 @@ import json
 import numpy as np
 
 from common import DATA, RESULTS, SITE, save_json, unit
-from details import BROADER, LEVEL, STEPS, Details
+from answers import Answers
+from details import AWAY, BROADER, LEVEL, LOPSIDED, SHARE, STEPS, Details
 from tell import tell
 
 d = Details()
@@ -30,31 +31,26 @@ for i in range(d.n):
         number(len(ids))
         for x in np.diff(ids, prepend=0):
             number(int(x))
-share = json.loads((RESULTS / "details_tuning.json").read_text())["chosen"]
+share = SHARE
 f = json.loads((SITE / "films.json").read_text())
 v = unit(np.frombuffer((SITE / "vectors.bin").read_bytes(), np.int8).reshape(d.n, -1)).astype(np.float64)
 w = d.weights(d.has)
 pick = lambda *t: [f["titles"].index(x) for x in t]
-checks = []
+answers, checks = Answers(v, w), []
 for films in (pick("Alien"), pick("Emma", "Mean Girls"), pick("The Godfather", "Finding Nemo")):
-    q = v[films].sum(0)
-    s = (1 - share) * (v @ (q / np.linalg.norm(q))) + share * np.sqrt(np.maximum((w[films] @ w.T).toarray(), 0)).mean(0)
-    s[films] = -9
+    s = answers.score([(1, [i]) for i in films])
     checks.append({"films": films, "top": [[int(i), round(float(s[i]), 4)] for i in np.argsort(-s, kind="stable")[:10]]})
 # The examples on the page. A group is the average of its films, in details as in numbers.
 groups = {g["key"]: g["films"] for g in f["groups"]}
-root = lambda films: np.sqrt(np.maximum((w @ (lambda q: q / np.linalg.norm(q))(np.asarray(w[films].sum(0)).ravel())), 0))
 presets = []
 for p in f["presets"]:
     terms = [(t["sign"], [t["film"]] if "film" in t else groups[t["group"]]) for t in p["terms"]]
-    q = sum(s * v[m].mean(0) for s, m in terms)
-    s = (1 - share) * (v @ (q / np.linalg.norm(q))) + share * sum(g * root(m) for g, m in terms) / sum(g > 0 for g, _ in terms)
-    s[[i for _, m in terms for i in m]] = -9
+    s = answers.score(terms)
     presets.append([[int(i), round(float(s[i]), 4)] for i in np.argsort(-s, kind="stable")[:10]])
     print(p["name"], [f["titles"][i] for i, _ in presets[-1][:5]])
 names, grades = tell(raw["names"], d.has)
 (SITE / "details.bin").write_bytes(bytes(out))
-(SITE / "details.json").write_text(json.dumps({"count": d.n, "names": names, "tell": "".join(map(str, grades)), "up": raw["up"], "films": raw["films_with"], "level": LEVEL, "broader": BROADER, "steps": STEPS, "share": share, "checks": checks, "presets": presets}, ensure_ascii=False, separators=(",", ":")))
+(SITE / "details.json").write_text(json.dumps({"count": d.n, "names": names, "tell": "".join(map(str, grades)), "up": raw["up"], "films": raw["films_with"], "level": LEVEL, "broader": BROADER, "steps": STEPS, "share": share, "away": AWAY, "lopsided": LOPSIDED, "checks": checks, "presets": presets}, ensure_ascii=False, separators=(",", ":")))
 save_json("details.json", {"details": len(raw["names"]), "listed": int(d.has.nnz), "median_per_film": float(np.median(np.diff(d.has.indptr))),
                            "gzipped_bytes": {n: len(gzip.compress((SITE / n).read_bytes(), 9)) for n in ("details.bin", "details.json")}})
 print((RESULTS / "details.json").read_text())

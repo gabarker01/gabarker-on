@@ -2,8 +2,9 @@
 
   try    train several versions on the validation films, one ingredient at a time
   pick   try blends of the best with the one-layer model
+  score  score the chosen blend on the test films
   final  score the chosen blend once on the test films, then train it with
-         nothing hidden. That is the one the page uses.
+         nothing hidden, and add the reading of the plots. That is the one the page uses.
 
 The choice was made on the validation scores before the Muppet test was run."""
 import json
@@ -15,6 +16,7 @@ import scipy.sparse as sp
 from common import DATA, DIM, load_split, save_json, unit
 from meanings import known_vectors
 from net import train
+from reading import READ, beside, reading
 from scores import Scores
 
 WEIGHTS = [1, 1, 1, 0.5]          # tags, facts, plot words, kinds of character
@@ -58,12 +60,16 @@ if __name__ == "__main__":
         base = s.means(one["train"])
         save_json("tuning_layers.json", {"one_layer": base, "tries": tried, "blends_of_the_last_with_one_layer_by_share": blends, "chosen": {"layers": CHOSEN, "share": SHARE}, "chosen_on": "validation films"})
         print(json.dumps({"one": base, **tried, **blends}, indent=0))
-    else:
+    elif step in ("final", "score"):
         s = Scores()
-        a, b = s.all(one["train"], "test"), s.all(blend(np.load(file(CHOSEN)), one["train"], SHARE), "test")
+        both = blend(np.load(file(CHOSEN)), one["train"], SHARE)
+        a, b, c = (s.all(v, "test") for v in (one["train"], both, beside(both, reading("_train"), READ)))
         err = lambda x: round(float(x.std() / len(x) ** 0.5), 4)
         save_json("metrics_layers.json", {k: {"one_layer": round(float(a[k].mean()), 4), "layered_blend": round(float(b[k].mean()), 4), "difference": round(float((b[k] - a[k]).mean()), 4),
+                                              "and_plots_read": round(float(c[k].mean()), 4), "stderr_of_reading": err(c[k] - b[k]),
                                               "stderr_of_difference": err(b[k] - a[k]), "scored_on": len(a[k])} for k in a})
         print(json.dumps(json.loads((DATA.parent / "results/metrics_layers.json").read_text()), indent=1), flush=True)
-        np.savez(DATA / "winner.npz", vecs=blend(fit("", **TRIES[CHOSEN]), one["full"], SHARE), vocab=load_split()["films"])
+        if step == "score":
+            sys.exit()
+        np.savez(DATA / "winner.npz", vecs=beside(blend(fit("", **TRIES[CHOSEN]), one["full"], SHARE), reading(""), READ), vocab=load_split()["films"])
         print("done")
