@@ -29,6 +29,7 @@ let play = null;
 let toTaste = false;       // whether the open film was reached from your taste
 let liked = [], guest = null;      // films you like, and someone else's if you followed their link
 let trip = [];            // a journey: the films in order. One film means "to where?"
+let heading = -1;         // where to, while the way there is being worked out
 
 // ---- Pieces shared by both views
 const termText = (t) => (t.film !== undefined ? data.titles[t.film] : t.mood ? MOODS.find((m) => m.key === t.mood).label : data.groups.find((g) => g.key === t.group).label);
@@ -67,6 +68,11 @@ function matchesFor(film) {
   return details ? bestOf({ vecs: data.vecs, dim: d, details, total, parts: [{ sign: 1, films: [film] }], share: details.share, skip }) : nearest(data.vecs, d, total, skip, 10);
 }
 /** The details came after something was already on screen. */
+let loading = null;
+/** Fetch the small details, once. Everything still works without them. */
+function detailsReady() {
+  return loading ??= loadDetails().then((d) => { details = d; detailsHere(); }, (e) => console.info("FilmNet is matching without the small details:", e.message));
+}
 function detailsHere() {
   if (view === "equation") return renderEquation(true);
   if (view === "journey") return renderTrip();
@@ -360,21 +366,25 @@ function buildPresets() {
 function travel(from, to) {
   if (from === to) { toast("Pick a different film to go to"); return; }
   trip = [from];
-  $("trip-say").textContent = "Finding a way…";
-  // Let that show first: a phone can take a second over it.
-  setTimeout(() => {
-    trip = journey(from, to, data);
-    opened = from;
-    if (view === "journey") renderTrip(); else show("journey");
+  heading = to;
+  opened = from;
+  if (view === "journey") renderTrip(); else show("journey");
+  // Wait for the details, so a shared journey is the same for everyone. Then let
+  // "Finding a way" show first: a phone can take a second over it.
+  detailsReady().then(() => setTimeout(() => {
+    if (heading !== to || trip[0] !== from) return;          // gone elsewhere meanwhile
+    heading = -1;
+    trip = journey(from, to, data, details);
+    renderTrip();
     $("panel-body").scrollTop = 0;
-  }, 30);
+  }, 30));
 }
 function renderTrip() {
-  const there = trip.length > 1, [a, b] = [trip[0], trip.at(-1)];
+  const there = trip.length > 1, finding = heading >= 0, [a, b] = [trip[0], finding ? heading : trip.at(-1)];
   $("trip-from").textContent = data.titles[a];
-  $("trip-title").textContent = there ? `${data.titles[a]} to ${data.titles[b]}` : `From ${data.titles[a]} to…`;
+  $("trip-title").textContent = there || finding ? `${data.titles[a]} to ${data.titles[b]}` : `From ${data.titles[a]} to…`;
   const between = trip.length - 2;
-  $("trip-say").textContent = !there ? "Pick any other film to see how one leads to the other."
+  $("trip-say").textContent = finding ? "Finding a way…" : !there ? "Pick any other film to see how one leads to the other."
     : !between ? "These two are close enough to go straight there."
     : `${between} ${between === 1 ? "stop" : "stops"} on the way. Each film has something in common with the next.`;
   finders.trip.input.placeholder = there ? "Go somewhere else" : "Where to?";
@@ -394,7 +404,7 @@ function renderTrip() {
 }
 /** Why one stop leads to the next. */
 function linkText(a, b) {
-  const shared = sharedBy(a, [b]).slice(0, 3);
+  const shared = details ? reasons(details, a, [b], 3) : sharedBy(a, [b]).slice(0, 3);
   if (shared.length) return `Both: ${shared.join(", ")}`;
   const genres = data.genresOf(a).filter((g) => data.genresOf(b).includes(g));
   return genres.length ? `Both: ${genres.join(", ").toLowerCase()}` : "Similar in ways the tags don't name";
@@ -484,7 +494,8 @@ function show(next) {
   if (next === "play") play.show();
   if (inside) openNetwork();
   else scene?.show(next);
-  if (next === "journey") renderTrip();
+  if (next !== "journey") heading = -1;
+  else renderTrip();
   if (next === "taste") renderTaste();
   sync();
 }
@@ -539,7 +550,7 @@ let ready = false;
 function sync() {
   if (!ready) return;
   const film = view === "network" ? net?.now().film ?? opened : $("film").hidden ? -1 : opened;
-  const hash = write({ view, film, terms, trip, year, liked: guest ?? liked, moods, small }, data);
+  const hash = write({ view, film, terms, trip: heading < 0 ? trip : [trip[0], heading], year, liked: guest ?? liked, moods, small }, data);
   if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname);
   const name = view === "equation" && mixed().length ? mixText() : view === "play" ? "Today's film" : view === "taste" ? $("taste-title").textContent : view === "journey" && trip.length > 1 ? $("trip-title").textContent : film >= 0 ? data.titles[film] : view === "galaxy" && year ? `${year - 9} to ${year}` : "";
   document.title = name ? `${name} on FilmNet` : "FilmNet";
@@ -709,6 +720,6 @@ async function start() {
   follow();
   ready = true;
   sync();
-  loadDetails().then((d) => { details = d; detailsHere(); }, (e) => console.info("FilmNet is matching without the small details:", e.message));
+  detailsReady();
 }
 start();

@@ -2,7 +2,7 @@
 // worked out when it built the data (filmnet/training/08_export.py).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { cluesFor, filmFor, placesFrom } from "../filmnet/js/daily.js";
 import { journey, likeness } from "../filmnet/js/journey.js";
 import { loadLiked, saveLiked, tasteOf } from "../filmnet/js/taste.js";
@@ -197,6 +197,26 @@ test("films that share a rare event say so", () => {
   const [muppets, scrooge] = [named("The Muppet Christmas Carol"), named("Scrooge")];
   assert.ok(reasons(details, muppets, [scrooge]).includes("ghost visits someone"));
   assert.ok(info.names.filter((_, i) => details.acts[i]).length > 5000);
+});
+test("each step of a journey has something rare in common, and the same journey comes out each time", () => {
+  for (const [a, b] of [["Jaws", "Toy Story"], ["Mean Girls", "The Godfather"], ["The Muppet Christmas Carol", "Heat"]]) {
+    const path = journey(named(a), named(b), facts, details);
+    assert.ok(path.length > 2 && path.length <= 9 && new Set(path).size === path.length);
+    assert.deepEqual([path[0], path.at(-1)], [named(a), named(b)]);
+    const { ids, starts } = details;
+    path.slice(1).forEach((f, i) => {
+      const mine = new Set(ids.slice(starts[f], starts[f + 1]));
+      assert.ok(ids.slice(starts[path[i]], starts[path[i] + 1]).some((id) => mine.has(id) && details.films[id] < details.count / 100), `${films.titles[path[i]]} to ${films.titles[f]}`);
+    });
+    assert.deepEqual(journey(named(a), named(b), facts, details), path);
+  }
+});
+test("every script is loaded with the same version", () => {
+  const page = readFileSync(new URL("../filmnet/index.html", import.meta.url), "utf8");
+  const map = JSON.parse(page.match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
+  const files = readdirSync(new URL("../filmnet/js/", import.meta.url)).filter((f) => f !== "app.js").sort();
+  assert.deepEqual(Object.keys(map), files.map((f) => `/filmnet/js/${f}`));
+  assert.equal(new Set([...page.matchAll(/\?v=(\d+)/g)].map((m) => m[1])).size, 1);
 });
 test("how much details count survives being shared", () => {
   const state = { view: "equation", terms: [{ sign: 1, film: 5 }], moods: {}, small: 0.7 };

@@ -354,7 +354,9 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
         push(at(selected), data.titles[selected], "chosen", 14);
         for (const n of near) push(at(n.film), data.titles[n.film], "", 9);
       } else if (view === "journey" && trip.length) {
-        trip.forEach((f, i) => push(at(f), data.titles[f], i && i < trip.length - 1 ? "" : "chosen", 11));
+        // The two ends first: when there isn't room, a stop goes without its name.
+        const end = (i) => !i || i === trip.length - 1;
+        [...trip.keys()].sort((a, b) => end(b) - end(a)).forEach((i) => push(at(trip[i]), data.titles[trip[i]], end(i) ? "chosen" : "", 11));
       } else if (view === "taste" && you) {
         push(you, youName, "plus you", 18);
         for (const f of likes) push(at(f), data.titles[f], "hot", 11);
