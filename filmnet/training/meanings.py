@@ -23,9 +23,9 @@ def unpack():
     np.savez(DATA / "glove" / "glove300.npz", words=np.array(words), vecs=np.stack(vecs))
 
 
-def known_vectors():
+def known_vectors(more=()):
     """One row per word of [tags | genres | facts | plot words | kinds], in that order.
-    Phrases are the average of their words. Words GloVe lacks are left at zero."""
+    Then one for each of `more`. Phrases are the average of their words. Words GloVe lacks are left at zero."""
     if not (DATA / "glove" / "glove300.npz").exists():
         unpack()
     g = np.load(DATA / "glove" / "glove300.npz")
@@ -50,5 +50,5 @@ def known_vectors():
     plot = (DATA / "words.txt").read_text().split("\n")
     kinds = (DATA / "kinds.txt").read_text().split("\n")
     assert len(tags) + len(genres) == width
-    rows = [phrase(t) for t in [*tags, *genres, *facts]] + [vec[at[of_stem[w]]] if w in of_stem else np.zeros(300, np.float32) for w in plot] + [phrase(t) for t in kinds]
+    rows = [phrase(t) for t in [*tags, *genres, *facts]] + [vec[at[of_stem[w]]] if w in of_stem else np.zeros(300, np.float32) for w in plot] + [phrase(t) for t in [*kinds, *more]]
     return unit(np.array(rows)).astype(np.float32)

@@ -120,6 +120,22 @@ what doesn't help to guess hidden words (the last column is within error of the 
 before). It's there because shared events are worth finding and showing. On the validation
 films it was given the most weight that cost nothing at any balance of the slider.
 
+### Tried and left out: teaching the net the details
+
+`training/06c_links.py` trains the net on the details too, as words to fill in, as pairs of
+films to pull together, or both. On the validation films none of the five versions beat the
+net on the page:
+
+| | On the page | Words | Links, a little | Links | Links, a lot | Both |
+|---|---|---|---|---|---|---|
+| hidden tag | 22.3% | 21.7% | 22.6% | 22.4% | 22.3% | 21.8% |
+| hidden setting, character or subject | 41.7% | 41.6% | 42.4% | 42.6% | 42.4% | 43.1% |
+| hidden plot word | 4.8% | 4.6% | 4.8% | 4.7% | 4.9% | 5.1% |
+| mixes: answers with something of both films | 26.7% | 26.3% | 23.6% | 22.6% | 22.4% | 22.6% |
+| average gain | | -1.9% | -2.3% | -3.5% | -2.9% | -1.9% |
+
+Pulling films together makes mixes worse. The details do more good kept beside the numbers.
+
 ## Rebuilding
 
 ```

@@ -1,0 +1,103 @@
+{
+  "tries": {
+    "live": {
+      "numbers": {
+        "tag": 0.2228,
+        "fact": 0.4173,
+        "word": 0.0478,
+        "mix": 0.2668,
+        "cast": 0.4075
+      },
+      "page": {
+        "tag": 0.2195,
+        "fact": 0.4237,
+        "word": 0.0502
+      },
+      "average_gain": 0.0,
+      "average_gain_page": 0.0
+    },
+    "links, a little": {
+      "numbers": {
+        "tag": 0.2258,
+        "fact": 0.4236,
+        "word": 0.0476,
+        "mix": 0.2355,
+        "cast": 0.4326
+      },
+      "page": {
+        "tag": 0.2217,
+        "fact": 0.4195,
+        "word": 0.0513
+      },
+      "average_gain": -0.0232,
+      "average_gain_page": 0.0073
+    },
+    "links": {
+      "numbers": {
+        "tag": 0.2242,
+        "fact": 0.4257,
+        "word": 0.0473,
+        "mix": 0.2256,
+        "cast": 0.4606
+      },
+      "page": {
+        "tag": 0.2157,
+        "fact": 0.4156,
+        "word": 0.0505
+      },
+      "average_gain": -0.0346,
+      "average_gain_page": -0.0102
+    },
+    "links, a lot": {
+      "numbers": {
+        "tag": 0.2232,
+        "fact": 0.4236,
+        "word": 0.0492,
+        "mix": 0.2236,
+        "cast": 0.4753
+      },
+      "page": {
+        "tag": 0.2103,
+        "fact": 0.4127,
+        "word": 0.0471
+      },
+      "average_gain": -0.0289,
+      "average_gain_page": -0.0432
+    },
+    "words": {
+      "numbers": {
+        "tag": 0.2174,
+        "fact": 0.4157,
+        "word": 0.0462,
+        "mix": 0.2629,
+        "cast": 0.4011
+      },
+      "page": {
+        "tag": 0.2165,
+        "fact": 0.4172,
+        "word": 0.0499
+      },
+      "average_gain": -0.019,
+      "average_gain_page": -0.0117
+    },
+    "words and links": {
+      "numbers": {
+        "tag": 0.2184,
+        "fact": 0.431,
+        "word": 0.0509,
+        "mix": 0.2257,
+        "cast": 0.4576
+      },
+      "page": {
+        "tag": 0.2184,
+        "fact": 0.4146,
+        "word": 0.0496
+      },
+      "average_gain": -0.019,
+      "average_gain_page": -0.0128
+    }
+  },
+  "best": "words",
+  "used": false,
+  "chosen_on": "validation films"
+}
