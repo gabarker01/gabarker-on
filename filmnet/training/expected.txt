@@ -76,3 +76,28 @@ Saving Private Ryan : Band of Brothers | The Thin Red Line | The Longest Day | F
 Billy Elliot : Flashdance | Fame | Black Swan | The Full Monty | Footloose | Center Stage
 12 Angry Men : Witness for the Prosecution | Anatomy of a Murder | To Kill a Mockingbird | Runaway Jury | Inherit the Wind
 Her : Ex Machina | Lost in Translation | Lars and the Real Girl | Eternal Sunshine of the Spotless Mind | Simone
+# Tried before the fixes, and seen to fail or pass: only for choosing.
+Jaws : Jaws 2 | Deep Blue Sea | The Shallows | Piranha
+Clueless : Emma | Mean Girls | Legally Blonde | 10 Things I Hate About You
+Inception : The Matrix | Paprika | Shutter Island | Tenet
+Up : Inside Out | WALL·E | Coco | Finding Nemo
+Get Out : Us | The Stepford Wives | Rosemary's Baby
+The Social Network : Steve Jobs | Jobs | The Big Short | Moneyball
+Paddington : Paddington 2 | Stuart Little | Mary Poppins | Peter Rabbit
+Gladiator : Spartacus | Ben-Hur | Troy | 300
+Love Actually : Notting Hill | The Holiday | About Time
+Parasite : Shoplifters | The Handmaiden | Burning | Oldboy | Snowpiercer
+Jaws plus Star Wars: Episode IV - A New Hope = Alien | Aliens | Deep Blue Sea | Life | Predator
+Harry Potter and the Sorcerer's Stone plus Mean Girls = Sky High | Matilda | The Craft | Wild Child
+Titanic plus Dawn of the Dead = Train to Busan | World War Z | Ghost Ship | Poseidon | 28 Days Later
+Rocky plus Black Swan = Million Dollar Baby | Billy Elliot | Flashdance | Whiplash | Creed
+Die Hard plus Airplane! = Passenger 57 | Air Force One | Con Air | Executive Decision | Die Hard 2
+The Godfather plus Finding Nemo = Shark Tale | The Lion King | Zootopia
+Unforgiven plus Independence Day = Cowboys & Aliens | Westworld | Serenity
+Toy Story plus The Exorcist = Child's Play | Coraline | Annabelle | Small Soldiers
+Cinderella plus Wall Street = Pretty Woman | Working Girl | Maid in Manhattan
+Romeo and Juliet plus The Warriors = West Side Story | The Outsiders
+Frankenstein plus Airplane! = Young Frankenstein | Abbott and Costello Meet Frankenstein
+Dracula plus Clueless = Buffy the Vampire Slayer | Twilight
+Alien minus Star Wars: Episode IV - A New Hope = The Thing | The Fly | The Descent | Jaws
+Shaun of the Dead minus Hot Fuzz = Night of the Living Dead | Dawn of the Dead | 28 Days Later | Day of the Dead

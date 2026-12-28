@@ -18,8 +18,11 @@ TITLES = json.loads((SITE / "films.json").read_text())["titles"]
 
 def load(half):
     """{kind: [(added, taken away, expected)]}, as film positions. half: choose or check."""
-    out = {"near": [], "plus": [], "minus": []}
+    out, seen = {"near": [], "plus": [], "minus": []}, {"near": [], "plus": [], "minus": []}
+    to = out
     for line in (Path(__file__).parent / "expected.txt").read_text().splitlines():
+        if line.startswith("# Tried before"):
+            to = seen
         if not line or line[0] == "#":
             continue
         ask, want = re.split(r" = | : (?=[^:]*\|)", line, maxsplit=1)
@@ -27,8 +30,8 @@ def load(half):
         q = [TITLES.index(t) for t in re.split(" plus | minus ", ask)]
         # Two films can share a title: either will do.
         want = [{i for i, t in enumerate(TITLES) if t == w} - set(q) for w in want.split(" | ")]
-        out[kind].append(((q, []) if kind == "plus" else (q[:1], q[1:]), [w for w in want if w]))
-    return {k: [(*q, w) for q, w in v[half == "check"::2]] for k, v in out.items()}
+        to[kind].append(((q, []) if kind == "plus" else (q[:1], q[1:]), [w for w in want if w]))
+    return {k: [(*q, w) for q, w in v[half == "check"::2] + (seen[k] if half == "choose" else [])] for k, v in out.items()}
 
 
 def judge(answer, asked, each=False):
