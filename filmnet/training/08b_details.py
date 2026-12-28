@@ -9,6 +9,7 @@ import numpy as np
 
 from common import DATA, RESULTS, SITE, save_json, unit
 from details import BROADER, LEVEL, STEPS, Details
+from tell import tell
 
 d = Details()
 raw = json.loads((DATA / "details.json").read_text())
@@ -51,8 +52,9 @@ for p in f["presets"]:
     s[[i for _, m in terms for i in m]] = -9
     presets.append([[int(i), round(float(s[i]), 4)] for i in np.argsort(-s, kind="stable")[:10]])
     print(p["name"], [f["titles"][i] for i, _ in presets[-1][:5]])
+names, grades = tell(raw["names"], d.has)
 (SITE / "details.bin").write_bytes(bytes(out))
-(SITE / "details.json").write_text(json.dumps({"count": d.n, "names": raw["names"], "up": raw["up"], "films": raw["films_with"], "level": LEVEL, "broader": BROADER, "steps": STEPS, "share": share, "checks": checks, "presets": presets}, ensure_ascii=False, separators=(",", ":")))
+(SITE / "details.json").write_text(json.dumps({"count": d.n, "names": names, "tell": "".join(map(str, grades)), "up": raw["up"], "films": raw["films_with"], "level": LEVEL, "broader": BROADER, "steps": STEPS, "share": share, "checks": checks, "presets": presets}, ensure_ascii=False, separators=(",", ":")))
 save_json("details.json", {"details": len(raw["names"]), "listed": int(d.has.nnz), "median_per_film": float(np.median(np.diff(d.has.indptr))),
                            "gzipped_bytes": {n: len(gzip.compress((SITE / n).read_bytes(), 9)) for n in ("details.bin", "details.json")}})
 print((RESULTS / "details.json").read_text())

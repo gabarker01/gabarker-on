@@ -138,6 +138,13 @@ net on the page:
 
 Pulling films together makes mixes worse. The details do more good kept beside the numbers.
 
+### The words under a match
+
+`training/tell.py` decides what's said and in what order: dictionary words become everyday
+ones ("pusher" is a drug dealer), moods and passing mentions only fill gaps, and some are
+never said. The lists were written by reading what the page said most often, so rarer oddities
+remain. It changes the words only, never which films match.
+
 ### Tried and left out: a language model reading the plots
 
 `training/03c_read_plots.py` has bge-small-en-v1.5 (MIT licence) read every plot with the
