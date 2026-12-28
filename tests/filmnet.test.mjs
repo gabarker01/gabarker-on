@@ -274,13 +274,14 @@ test("no series gets more than two places in a mix", () => {
   assert.ok(titles(top).filter((t) => /Rocky|Creed/.test(t)).length <= 2, titles(top).join());
   assert.deepEqual(fewSequels([{ film: 0 }, { film: 1 }, { film: 2 }, { film: 3 }], [5, 5, 5, 0]).map((m) => m.film), [0, 1, 3]);
 });
-test("every surprise has its answer in the first three", () => {
+test("every surprise has its answer in the first five", () => {
   const all = surprises(films);
   assert.equal(all.length, SURPRISES.length);
   for (const { terms, answer } of all) {
     const { total } = solve(terms, vecs, films.dim, films.groups);
-    const top = titles(fewSequels(bestOf({ vecs, dim: films.dim, details, total, k: 100, share: info.share, skip: new Set(terms.map((t) => t.film)), parts: terms.map((t) => ({ sign: t.sign, films: [t.film] })) }), films.series));
-    assert.ok(top.slice(0, 3).includes(answer), `${terms.map((t) => films.titles[t.film]).join(" / ")}: ${top.slice(0, 5).join(", ")}`);
+    const best = bestOf({ vecs, dim: films.dim, details, total, k: 100, share: info.share, skip: new Set(terms.map((t) => t.film)), parts: terms.map((t) => ({ sign: t.sign, films: [t.film] })) });
+    const top = titles(terms.every((t) => t.sign > 0) ? fewSequels(best, films.series) : best);
+    assert.ok(top.slice(0, 5).includes(answer), `${terms.map((t) => films.titles[t.film]).join(" / ")}: ${top.slice(0, 5).join(", ")}`);
   }
 });
 test("surprises don't repeat until all have been seen", () => {

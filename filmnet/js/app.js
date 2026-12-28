@@ -282,8 +282,9 @@ function renderEquation(live = false) {
   if (solved && details) {
     const each = terms.map((t) => ({ sign: t.sign, films: membersOf(t, data.groups) }));
     const best = bestOf({ vecs: data.vecs, dim: data.dim, details, total: solved.total, parts: each, share: (small ?? details.share) * room(moods), skip: new Set([...skip, ...each.flatMap((p) => p.films)]), k: 100 });
-    // One film on its own shows its sequels, as it does in Explore.
-    solved.top = parts.length > 1 ? fewSequels(best, data.series) : best.slice(0, 10);
+    // Adding films together should show what else is out there. Start from one film and
+    // take something away, and its own sequels can be a fair answer.
+    solved.top = terms.filter((t) => t.sign > 0).length > 1 ? fewSequels(best, data.series) : best.slice(0, 10);
   }
   const works = solved && solved.top.length > 0;
   $("answer-title").textContent = works ? (parts.length > 1 ? "Equals" : "Closest so far") : "";

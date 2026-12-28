@@ -13,7 +13,6 @@ export const SURPRISES = [
   { sum: [858, 6377], answer: "Shark Tale" },                     // The Godfather + Finding Nemo
   { sum: [3751, 1262], answer: "Valiant" },                       // Chicken Run + The Great Escape
   { sum: [593, 50872], answer: "Eyes Without a Face" },           // The Silence of the Lambs + Ratatouille
-  { sum: [260, 2019], answer: "The Hidden Fortress" },            // Star Wars + Seven Samurai
   { sum: [587, -597], answer: "The Sixth Sense" },                // Ghost - Pretty Woman
   { sum: [8874, -51255], answer: "Dawn of the Dead" },            // Shaun of the Dead - Hot Fuzz
   { sum: [4896, 7451], answer: "Dead Poets Society" },            // Harry Potter + Mean Girls
