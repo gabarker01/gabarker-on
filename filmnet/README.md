@@ -13,6 +13,7 @@ index.html, css/, js/   the page
   js/daily.js, play.js   the daily film: the same one for everyone, by local date
   js/journey.js          the way from one film to another
   js/taste.js            the films you like, kept in the browser, and suggestions from them
+  js/mix.js             the answers to a mix: films, groups, genres and moods together
   js/moods.js            what "Funny" and the other moods mean as directions
   js/details.js         the small things in each film, and what two films share
   js/surprises.js       the sums "Surprise me" deals out, with the answers tests check
@@ -89,6 +90,12 @@ and not *as good as*.
 - **Moods** are the average of the films tagged with a mood, less the average of all
   films, at up to 0.8 of a film's length. On films left out of that average, each one
   ranked a tagged film above an untagged one about 90% of the time.
+- **Adding a genre** (`js/mix.js`) keeps the answers to that genre and nudges the sum towards it. It used
+  to be treated like any group, whose films can't be answers, so *Star Wars* + Comedy films could
+  never find a comedy. Taking a genre away still leaves its films out.
+- **Adding a mood** also marks down answers that aren't clearly more that way than the films in the
+  mix, and limits each series to two. These settings were picked by looking at six films with Comedy and
+  Funny, not by a score.
 - **Look inside** (on a film) draws the real model for one film: its 100 numbers, the weights, a score
   for each of 1,978 tags and facts, and the best guesses. It's simplified: training
   picks random wrong words to compare with rather than scoring them all, and the

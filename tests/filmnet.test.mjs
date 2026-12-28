@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { cluesFor, filmFor, placesFrom } from "../filmnet/js/daily.js";
 import { journey, likeness } from "../filmnet/js/journey.js";
 import { loadLiked, saveLiked, tasteOf } from "../filmnet/js/taste.js";
+import { isGenre, mixer } from "../filmnet/js/mix.js";
 import { MOODS, moodTerms, moodVectors, room } from "../filmnet/js/moods.js";
 import { SURPRISES, dealer, surprises } from "../filmnet/js/surprises.js";
 import { bestOf, fewSequels, readDetails, reasons } from "../filmnet/js/details.js";
@@ -288,4 +289,36 @@ test("surprises don't repeat until all have been seen", () => {
   const next = dealer([1, 2, 3, 4]), first = Array.from({ length: 4 }, next);
   assert.equal(new Set(first).size, 4);
   assert.notEqual(next(), first[3]);
+});
+
+const mix = mixer({ ...films, vecs });
+const film = (t) => ({ sign: 1, film: named(t) }), group = (key, sign = 1) => ({ sign, group: key });
+const got = (terms, moods, k) => titles(mix(terms, moods, details, null, k).top);
+test("adding a genre finds films of that genre", () => {
+  for (const [t, key, want] of [["Star Wars: Episode IV - A New Hope", "genre-comedy", "Spaceballs"], ["The Godfather", "genre-comedy", "Analyze This"], ["Alien", "genre-western", "Cowboys & Aliens"]]) {
+    assert.ok(got([film(t), group(key)], {}, 5).includes(want), `${t}: ${got([film(t), group(key)])}`);
+  }
+  for (const g of films.groups.filter((g) => isGenre(group(g.key)))) for (const t of ["Jaws", "Toy Story"]) {
+    const { top } = mix([film(t), group(g.key)], {}, details);
+    assert.ok(top.length === 10 && top.every((m) => g.films.includes(m.film)), `${t} + ${g.key}`);
+  }
+  const both = mix([group("genre-comedy"), group("genre-horror")], {}, details).top.map((m) => facts.genresOf(m.film));
+  assert.ok(both.length === 10 && both.every((g) => g.includes("Comedy") && g.includes("Horror")));
+  const none = mix([film("Titanic"), group("genre-romance", -1)], {}, details).top;
+  assert.ok(none.every((m) => !facts.genresOf(m.film).includes("Romance")));
+});
+test("adding a mood finds more of that mood, not more sequels", () => {
+  assert.ok(got([film("Star Wars: Episode IV - A New Hope")], { funny: 80 }, 3).includes("Spaceballs"));
+  const ways = moodVectors(facts), much = (i, way) => { let s = 0; for (let d = 0; d < films.dim; d++) s += vecs[i * films.dim + d] * way[d]; return s; };
+  for (const { key } of MOODS) for (const v of [100, -100]) for (const t of ["Star Wars: Episode IV - A New Hope", "Jaws", "Clueless"]) {
+    const { top } = mix([film(t)], { [key]: v }, details), count = new Map();
+    const average = top.reduce((s, m) => s + much(m.film, ways[key]), 0) / top.length;
+    assert.ok(Math.sign(v) * (average - much(named(t), ways[key])) > 0.05, `${t} ${key} ${v}`);
+    for (const m of top) if (films.series[m.film]) count.set(films.series[m.film], (count.get(films.series[m.film]) ?? 0) + 1);
+    assert.ok(Math.max(0, ...count.values()) <= 2);
+  }
+});
+test("a mix still works before the details arrive, and a film less itself is still nothing", () => {
+  assert.equal(mix([film("Alien"), group("genre-comedy")], { funny: 40 }).top.length, 10);
+  assert.deepEqual(mix([{ sign: 1, film: 3 }, { sign: -1, film: 3 }], {}, details).top, []);
 });

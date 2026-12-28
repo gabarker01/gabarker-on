@@ -77,9 +77,9 @@ export function sharedAmong({ names, films: having, count, starts, ids, weights 
 
 /** The k best answers, by the numbers and the details together. `total` is what the
     numbers add up to, moods included; `parts` is [{sign, films}]; share is how much
-    details count. training/answers.py has the same sums, and says why: an answer should
+    details count; less(film) is anything more to take off. training/answers.py has the same sums, and says why: an answer should
     be like everything added, so one that's like only some of it loses by how uneven it is. */
-export function bestOf({ vecs, dim, details, total, parts, share, skip, k = 10 }) {
+export function bestOf({ vecs, dim, details, total, parts, share, skip, less = null, k = 10 }) {
   const len = Math.hypot(...total);
   if (len < 1e-6) return [];
   const plus = parts.filter((p) => p.sign > 0).length, over = plus || parts.length;
@@ -112,7 +112,7 @@ export function bestOf({ vecs, dim, details, total, parts, share, skip, k = 10 }
       });
       for (const x of like) off += Math.abs(x - mean) / uneven.length;
     }
-    const score = ((1 - much) * near) / scale + much * small - details.lopsided * off;
+    const score = ((1 - much) * near) / scale + much * small - details.lopsided * off - (less ? less(i) : 0);
     if (best.length === k && score <= best[k - 1].score) continue;
     let j = best.length;
     while (j > 0 && best[j - 1].score < score) j--;
