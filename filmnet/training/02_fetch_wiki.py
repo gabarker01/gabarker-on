@@ -159,6 +159,7 @@ if __name__ == "__main__":
     order = films[np.argsort(-likes, kind="stable")]      # best-known first
     fetch_facts(["tt" + links[m] for m in order])
     # Wikipedia limits how fast it can be read, so only the films the page shows.
+    # 02e_fetch_rest.py gets the others from Wikimedia's own copy.
     muppets, muppet_xmas = muppet_ids(load_movies())
     fetch_plots(["tt" + links[m] for m in [*order[:10_000], *(set(muppets + muppet_xmas) & set(order.tolist()))]])
     print("done", flush=True)

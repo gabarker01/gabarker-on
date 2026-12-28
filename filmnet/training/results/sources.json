@@ -1,26 +1,26 @@
 {
   "films": 31306,
   "with_wikidata_match_to_an_article": 27743,
-  "with_a_plot": 9957,
+  "with_a_plot": 25515,
   "share_of_the_10000_most_liked": {
-    "a plot": 0.965,
+    "a plot": 0.986,
     "a place": 0.838,
-    "a period": 0.448,
-    "a character": 0.164,
+    "a period": 0.455,
+    "a character": 0.166,
     "a subject": 0.317
   },
   "fact_vocabulary": {
-    "period": 106,
+    "period": 109,
     "subject": 451,
-    "place": 630,
-    "character": 535
+    "place": 633,
+    "character": 546
   },
-  "plot_words": 7258,
-  "median_plot_words_used": 136.0,
+  "plot_words": 9569,
+  "median_plot_words_used": 116.0,
   "hidden": {
     "tags": 10000,
-    "facts": 7491,
-    "plot_words": 7158
+    "facts": 7541,
+    "plot_words": 9395
   },
   "seed": 20261226
 }

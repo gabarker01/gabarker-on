@@ -28,99 +28,99 @@
     "all_inputs_excluded": {
       "rank": 1,
       "out_of": 29769,
-      "similarity": 0.899,
+      "similarity": 0.9114,
       "top10": [
         [
           "The Muppet Christmas Carol (1992)",
-          0.899
-        ],
-        [
-          "A Christmas Carol (1951)",
-          0.8334
+          0.9114
         ],
         [
           "Scrooge (1970)",
-          0.813
+          0.8248
         ],
         [
           "A Christmas Carol (1999)",
-          0.8059
+          0.8029
+        ],
+        [
+          "A Christmas Carol (1951)",
+          0.7906
         ],
         [
           "It's a Very Merry Muppet Christmas Movie (2002)",
-          0.6622
-        ],
-        [
-          "Scrooged (1988)",
-          0.644
-        ],
-        [
-          "The Man Who Invented Christmas (2017)",
-          0.6337
+          0.7005
         ],
         [
           "A Muppet Family Christmas (1987)",
-          0.6201
+          0.6849
         ],
         [
-          "The Christmas Carol (1949)",
-          0.5849
+          "Scrooged (1988)",
+          0.641
+        ],
+        [
+          "The Man Who Invented Christmas (2017)",
+          0.6099
         ],
         [
           "Mickey's Once Upon a Christmas (1999)",
-          0.5484
+          0.5996
+        ],
+        [
+          "The Christmas Carol (1949)",
+          0.5864
         ]
       ]
     },
     "children_films_kept": {
       "rank": 1,
       "out_of": 31293,
-      "similarity": 0.899,
+      "similarity": 0.9114,
       "top10": [
         [
           "The Muppet Christmas Carol (1992)",
-          0.899
-        ],
-        [
-          "A Christmas Carol (1951)",
-          0.8334
+          0.9114
         ],
         [
           "Scrooge (1970)",
-          0.813
+          0.8248
         ],
         [
           "A Christmas Carol (1999)",
-          0.8059
+          0.8029
         ],
         [
           "A Christmas Carol (2009)",
-          0.8014
+          0.7996
+        ],
+        [
+          "A Christmas Carol (1951)",
+          0.7906
         ],
         [
           "Mickey's Christmas Carol (1983)",
-          0.7602
-        ],
-        [
-          "It's a Very Merry Muppet Christmas Movie (2002)",
-          0.6622
-        ],
-        [
-          "Scrooged (1988)",
-          0.644
-        ],
-        [
-          "The Man Who Invented Christmas (2017)",
-          0.6337
+          0.7845
         ],
         [
           "Christmas Carol: The Movie (2001)",
-          0.6243
+          0.7424
+        ],
+        [
+          "Scrooge (1935)",
+          0.73
+        ],
+        [
+          "Mister Magoo's Christmas Carol (1962)",
+          0.714
+        ],
+        [
+          "It's a Very Merry Muppet Christmas Movie (2002)",
+          0.7005
         ]
       ]
     }
   },
-  "rank_without_any_arithmetic": 4,
+  "rank_without_any_arithmetic": 5,
   "same_sum_with_other_versions": {
     "A Christmas Carol (1951), 487 likes": {
       "all_inputs_excluded": 1,

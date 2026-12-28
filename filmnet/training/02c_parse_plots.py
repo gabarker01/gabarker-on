@@ -13,6 +13,7 @@ import pandas as pd
 import spacy
 
 from common import DATA, RAW, SITE
+from wiki_pages import load_plots
 
 SUBJECT, PASSIVE = {"nsubj"}, {"nsubjpass"}
 
@@ -81,11 +82,10 @@ def read(doc):
 if __name__ == "__main__":
     links = pd.read_csv(RAW / "links.csv", dtype={"imdbId": str}).set_index("movieId").imdbId
     ids = json.loads((SITE / "films.json").read_text())["movieIds"]
-    article = {j["imdb"]: j["article"] for j in map(json.loads, open(DATA / "wiki" / "facts.jsonl"))}
-    plots = {j["article"]: j["plot"] for j in map(json.loads, open(DATA / "wiki" / "plots.jsonl"))}
+    plots = load_plots(DATA / "wiki")
     path = DATA / "wiki" / "actions.jsonl"
     done = {json.loads(l)["id"] for l in open(path)} if path.exists() else set()
-    todo = [(p, m) for m in ids if m not in done and (p := plots.get(article["tt" + links[m]]))]
+    todo = [(p, m) for m in ids if m not in done and (p := plots["tt" + links[m]])]
     nlp = spacy.load("en_core_web_sm")
     with open(path, "a") as f:
         for n, (doc, m) in enumerate(nlp.pipe(todo, as_tuples=True, batch_size=40, n_process=4), 1):

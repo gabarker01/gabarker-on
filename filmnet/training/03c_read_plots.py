@@ -20,13 +20,13 @@ from fastembed import TextEmbedding
 from gensim.parsing.porter import PorterStemmer
 
 from common import DATA, RAW, load_split
+from wiki_pages import load_plots
 
 MODEL, WORDS = "BAAI/bge-small-en-v1.5", 160
 films = load_split()["films"]
 links = pd.read_csv(RAW / "links.csv", dtype={"imdbId": str}).set_index("movieId").imdbId
-article = {j["imdb"]: j["article"] for j in map(json.loads, open(DATA / "wiki" / "facts.jsonl"))}
-plots = {j["article"]: j["plot"] for j in map(json.loads, open(DATA / "wiki" / "plots.jsonl"))}
-text = [plots.get(article["tt" + links[m]]) or "" for m in films]
+plots = load_plots(DATA / "wiki")
+text = [plots["tt" + links[m]] for m in films]
 WORD = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)?")
 stem = cache(PorterStemmer().stem)
 

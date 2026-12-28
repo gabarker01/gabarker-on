@@ -15,6 +15,7 @@ index.html, css/, js/   the page
   js/taste.js            the films you like, kept in the browser, and suggestions from them
   js/moods.js            what "Funny" and the other moods mean as directions
   js/details.js         the small things in each film, and what two films share
+  js/surprises.js       the sums "Surprise me" deals out, with the answers tests check
   js/links.js           what the address says, so any view can be shared
 data/                   what the page loads, written by training/08_export.py
   vectors.bin           100 int8 numbers per film
@@ -37,6 +38,14 @@ Each film is a bag of words from four places:
 - **Plot**: the 20 words that say most about each film's Wikipedia plot and roles.
   People's names are left out, or every film with a Jack in it would look alike.
 
+Plots come from Wikipedia itself for the films on the page. For the 21,000 that only teach
+the net, and for films on the page with under 150 words of plot, they come from Wikimedia's
+copy on Hugging Face (`training/02e_fetch_rest.py`), with what the article's opening says of
+the story where the plot is short. That took films with a plot from 9,957 to 25,515, and
+films on the page without one from 356 to 144. Against the net before, hidden tags went from
+22.3% to 23.3%, settings, characters and subjects from 39.6% to 40.7%, sums from 25.3% to
+25.6%, and shared kinds of character from 39.0% to 38.7%. The questions below barely moved.
+
 - **Kinds of character**: Kermit the Frog is a frog, so also an amphibian. From
   Wikidata, cast lists and WordNet (`training/03b_characters.py`).
 
@@ -50,10 +59,10 @@ On hidden words of test films, and on sums of two random films
 
 | | One layer | Now |
 |---|---|---|
-| hidden tag guessed within ten | 21.3% | 22.4% |
-| hidden setting, character or subject | 32.2% | 40.1% |
-| hidden plot word | 5.7% | 5.3% (within the margin of error) |
-| answers to film + film that share a tag or fact with both | 10.7% | 27.5% |
+| hidden tag guessed within ten | 20.4% | 23.3% |
+| hidden setting, character or subject | 29.2% | 40.7% |
+| hidden plot word | 5.3% | 6.2% |
+| answers to film + film that share a tag or fact with both | 11.8% | 25.6% |
 
 The last row uses words the model learned from, so it shows how well sums blend films
 rather than how well it guesses unseen things. Who liked a film plays no
@@ -112,11 +121,11 @@ films, among the 10,000 on the page:
 
 | | Numbers alone | With details | And who does what |
 |---|---|---|---|
-| hidden tag guessed within ten | 21.4% | 21.7% | 21.7% |
-| hidden setting, character or subject | 39.1% | 40.5% | 40.5% |
-| hidden plot word | 6.1% | 5.5% | 5.7% |
-| of the ten best matches, those sharing something fewer than 1 in 100 films have | 62% | 80% | 80% |
-| of the ten best matches, those sharing something that happens | 10% | 9% | 13% |
+| hidden tag guessed within ten | 21.1% | 21.3% | 21.8% |
+| hidden setting, character or subject | 39.1% | 40.7% | 40.9% |
+| hidden plot word | 5.4% | 5.3% | 5.3% |
+| of the ten best matches, those sharing something fewer than 1 in 100 films have | 63% | 81% | 80% |
+| of the ten best matches, those sharing something that happens | 10% | 10% | 13% |
 
 Nothing is hidden for the last two rows: they show that small things now count. Who does
 what doesn't help to guess hidden words (the last column is within error of the one
@@ -150,15 +159,15 @@ remain. It changes the words only, never which films match.
 
 `training/03c_read_plots.py` has bge-small-en-v1.5 (MIT licence) read every plot with the
 names taken out, and `training/reading.py` puts that beside the net's numbers, squeezed back
-to 100. On the hidden-word test films it changes little, and two scores fall:
+to 100. On the hidden-word test films two scores rise and two fall:
 
 | | Net alone | With the reading | Error of the difference |
 |---|---|---|---|
-| hidden tag | 22.4% | 22.3% | 0.3 |
-| hidden setting, character or subject | 40.1% | 39.6% | 0.5 |
-| hidden plot word | 5.3% | 5.7% | 0.3 |
-| plain sums: answers with something of both films | 27.5% | 25.3% | 0.3 |
-| kinds of character | 40.7% | 39.0% | 0.3 |
+| hidden tag | 22.4% | 23.3% | 0.4 |
+| hidden setting, character or subject | 40.7% | 40.7% | 0.5 |
+| hidden plot word | 5.4% | 6.2% | 0.3 |
+| plain sums: answers with something of both films | 27.6% | 25.6% | 0.3 |
+| kinds of character | 41.5% | 38.7% | 0.2 |
 
 It was left out at first for that reason (`06d_reading.py`). It's in now because those scores
 ask which words are missing from a film, not whether its matches make sense, and on the
@@ -173,17 +182,20 @@ were made on 62 of them and scored on the other 37 (`training/10_expected.py`):
 | On the 37 kept back | Before | Now |
 |---|---|---|
 | one film: an expected film in the first ten | 70% | 80% |
-| film + film: the same | 80% | 85% |
+| film + film: the same | 80% | 80% |
 | film - film: the same | 71% | 71% |
-| one film: expected films found in the first thirty | 50% | 50% |
-| film + film: the same | 57% | 60% |
-| film - film: the same | 53% | 69% |
+| one film: expected films found in the first thirty | 50% | 49% |
+| film + film: the same | 57% | 63% |
+| film - film: the same | 53% | 67% |
 
 It's a small set and one opinion of what's sensible, so read it as a sign, not proof. What changed:
 
 - **An answer should be like everything added.** A plain sum can't tell a film a bit like both
   from one exactly like the first, so sequels filled the answers. Now an answer loses half of
   how unevenly it's like the films added (`training/answers.py`, `js/details.js`).
+- **Two films at most from one series** when films are added together (`fewSequels` in
+  `js/details.js`). Not when one is taken from another: its own sequels are often the right
+  answer there, and on the questions used for choosing, the limit made those worse.
 - **Taking away is at 40% strength.** Taking all of a film from one much like it leaves noise.
 - **The story a film is based on** is a detail, from Wikidata (`02d_fetch_sources.py`), and the
   weightiest. It's how *Clueless* finds *Emma*.

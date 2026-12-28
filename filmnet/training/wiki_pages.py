@@ -66,10 +66,30 @@ def merged(wikidata, page):
             "known": lead, "subject": wikidata["subject"], "about": about}
 
 
+SHORT = 150          # words; a plot under this gets what the article's opening says as well
+
+
+def load_plots(folder):
+    """{IMDb ID: plot}, from 02_fetch_wiki.py and, where that has little, 02e_fetch_rest.py."""
+    read = lambda f: map(json.loads, open(folder / f))
+    article = {j["imdb"]: j["article"] for j in read("facts.jsonl")}
+    article.update(json.loads((folder / "found.json").read_text()))
+    main, rest = {j["article"]: j["plot"] or "" for j in read("plots.jsonl")}, {j["article"]: j for j in read("rest.jsonl")}
+    out = {}
+    for i, a in article.items():
+        text, more = main.get(a, ""), rest.get(a)
+        if more and len(text.split()) < SHORT:
+            text = max(text, more["plot"], key=len)
+            if len(text.split()) < SHORT:
+                text = f"{text} {more['about']}".strip()
+        out[i] = text
+    return out
+
+
 def load_wiki(folder, imdb):
     """One merged() record per IMDb ID, with the plot added."""
     facts = {j["imdb"]: j for j in map(json.loads, open(folder / "facts.jsonl"))}
-    plots = {j["article"]: j["plot"] for j in map(json.loads, open(folder / "plots.jsonl"))}
+    plots = load_plots(folder)
     want = {facts[i]["article"]: i for i in imdb}
     out = {}
     for line in open(folder / "pages.jsonl"):
@@ -77,4 +97,4 @@ def load_wiki(folder, imdb):
         if j["article"] in want:
             out[j["article"]] = merged(facts[want[j["article"]]], j["text"])
     empty = lambda i: merged(facts[i], "")
-    return [{**(out.get(facts[i]["article"]) or empty(i)), "article": facts[i]["article"], "plot": plots.get(facts[i]["article"]) or ""} for i in imdb]
+    return [{**(out.get(facts[i]["article"]) or empty(i)), "article": facts[i]["article"], "plot": plots[i]} for i in imdb]

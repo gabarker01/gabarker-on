@@ -122,6 +122,18 @@ export function bestOf({ vecs, dim, details, total, parts, share, skip, k = 10 }
   return best;
 }
 
+/** Best first, with at most `most` films from any one series: a mix should show what else
+    is out there. series: a number for each film, 0 for none (training/series.py). */
+export function fewSequels(top, series, k = 10, most = 2) {
+  const seen = new Map();
+  return top.filter(({ film }) => {
+    const s = series?.[film];
+    if (!s) return true;
+    seen.set(s, (seen.get(s) ?? 0) + 1);
+    return seen.get(s) <= most;
+  }).slice(0, k);
+}
+
 // How far each grade in training/tell.py lifts a detail when saying why films match:
 // never said, only if there's little else, as it is, and the most telling.
 const TELLS = [0, 0.3, 1, 2];

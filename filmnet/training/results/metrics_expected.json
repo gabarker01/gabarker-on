@@ -2,17 +2,17 @@
   "kept_back": {
     "near": {
       "top10": 0.8,
-      "share30": 0.495,
+      "share30": 0.487,
       "asked": 10
     },
     "plus": {
-      "top10": 0.85,
-      "share30": 0.597,
+      "top10": 0.8,
+      "share30": 0.628,
       "asked": 20
     },
     "minus": {
       "top10": 0.714,
-      "share30": 0.69,
+      "share30": 0.667,
       "asked": 7
     }
   },
@@ -33,17 +33,17 @@
   "chosen_on": {
     "near": {
       "top10": 0.95,
-      "share30": 0.767,
+      "share30": 0.768,
       "asked": 20
     },
     "plus": {
-      "top10": 0.938,
-      "share30": 0.597,
+      "top10": 0.906,
+      "share30": 0.577,
       "asked": 32
     },
     "minus": {
       "top10": 0.9,
-      "share30": 0.662,
+      "share30": 0.698,
       "asked": 10
     }
   }

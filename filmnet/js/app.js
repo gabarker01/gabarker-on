@@ -1,12 +1,13 @@
 import { load, loadDetails, loadWords, KINDS } from "./data.js";
 import { membersOf, nearest, solve } from "./maths.js";
-import { bestOf, reasons } from "./details.js";
+import { bestOf, fewSequels, reasons } from "./details.js";
 import { createFinder } from "./finder.js";
 import { createNetwork, PARTS } from "./network.js";
 import { explain } from "./explain.js";
 import { createPlay } from "./play.js";
 import { journey } from "./journey.js";
 import { MOODS, moodTerms, moodVectors, room, standUp } from "./moods.js";
+import { dealer, surprises } from "./surprises.js";
 import { MOST, loadLiked, saveLiked, tasteOf } from "./taste.js";
 import { read, write } from "./links.js";
 
@@ -28,6 +29,7 @@ let details = null, small = null;      // the small things in each film, and how
 let play = null;
 let toTaste = false;       // whether the open film was reached from your taste
 let liked = [], guest = null;      // films you like, and someone else's if you followed their link
+let surprise = null, deal = null;      // the terms "Surprise me" last put in the mix
 let trip = [];            // a journey: the films in order. One film means "to where?"
 let heading = -1;         // where to, while the way there is being worked out
 
@@ -271,6 +273,7 @@ function renderEquation(live = false) {
   $("sign").hidden = !terms.length;
   $("clear").hidden = empty;
   $("mix-share").hidden = empty;
+  $("another").hidden = empty || terms !== surprise;
   if (!terms.length) setSign(1);
   finders.term.input.placeholder = !terms.length ? "Choose a film" : sign > 0 ? "Add a film or group" : "Take away a film or group";
 
@@ -278,7 +281,10 @@ function renderEquation(live = false) {
   const solved = parts.length ? solve(parts, data.vecs, data.dim, data.groups, 10, skip) : null;
   if (solved && details) {
     const each = terms.map((t) => ({ sign: t.sign, films: membersOf(t, data.groups) }));
-    solved.top = bestOf({ vecs: data.vecs, dim: data.dim, details, total: solved.total, parts: each, share: (small ?? details.share) * room(moods), skip: new Set([...skip, ...each.flatMap((p) => p.films)]) });
+    const best = bestOf({ vecs: data.vecs, dim: data.dim, details, total: solved.total, parts: each, share: (small ?? details.share) * room(moods), skip: new Set([...skip, ...each.flatMap((p) => p.films)]), k: 100 });
+    // Adding films together should show what else is out there. Start from one film and
+    // take something away, and its own sequels can be a fair answer.
+    solved.top = terms.filter((t) => t.sign > 0).length > 1 ? fewSequels(best, data.series) : best.slice(0, 10);
   }
   const works = solved && solved.top.length > 0;
   $("answer-title").textContent = works ? (parts.length > 1 ? "Equals" : "Closest so far") : "";
@@ -349,16 +355,25 @@ function buildPresets() {
     const sum = el("span", { className: "p-sum" }, ...p.terms.flatMap((t, i) => [
       i || t.sign < 0 ? el("b", { className: t.sign > 0 ? "plus" : "minus" }, t.sign > 0 ? " + " : " − ") : "", termText(t)]));
     const b = el("button", { type: "button" }, sum);
-    b.addEventListener("click", () => {
-      terms = p.terms.map((t) => ({ ...t }));
-      moods = {};
-      small = null;
-      mood = null;
-      $("panel-body").scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
-      renderEquation();
-    });
+    b.addEventListener("click", () => startMix(p.terms));
     return b;
   }));
+}
+/** Start the mix again with these. */
+function startMix(from, lucky = false) {
+  terms = from.map((t) => ({ ...t }));
+  surprise = lucky ? terms : null;
+  moods = {};
+  small = null;
+  mood = null;
+  $("panel-body").scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
+  renderEquation();
+}
+function surpriseMe() {
+  deal ??= dealer(surprises(data));
+  const from = $("another").hidden;
+  startMix(deal().terms, true);
+  if (from) $("another").focus({ preventScroll: true });     // the button pressed has gone
 }
 
 // ---- Journey
@@ -628,6 +643,8 @@ function wire() {
   $("trip-back").addEventListener("click", () => openFilm(trip[0]));
   $("film-trip").addEventListener("click", () => show(toTaste ? "taste" : "journey"));
   $("trip-any").addEventListener("click", anywhere);
+  $("mix-any").addEventListener("click", surpriseMe);
+  $("another").addEventListener("click", surpriseMe);
   $("trip-share").addEventListener("click", () => share(`${trip.map((f) => data.titles[f]).join(" → ")}`));
   $("net-back").addEventListener("click", () => openFilm(net?.now().film ?? opened));
   $("mix-share").addEventListener("click", () => share(`${mixText()} = ${document.querySelector("#answer-list .m-name")?.firstChild.textContent ?? "?"}`));
