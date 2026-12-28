@@ -70,9 +70,11 @@ and not *as good as*.
   films. Films in the sum can't be answers.
 
 - **Years** lights ten years of films at a time, the newest brightest.
-- **Journey** is a shortest path through the 2,500 best-known films, using all 100
-  numbers. Big jumps cost far more than small steps, so it prefers several films that
-  each lead to the next.
+- **Journey** is a shortest path through the 2,500 best-known films, using the
+  numbers and the small details. Big jumps cost far more than small steps, so it prefers
+  several films that each lead to the next. A step costs more if the two films share
+  nothing rare (something fewer than 1 in 100 films have). On 60 random journeys, 98% now
+  share something rare at every step, against 40% with the numbers alone.
 - **Your taste** suggests from the 4,000 best-known films: 75% how near a film is to its
   closest one you like, 25% how near it is to them all together. At most one sequel each.
 - **Moods** are the average of the films tagged with a mood, less the average of all
@@ -100,8 +102,8 @@ parser and the dictionary make mistakes, so a few are odd ("cutting a power").
 A detail weighs more the fewer films have it. Two films' details score the square root
 of the cosine between them; in a mix, each film is compared separately and the scores
 averaged, so an answer needs some of both. That counts for 30% and the numbers for 70%,
-in Mix and in a film's matches. Journeys, taste, moods and the daily film use the
-numbers alone. Adding a mood in Mix turns the details down, as they hold a film to its
+in Mix, in a film's matches and in journeys. Taste, moods, the map and the daily film
+use the numbers alone. Adding a mood in Mix turns the details down, as they hold a film to its
 sequels.
 
 The 30% did best on hidden words of the validation films

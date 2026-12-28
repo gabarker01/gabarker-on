@@ -59,6 +59,22 @@ function sharedWith(details, films) {
   return out;
 }
 
+/** The same between any two of `films`, fast enough to ask about them all: by listing
+    which films have each detail first. Gives i => {shared, rare}, by place in `films`;
+    rare is 1 where they share something that fewer than 1 film in 100 has. */
+export function sharedAmong({ names, films: having, count, starts, ids, weights }, films) {
+  const who = Array.from(names, () => []), much = Array.from(names, () => []);
+  films.forEach((f, i) => { for (let j = starts[f]; j < starts[f + 1]; j++) { who[ids[j]].push(i); much[ids[j]].push(weights[j]); } });
+  return (i) => {
+    const shared = new Float32Array(films.length), rare = new Uint8Array(films.length);
+    for (let j = starts[films[i]]; j < starts[films[i] + 1]; j++) {
+      const id = ids[j], few = having[id] < count / 100;
+      who[id].forEach((f, k) => { shared[f] += weights[j] * much[id][k]; if (few) rare[f] = 1; });
+    }
+    return { shared: shared.map(Math.sqrt), rare };
+  };
+}
+
 /** The k best answers, by the numbers and the details together. `total` is what the
     numbers add up to; `parts` is [{sign, films}]; share is how much details count. */
 export function bestOf({ vecs, dim, details, total, parts, share, skip, k = 10 }) {
