@@ -38,8 +38,8 @@ FAMILY = {"son", "daughter", "wife", "husband", "father", "mother", "brother", "
 UNSAID = {"orgasm", "breast", "penis", "vagina", "genital", "genitals", "nipple", "buttock", "buttocks", "semen", "crotch", "testicle", "erection", "homosexuality", "prostitute", "prostitution", "hooker", "whore", "sex", "intercourse", "virginity", "underwear", "panty", "bra", "pornography", "rape", "incest", "affection", "advance"}
 PREPS = {"", "from", "into", "with", "for", "in", "on", "at", "to", "against", "as", "over", "through", "by", "under", "onto", "off", "out", "of", "about"}
 MOTION = {"in", "on", "at", "for", "as", "of", "by", "to", "with", "about", "over", "through", "under"}     # these only count when the verb nearly always takes them
-PLURAL = {"man": "men", "woman": "women", "child": "children", "mouse": "mice", "foot": "feet", "tooth": "teeth", "goose": "geese", "wife": "wives", "thief": "thieves", "wolf": "wolves", "knife": "knives", "life": "lives", "person": "people", "police": "police", "sheep": "sheep", "fish": "fish", "deer": "deer", "evidence": "evidence", "clothes": "clothes", "belongings": "belongings"}
-DOUBLE = re.compile(r"^[^aeiou]*[aeiou][bdgmnprt]$|^(com|ad|per|sub)mit$|^(be|for)g[ie][nt]$|^(re|pre|trans|de)fer$|^occur$|^kidnap$|^(ex|pro|com|re)pel$|^rebel$|^patrol$|^equip$|^unplug$|^abet$|^quit$|^forbid$|^(be|re|for)set$|^regret$")
+PLURAL = {"human": "humans", "shaman": "shamans", "german": "germans", "roman": "romans", "man": "men", "woman": "women", "child": "children", "mouse": "mice", "foot": "feet", "tooth": "teeth", "goose": "geese", "wife": "wives", "thief": "thieves", "wolf": "wolves", "knife": "knives", "life": "lives", "person": "people", "police": "police", "sheep": "sheep", "fish": "fish", "deer": "deer", "evidence": "evidence", "clothes": "clothes", "belongings": "belongings", "photo": "photos", "piano": "pianos"}
+DOUBLE = re.compile(r"^[^aeiou]*[aeiou][bdgmnprt]$|^(com|ad|per|sub)mit$|^(be|for)g[ie][nt]$|^(re|pre|trans|de)fer$|^occur$|^kidnap$|^(ex|pro|com|re)pel$|^rebel$|^patrol$|^equip$|^unplug$|^abet$|^quit$|^forbid$|^(be|re|for)set$|^regret$|^control$")
 
 
 def ing(v):
@@ -201,10 +201,14 @@ def build(ids, sense, one, animals_of):
             # "his car" and "the car" read better here as "a car", if it's something you can count.
             if n in FAMILY:                      # "their sister" would often be untrue
                 thing = a(n)
-            elif many(n) == n or forms[x, "bare"] >= max(forms[x, "a"], forms[x, "many"]):
+            elif many(n) == n or not is_alive(x) and forms[x, "bare"] >= max(forms[x, "a"], forms[x, "many"]):
                 thing = n
             else:
-                thing = many(n) if forms[v, p, x, "many"] > forms[v, p, x, "a"] + forms[v, p, x, "the"] else a(n)
+                own = [forms[v, p, x, f] for f in ("many", "a", "the")]
+                own = own if sum(own) else [forms[x, f] for f in ("many", "a", "the")]     # a broader kind: go by how it's used elsewhere
+                every = [forms[x, f] for f in ("a", "the")]
+                # "hitting the ground": things there's one of are nearly always "the"
+                thing = many(n) if own[0] > own[1] + own[2] else "the " + n if every[1] > 9 and every[1] > 12 * every[0] else a(n)
         said = f"{nouns[w].most_common(1)[0][0]} {does(verb_)}" if w else ing(verb_)
         return " ".join(t for t in (said, p, thing) if t)
 

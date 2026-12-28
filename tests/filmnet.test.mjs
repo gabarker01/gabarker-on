@@ -218,6 +218,17 @@ test("every script is loaded with the same version", () => {
   assert.deepEqual(Object.keys(map), files.map((f) => `/filmnet/js/${f}`));
   assert.equal(new Set([...page.matchAll(/\?v=(\d+)/g)].map((m) => m[1])).size, 1);
 });
+test("reasons lead with something telling, and don't repeat themselves", () => {
+  assert.equal(info.tell.length, info.names.length);
+  assert.match(info.tell, /^[0-3]+$/);
+  const why = (a, b) => reasons(details, named(a), [named(b)]);
+  assert.equal(why("The Muppet Christmas Carol", "Scrooge")[0], "ghost visits someone");
+  assert.ok(why("Jaws", "Deep Blue Sea").includes("shark attack"));
+  assert.equal(why("Ratatouille", "Fantastic Mr. Fox").filter((x) => /animal/.test(x)).length, 1);
+  const said = new Set(info.names.filter((_, i) => info.tell[i] !== "0"));
+  for (let i = 0; i < 300; i++) for (const x of reasons(details, i, [i + 300])) assert.ok(said.has(x), x);
+});
+
 test("how much details count survives being shared", () => {
   const state = { view: "equation", terms: [{ sign: 1, film: 5 }], moods: {}, small: 0.7 };
   const hash = write(state, films);

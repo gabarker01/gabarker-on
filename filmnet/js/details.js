@@ -31,7 +31,7 @@ export function readDetails(info, bytes) {
     mine.forEach((id, j) => { ids.push(id); weights.push(row[j] / len); });
     starts.push(ids.length);
   }
-  return { names, up, films, share: info.share, count, acts, starts: Uint32Array.from(starts), ids: Uint16Array.from(ids), weights: Float32Array.from(weights) };
+  return { names, tell: info.tell, up, films, share: info.share, count, acts, starts: Uint32Array.from(starts), ids: Uint16Array.from(ids), weights: Float32Array.from(weights) };
 }
 
 /** Films' details added together, as one long row with a length of 1. */
@@ -99,29 +99,37 @@ export function bestOf({ vecs, dim, details, total, parts, share, skip, k = 10 }
   return best;
 }
 
+// How far each grade in training/tell.py lifts a detail when saying why films match:
+// never said, only if there's little else, as it is, and the most telling.
+const TELLS = [0, 0.3, 1, 2];
+const COMMON = new Set("a an the of in on at to for from with by into and or film movie someone something who is as up out off city new man woman".split(" "));
+const words = (t) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !COMMON.has(w)).map((w) => w.replace(/(ing|er|s)$/, "").replace(/e$/, ""));
+
 /** What a film shares with each of `others`, taking turns between them, rarest and
-    most central first. "Frog" makes "amphibian" not worth saying. The last place is
-    kept for something that happens in both, if it does in fewer than 1 film in 100. */
+    most telling first. "Frog" makes "amphibian" not worth saying, and nothing repeats a
+    word already used. If something telling happens in both ("ghost visits someone"), in
+    fewer than 1 film in 100, that comes first; a plainer event comes last. */
 export function reasons(details, film, others, most = 4) {
-  const { names, up, films, count, acts, starts, ids, weights } = details;
-  let act = "", much = 0;
+  const { names, tell, up, films, count, acts, starts, ids, weights } = details;
+  let act = "", much = 0, first = false;
   const lists = others.map((o) => {
     const q = row(details, [o]);
     const both = [];
-    for (let j = starts[film]; j < starts[film + 1]; j++) if (q[ids[j]] > 0) both.push([ids[j], q[ids[j]] * weights[j]]);
+    for (let j = starts[film]; j < starts[film + 1]; j++) if (q[ids[j]] > 0) both.push([ids[j], q[ids[j]] * weights[j] * TELLS[tell[ids[j]]]]);
     const wider = new Set(both.flatMap(([id]) => { const out = []; for (let a = up[id]; a >= 0; a = up[a]) out.push(a); return out; }));
     for (const [id, w] of both) {
-      const tells = names[id].endsWith(" someone") ? 2 * w : w;    // "ghost visits someone" over "collecting money"
-      if (acts[id] && !wider.has(id) && tells > much && films[id] < count / 100) [act, much] = [names[id], tells];
+      if (acts[id] && tell[id] > 1 && !wider.has(id) && w > much && films[id] < count / 100) [act, much, first] = [names[id], w, tell[id] === "3"];
     }
-    return both.filter(([id]) => !wider.has(id)).sort((a, b) => b[1] - a[1]).map(([id]) => names[id]);
+    return both.filter(([id, w]) => w > 0 && !wider.has(id)).sort((a, b) => b[1] - a[1]).map(([id]) => names[id]);
   });
-  const said = [], plain = (t) => t.toLowerCase().replace(/[^a-z0-9]|s\b/g, "");
+  const said = [], used = new Set();
+  const say = (t) => { said.push(t); words(t).forEach((w) => used.add(w)); };
+  if (first) say(act);
   for (let turn = 0; said.length < most && lists.some((l) => l.length > turn); turn++)
     for (const l of lists) {
       const t = l[turn];
-      if (t && said.length < most && !said.some((s) => plain(s).includes(plain(t)) || plain(t).includes(plain(s)))) said.push(t);
+      if (t && said.length < most && !said.includes(t) && !words(t).some((w) => used.has(w))) say(t);
     }
-  if (act && !said.includes(act)) said.splice(most - 1, 1, act);
+  if (act && !first && (said.length < 2 || !words(act).some((w) => used.has(w)))) said.splice(most - 1, 1, act);
   return said;
 }
