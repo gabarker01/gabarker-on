@@ -7,7 +7,8 @@ import { cluesFor, filmFor, placesFrom } from "../filmnet/js/daily.js";
 import { journey, likeness } from "../filmnet/js/journey.js";
 import { loadLiked, saveLiked, tasteOf } from "../filmnet/js/taste.js";
 import { MOODS, moodTerms, moodVectors, room } from "../filmnet/js/moods.js";
-import { bestOf, readDetails, reasons } from "../filmnet/js/details.js";
+import { SURPRISES, dealer, surprises } from "../filmnet/js/surprises.js";
+import { bestOf, fewSequels, readDetails, reasons } from "../filmnet/js/details.js";
 import { read, write } from "../filmnet/js/links.js";
 import { axesFor, decode, guess, project, search, solve, fold, membersOf, wordSum } from "../filmnet/js/maths.js";
 
@@ -238,10 +239,10 @@ test("how much details count survives being shared", () => {
   assert.equal(write({ ...state, small: null }, films).includes("d:"), false);
 });
 
-const mixed = (add, away = [], moods = {}) => {
+const mixed = (add, away = [], moods = {}, k = 10) => {
   const parts = [...add.map((t) => ({ sign: 1, film: named(t) })), ...away.map((t) => ({ sign: -1, film: named(t) }))];
   const { total } = solve([...parts, ...moodTerms(moods, moodVectors(facts))], vecs, films.dim, films.groups);
-  return bestOf({ vecs, dim: films.dim, details, total, share: info.share * room(moods), skip: new Set(parts.map((p) => p.film)), parts: parts.map((p) => ({ sign: p.sign, films: [p.film] })) });
+  return bestOf({ vecs, dim: films.dim, details, total, k, share: info.share * room(moods), skip: new Set(parts.map((p) => p.film)), parts: parts.map((p) => ({ sign: p.sign, films: [p.film] })) });
 };
 const titles = (top) => top.map((m) => films.titles[m.film]);
 test("a mix isn't filled by one film's sequels", () => {
@@ -266,4 +267,24 @@ test("journeys don't hop between sequels", () => {
     const path = journey(named(a), named(b), facts, details);
     path.slice(1).forEach((f, i) => assert.ok(!films.series[f] || films.series[f] !== films.series[path[i]], `${films.titles[path[i]]} to ${films.titles[f]}`));
   }
+});
+test("no series gets more than two places in a mix", () => {
+  const top = fewSequels(mixed(["Rocky", "Billy Elliot"], [], {}, 100), films.series);
+  assert.equal(top.length, 10);
+  assert.ok(titles(top).filter((t) => /Rocky|Creed/.test(t)).length <= 2, titles(top).join());
+  assert.deepEqual(fewSequels([{ film: 0 }, { film: 1 }, { film: 2 }, { film: 3 }], [5, 5, 5, 0]).map((m) => m.film), [0, 1, 3]);
+});
+test("every surprise has its answer in the first three", () => {
+  const all = surprises(films);
+  assert.equal(all.length, SURPRISES.length);
+  for (const { terms, answer } of all) {
+    const { total } = solve(terms, vecs, films.dim, films.groups);
+    const top = titles(fewSequels(bestOf({ vecs, dim: films.dim, details, total, k: 100, share: info.share, skip: new Set(terms.map((t) => t.film)), parts: terms.map((t) => ({ sign: t.sign, films: [t.film] })) }), films.series));
+    assert.ok(top.slice(0, 3).includes(answer), `${terms.map((t) => films.titles[t.film]).join(" / ")}: ${top.slice(0, 5).join(", ")}`);
+  }
+});
+test("surprises don't repeat until all have been seen", () => {
+  const next = dealer([1, 2, 3, 4]), first = Array.from({ length: 4 }, next);
+  assert.equal(new Set(first).size, 4);
+  assert.notEqual(next(), first[3]);
 });
