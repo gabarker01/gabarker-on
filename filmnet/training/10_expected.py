@@ -24,8 +24,8 @@ def answer(add, away):
     out, seen = [], Counter()
     for i in np.argsort(-s, kind="stable")[:300]:
         seen[series[i]] += 1
-        # In a mix, two films from any one series are enough, as on the page.
-        if len(add) + len(away) == 1 or not series[i] or seen[series[i]] <= 2:
+        # When films are added together, two from any one series are enough, as on the page.
+        if len(add) == 1 or not series[i] or seen[series[i]] <= 2:
             out.append(int(i))
     return out[:30]
 
