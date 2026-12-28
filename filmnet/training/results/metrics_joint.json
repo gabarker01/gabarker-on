@@ -7,14 +7,14 @@
         "films": 5000
       },
       "fact": {
-        "recall@10": 0.0205,
-        "stderr": 0.0023,
-        "films": 3714
+        "recall@10": 0.0572,
+        "stderr": 0.0038,
+        "films": 3742
       },
       "word": {
-        "recall@10": 0.017,
-        "stderr": 0.0022,
-        "films": 3583
+        "recall@10": 0.0211,
+        "stderr": 0.0021,
+        "films": 4694
       }
     },
     "first_version": {
@@ -24,72 +24,72 @@
         "films": 5000
       },
       "fact": {
-        "recall@10": 0.2658,
-        "stderr": 0.0072,
-        "films": 3714
+        "recall@10": 0.2841,
+        "stderr": 0.0074,
+        "films": 3742
       },
       "word": {
-        "recall@10": 0.0419,
-        "stderr": 0.0033,
-        "films": 3583
+        "recall@10": 0.0418,
+        "stderr": 0.0029,
+        "films": 4694
       }
     },
     "joint": {
       "tag": {
-        "recall@10": 0.2114,
-        "stderr": 0.0058,
+        "recall@10": 0.2042,
+        "stderr": 0.0057,
         "films": 5000
       },
       "fact": {
-        "recall@10": 0.3223,
-        "stderr": 0.0077,
-        "films": 3714
+        "recall@10": 0.2918,
+        "stderr": 0.0074,
+        "films": 3742
       },
       "word": {
-        "recall@10": 0.0578,
-        "stderr": 0.0039,
-        "films": 3583
+        "recall@10": 0.0528,
+        "stderr": 0.0033,
+        "films": 4694
       }
     }
   },
   "joint_minus_first_version": {
     "tag": {
-      "mean": 0.0208,
-      "stderr": 0.0054
+      "mean": 0.0136,
+      "stderr": 0.0056
     },
     "fact": {
-      "mean": 0.0565,
-      "stderr": 0.0079
+      "mean": 0.0077,
+      "stderr": 0.0081
     },
     "word": {
-      "mean": 0.0159,
-      "stderr": 0.0046
+      "mean": 0.0111,
+      "stderr": 0.0037
     }
   },
   "facts_by_kind": {
     "place": {
-      "films": 2185,
-      "common_guesses": 0.0009,
-      "first_version": 0.2146,
-      "joint": 0.3085
+      "films": 2180,
+      "common_guesses": 0.0,
+      "first_version": 0.2303,
+      "joint": 0.2734
     },
     "period": {
-      "films": 722,
-      "common_guesses": 0.1025,
-      "first_version": 0.3546,
-      "joint": 0.349
+      "films": 758,
+      "common_guesses": 0.2823,
+      "first_version": 0.4142,
+      "joint": 0.3456
     },
     "character": {
-      "films": 128,
+      "films": 136,
       "common_guesses": 0.0,
-      "first_version": 0.2344,
-      "joint": 0.25
+      "first_version": 0.2426,
+      "joint": 0.2279
     },
     "subject": {
-      "films": 679,
+      "films": 668,
       "common_guesses": 0.0,
-      "first_version": 0.3417,
-      "joint": 0.352
+      "first_version": 0.3204,
+      "joint": 0.3039
     }
   },
   "settings": {
