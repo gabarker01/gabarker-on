@@ -278,11 +278,10 @@ test("no series gets more than two places in a mix", () => {
 test("every surprise has its answer in the first five", () => {
   const all = surprises(films);
   assert.equal(all.length, SURPRISES.length);
+  const mix = mixer({ ...films, vecs });
   for (const { terms, answer } of all) {
-    const { total } = solve(terms, vecs, films.dim, films.groups);
-    const best = bestOf({ vecs, dim: films.dim, details, total, k: 100, share: info.share, skip: new Set(terms.map((t) => t.film)), parts: terms.map((t) => ({ sign: t.sign, films: [t.film] })) });
-    const top = titles(terms.every((t) => t.sign > 0) ? fewSequels(best, films.series) : best);
-    assert.ok(top.slice(0, 5).includes(answer), `${terms.map((t) => films.titles[t.film]).join(" / ")}: ${top.slice(0, 5).join(", ")}`);
+    const top = titles(mix(terms, {}, details).top);
+    assert.ok(top.slice(0, 5).includes(answer), `${answer}: ${top.slice(0, 5).join(", ")}`);
   }
 });
 test("surprises don't repeat until all have been seen", () => {
@@ -321,4 +320,9 @@ test("adding a mood finds more of that mood, not more sequels", () => {
 test("a mix still works before the details arrive, and a film less itself is still nothing", () => {
   assert.equal(mix([film("Alien"), group("genre-comedy")], { funny: 40 }).top.length, 10);
   assert.deepEqual(mix([{ sign: 1, film: 3 }, { sign: -1, film: 3 }], {}, details).top, []);
+});
+test("taking away limits every series but the film's own", () => {
+  const lotr = titles(mix([film("The Lord of the Rings: The Fellowship of the Ring"), group("genre-fantasy", -1)], {}, details).top);
+  assert.ok(lotr.filter((t) => t.startsWith("Star Wars")).length <= 2, lotr.join());
+  assert.deepEqual(fewSequels([0, 1, 2, 3, 4, 5].map((film) => ({ film })), [5, 5, 5, 6, 6, 6], 10, new Set([5])).map((m) => m.film), [0, 1, 2, 3, 4]);
 });
