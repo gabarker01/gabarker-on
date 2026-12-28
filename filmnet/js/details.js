@@ -2,6 +2,8 @@
 // how much two films share. The same sums as training/details.py. No page or WebGL
 // in it, so the tests can run it.
 
+const ACTS = 3;                              // the fourth list of each film
+
 /** details.json and details.bin -> every film's details and their weights. */
 export function readDetails(info, bytes) {
   const { names, up, films, level, broader, steps } = info;
@@ -11,12 +13,14 @@ export function readDetails(info, bytes) {
   const number = () => { let x = 0, s = 0, b; do { b = bytes[at++]; x |= (b & 127) << s; s += 7; } while (b > 127); return x; };
   const best = new Float32Array(names.length);
   const starts = [0], ids = [], weights = [];
+  const acts = new Uint8Array(names.length);  // 1 for who does what: "stealing a car"
   while (at < bytes.length) {
     const mine = [];
     const add = (id, w) => { if (!best[id]) mine.push(id); if (w > best[id]) best[id] = w; };
-    for (const l of level) {
+    for (const [kind, l] of level.entries()) {
       for (let n = number(), id = 0; n > 0; n--) {
         id += number();
+        if (kind === ACTS) for (let k = id; k >= 0 && !acts[k]; k = up[k]) acts[k] = 1;
         for (let k = id, w = l, s = 0; k >= 0 && s <= steps; k = up[k], w *= broader, s++) add(k, w);
       }
     }
@@ -27,7 +31,7 @@ export function readDetails(info, bytes) {
     mine.forEach((id, j) => { ids.push(id); weights.push(row[j] / len); });
     starts.push(ids.length);
   }
-  return { names, up, films, share: info.share, count, starts: Uint32Array.from(starts), ids: Uint16Array.from(ids), weights: Float32Array.from(weights) };
+  return { names, up, films, share: info.share, count, acts, starts: Uint32Array.from(starts), ids: Uint16Array.from(ids), weights: Float32Array.from(weights) };
 }
 
 /** Films' details added together, as one long row with a length of 1. */
@@ -80,14 +84,20 @@ export function bestOf({ vecs, dim, details, total, parts, share, skip, k = 10 }
 }
 
 /** What a film shares with each of `others`, taking turns between them, rarest and
-    most central first. "Frog" makes "amphibian" not worth saying. */
+    most central first. "Frog" makes "amphibian" not worth saying. The last place is
+    kept for something that happens in both, if it does in fewer than 1 film in 100. */
 export function reasons(details, film, others, most = 4) {
-  const { names, up, starts, ids, weights } = details;
+  const { names, up, films, count, acts, starts, ids, weights } = details;
+  let act = "", much = 0;
   const lists = others.map((o) => {
     const q = row(details, [o]);
     const both = [];
     for (let j = starts[film]; j < starts[film + 1]; j++) if (q[ids[j]] > 0) both.push([ids[j], q[ids[j]] * weights[j]]);
     const wider = new Set(both.flatMap(([id]) => { const out = []; for (let a = up[id]; a >= 0; a = up[a]) out.push(a); return out; }));
+    for (const [id, w] of both) {
+      const tells = names[id].endsWith(" someone") ? 2 * w : w;    // "ghost visits someone" over "collecting money"
+      if (acts[id] && !wider.has(id) && tells > much && films[id] < count / 100) [act, much] = [names[id], tells];
+    }
     return both.filter(([id]) => !wider.has(id)).sort((a, b) => b[1] - a[1]).map(([id]) => names[id]);
   });
   const said = [], plain = (t) => t.toLowerCase().replace(/[^a-z0-9]|s\b/g, "");
@@ -96,5 +106,6 @@ export function reasons(details, film, others, most = 4) {
       const t = l[turn];
       if (t && said.length < most && !said.some((s) => plain(s).includes(plain(t)) || plain(t).includes(plain(s)))) said.push(t);
     }
+  if (act && !said.includes(act)) said.splice(most - 1, 1, act);
   return said;
 }

@@ -14,8 +14,8 @@ import scipy.sparse as sp
 
 from common import DATA
 
-LEVEL = [1.0, 0.6, 0.4]         # stated, or in the plot more than once, or once
-BROADER, STEPS, MOST = 0.4, 3, 60
+LEVEL = [1.0, 0.6, 0.4, 0.6]    # stated, or in the plot more than once, or once; and who does what (07c_blend.py)
+BROADER, STEPS, MOST, MOST_ACTIONS = 0.4, 3, 60, 15
 
 
 def tidy_weights(level, idf):
@@ -23,7 +23,9 @@ def tidy_weights(level, idf):
 
 
 class Details:
-    def __init__(self):
+    def __init__(self, acts=None):
+        """acts: how much who-does-what counts, if not as set in LEVEL."""
+        self.level = [*LEVEL[:3], LEVEL[3] if acts is None else acts]
         self.has = sp.load_npz(DATA / "details.npz").tocsr()
         j = json.loads((DATA / "details.json").read_text())
         self.names, self.up = j["names"], np.array(j["up"])
@@ -43,7 +45,8 @@ class Details:
     def weights(self, has):
         """films x details, each film's row 1 long."""
         a = has.copy().astype(np.float64)
-        a.data = np.array([0, *LEVEL])[has.data.astype(int)]
+        a.data = np.array([0, *self.level])[has.data.astype(int)]
+        a.eliminate_zeros()
         # The strongest route to a detail counts, not the sum of them.
         out = sp.csr_matrix(a.shape)
         step = sp.csr_matrix(self.widen)
@@ -51,7 +54,7 @@ class Details:
             s = step.copy()
             s.data = np.where(s.data == w, w, 0.0)
             s.eliminate_zeros()
-            for l in LEVEL:
+            for l in sorted({*self.level} - {0}):
                 b = a.copy()
                 b.data = np.where(b.data == l, 1.0, 0.0)
                 b.eliminate_zeros()

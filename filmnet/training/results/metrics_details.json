@@ -1,27 +1,39 @@
 {
   "share": 0.3,
+  "acts_count": 0.6,
   "tag": {
     "numbers_alone": 0.213,
-    "with_details": 0.2133,
-    "stderr_of_difference": 0.0038,
+    "with_details": 0.2136,
+    "and_actions": 0.2144,
+    "stderr_of_last_step": 0.002,
     "films": 3685
   },
   "fact": {
     "numbers_alone": 0.3931,
-    "with_details": 0.4101,
-    "stderr_of_difference": 0.0053,
+    "with_details": 0.4091,
+    "and_actions": 0.4082,
+    "stderr_of_last_step": 0.0028,
     "films": 3065
   },
   "word": {
     "numbers_alone": 0.0521,
-    "with_details": 0.0518,
-    "stderr_of_difference": 0.0025,
+    "with_details": 0.0521,
+    "and_actions": 0.0521,
+    "stderr_of_last_step": 0.0015,
     "films": 3554
   },
   "small": {
-    "numbers_alone": 0.651,
-    "with_details": 0.7873,
-    "stderr_of_difference": 0.0022,
+    "numbers_alone": 0.6513,
+    "with_details": 0.7872,
+    "and_actions": 0.7782,
+    "stderr_of_last_step": 0.0008,
+    "films": 3685
+  },
+  "act": {
+    "numbers_alone": 0.0899,
+    "with_details": 0.089,
+    "and_actions": 0.1095,
+    "stderr_of_last_step": 0.0008,
     "films": 3685
   }
 }

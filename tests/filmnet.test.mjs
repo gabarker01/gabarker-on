@@ -193,6 +193,11 @@ test("reasons are shared by both, and say frog rather than amphibian", () => {
   assert.ok(said.includes("frog") && !said.includes("amphibian"), said.join());
   assert.ok(reasons(details, 0, [1, 2]).length <= 4);
 });
+test("films that share a rare event say so", () => {
+  const [muppets, scrooge] = [named("The Muppet Christmas Carol"), named("Scrooge")];
+  assert.ok(reasons(details, muppets, [scrooge]).includes("ghost visits someone"));
+  assert.ok(info.names.filter((_, i) => details.acts[i]).length > 5000);
+});
 test("how much details count survives being shared", () => {
   const state = { view: "equation", terms: [{ sign: 1, film: 5 }], moods: {}, small: 0.7 };
   const hash = write(state, films);

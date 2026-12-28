@@ -84,6 +84,7 @@ ol, ul { list-style: none; }
 .grip::before { content: ""; position: absolute; inset: -14px 0 0; }
 .grip::after { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: #48698a; }
 .panel.is-tall { max-height: calc(100dvh - max(64px, env(safe-area-inset-top) + 56px)); }
+body:has(.panel.is-tall) .home { visibility: hidden; }     /* no room above a tall panel */
 .panel.is-shut .panel-body { max-height: calc(var(--bar) + 58px); overflow: hidden; }
 .panel.is-dragged { max-height: none; }
 .panel-body { overflow: hidden auto; overscroll-behavior: contain; padding: 14px var(--edge) calc(var(--bar) + 16px); margin: 0 calc(-1 * var(--edge)); }
@@ -251,6 +252,7 @@ dialog form { margin-top: 20px; }
 @media (min-width: 800px) {
   .panel { top: 132px; right: auto; bottom: 20px; left: 20px; width: 360px; max-height: none; padding: 8px 20px 0; --edge: 20px; border-radius: 22px; }
   .panel.is-tall { max-height: none; }
+  body:has(.panel.is-tall) .home { visibility: visible; }
   .panel-body { padding-bottom: 20px; }
   .film-head { margin-top: 14px; touch-action: auto; }
   .tabs { top: 66px; bottom: auto; left: 20px; width: 360px; border-radius: 22px; transform: none; }

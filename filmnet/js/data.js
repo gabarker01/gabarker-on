@@ -2,7 +2,7 @@ import { readDetails } from "./details.js";
 import { decode, fold } from "./maths.js";
 
 // Bump when data/ is rebuilt, so phones don't mix old and new files.
-const VERSION = 5;
+const VERSION = 6;
 
 // Most films have several genres. Each point takes the first of these it has,
 // most telling first, so "Drama" only colours films that are nothing else.
