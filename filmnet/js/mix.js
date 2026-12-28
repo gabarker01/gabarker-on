@@ -51,9 +51,10 @@ export function mixer({ vecs, dim, count, groups, tags, said, series }) {
     const best = details
       ? bestOf({ vecs, dim, details, total: solved.total, parts: rest.map((t) => ({ sign: t.sign, films: membersOf(t, groups) })), share, skip, less: asks.length ? short : null, k: 100 })
       : nearest(vecs, dim, solved.total, skip, 100);
-    // Adding things together should show what else is out there. Start from one film and
-    // only take something away, and its own sequels can be a fair answer.
+    // A mix should show what else is out there, so no series fills it. Start from one film and
+    // only take something away, though, and its own sequels can be a fair answer.
     const adding = terms.filter((t) => t.sign > 0).length + mood.length > 1;
-    return { ...solved, parts, top: adding ? fewSequels(best, series, k) : best.slice(0, k) };
+    const own = new Set(adding ? [] : terms.filter((t) => t.sign > 0 && t.film !== undefined).map((t) => series[t.film]));
+    return { ...solved, parts, top: parts.length > 1 ? fewSequels(best, series, k, own) : best.slice(0, k) };
   };
 }

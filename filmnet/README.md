@@ -193,16 +193,15 @@ were made on 62 of them and scored on the other 37 (`training/10_expected.py`):
 | film - film: the same | 71% | 71% |
 | one film: expected films found in the first thirty | 50% | 49% |
 | film + film: the same | 57% | 63% |
-| film - film: the same | 53% | 67% |
+| film - film: the same | 53% | 63% |
 
 It's a small set and one opinion of what's sensible, so read it as a sign, not proof. What changed:
 
 - **An answer should be like everything added.** A plain sum can't tell a film a bit like both
   from one exactly like the first, so sequels filled the answers. Now an answer loses half of
   how unevenly it's like the films added (`training/answers.py`, `js/details.js`).
-- **Two films at most from one series** when films are added together (`fewSequels` in
-  `js/details.js`). Not when one is taken from another: its own sequels are often the right
-  answer there, and on the questions used for choosing, the limit made those worse.
+- **Two films at most from one series** in a mix (`fewSequels` in `js/details.js`). When one film
+  is only taken from another, its own series has no limit: its sequels are often the right answer there.
 - **Taking away is at 40% strength.** Taking all of a film from one much like it leaves noise.
 - **The story a film is based on** is a detail, from Wikidata (`02d_fetch_sources.py`), and the
   weightiest. It's how *Clueless* finds *Emma*.
