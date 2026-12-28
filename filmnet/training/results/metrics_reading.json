@@ -1,0 +1,60 @@
+{
+  "version": "beside 0.5",
+  "numbers": {
+    "tag": {
+      "live": 0.2242,
+      "with_reading": 0.2262,
+      "stderr_of_difference": 0.0026,
+      "scored_on": 5000
+    },
+    "fact": {
+      "live": 0.4009,
+      "with_reading": 0.4087,
+      "stderr_of_difference": 0.0037,
+      "scored_on": 3714
+    },
+    "word": {
+      "live": 0.0525,
+      "with_reading": 0.0541,
+      "stderr_of_difference": 0.0024,
+      "scored_on": 3583
+    },
+    "mix": {
+      "live": 0.2747,
+      "with_reading": 0.2701,
+      "stderr_of_difference": 0.0017,
+      "scored_on": 1500
+    },
+    "cast": {
+      "live": 0.4068,
+      "with_reading": 0.4031,
+      "stderr_of_difference": 0.0017,
+      "scored_on": 2000
+    },
+    "average_gain": 0.0109,
+    "stderr_of_average_gain": 0.0121
+  },
+  "page": {
+    "tag": {
+      "live": 0.2144,
+      "with_reading": 0.2149,
+      "stderr_of_difference": 0.0028,
+      "scored_on": 3685
+    },
+    "fact": {
+      "live": 0.4082,
+      "with_reading": 0.4039,
+      "stderr_of_difference": 0.0037,
+      "scored_on": 3065
+    },
+    "word": {
+      "live": 0.0521,
+      "with_reading": 0.054,
+      "stderr_of_difference": 0.0022,
+      "scored_on": 3554
+    },
+    "average_gain": 0.01,
+    "stderr_of_average_gain": 0.015
+  },
+  "use_it": false
+}
