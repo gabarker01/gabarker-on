@@ -1,12 +1,13 @@
 import { load, loadDetails, loadWords, KINDS } from "./data.js";
-import { membersOf, nearest, solve } from "./maths.js";
-import { bestOf, fewSequels, reasons } from "./details.js";
+import { nearest } from "./maths.js";
+import { mixer } from "./mix.js";
+import { bestOf, reasons } from "./details.js";
 import { createFinder } from "./finder.js";
 import { createNetwork, PARTS } from "./network.js";
 import { explain } from "./explain.js";
 import { createPlay } from "./play.js";
 import { journey } from "./journey.js";
-import { MOODS, moodTerms, moodVectors, room, standUp } from "./moods.js";
+import { MOODS } from "./moods.js";
 import { dealer, surprises } from "./surprises.js";
 import { MOST, loadLiked, saveLiked, tasteOf } from "./taste.js";
 import { read, write } from "./links.js";
@@ -20,7 +21,7 @@ let data;
 let scene = null;
 let view = "galaxy";
 let terms = [];
-let moods = {}, mood = null, toMood = null;    // {key: -100 to 100}, the one its slider shows, and their directions
+let moods = {}, mood = null, mix = null;    // {key: -100 to 100}, the one its slider shows, and what works out the answers
 let sign = 1;
 let finders = {};
 let opened = -1;          // the film last looked at, which the network starts with
@@ -264,7 +265,8 @@ function renderEquation(live = false) {
     drop.addEventListener("click", () => { terms.splice(i, 1); renderEquation(); if (!matchMedia("(pointer: coarse)").matches) finders.term.input.focus({ preventScroll: true }); });
     return el("li", { className: t.sign > 0 ? "plus" : "minus" }, flip, el("span", {}, text), drop);
   }));
-  const parts = mixed(), empty = !parts.length;
+  const solved = mixed().length ? (mix ??= mixer(data))(terms, moods, details, small) : null;
+  const parts = solved?.parts ?? [], empty = !parts.length;
   $("view-equation").classList.toggle("is-mixing", !empty);
   $("view-equation").classList.toggle("is-mood", !!mood);
   renderMoods();
@@ -277,28 +279,19 @@ function renderEquation(live = false) {
   if (!terms.length) setSign(1);
   finders.term.input.placeholder = !terms.length ? "Choose a film" : sign > 0 ? "Add a film or group" : "Take away a film or group";
 
-  const skip = parts.length > terms.length ? standUp(data, terms) : [];
-  const solved = parts.length ? solve(parts, data.vecs, data.dim, data.groups, 10, skip) : null;
-  if (solved && details) {
-    const each = terms.map((t) => ({ sign: t.sign, films: membersOf(t, data.groups) }));
-    const best = bestOf({ vecs: data.vecs, dim: data.dim, details, total: solved.total, parts: each, share: (small ?? details.share) * room(moods), skip: new Set([...skip, ...each.flatMap((p) => p.films)]), k: 100 });
-    // Adding films together should show what else is out there. Start from one film and
-    // take something away, and its own sequels can be a fair answer.
-    solved.top = terms.filter((t) => t.sign > 0).length > 1 ? fewSequels(best, data.series) : best.slice(0, 10);
-  }
   const works = solved && solved.top.length > 0;
   $("answer-title").textContent = works ? (parts.length > 1 ? "Equals" : "Closest so far") : "";
   matchList($("answer-list"), works ? solved.top : [], terms.filter((t) => t.sign > 0 && t.film !== undefined).map((t) => t.film));
   measure();
   const kept = scene ? scene.setEquation(works ? solved : null, parts.map((t) => ({ sign: t.sign, text: termText(t) })), live) : 0;
-  $("answer-note").textContent = empty ? "" : !works ? "Those cancel out exactly, so there's no answer to point at. Add something else."
+  $("answer-note").textContent = empty ? "" : !works && solved.length ? "No film here is all of those at once. Take one off." : !works ? "Those cancel out exactly, so there's no answer to point at. Add something else."
     : kept ? `The 3D view keeps ${Math.round(kept * 100)}% of this mix's shape. The scores use all ${data.dim} dimensions${details ? " and the details" : ""}.` : "";
   if (!live) sync();
 }
 /** Everything in the mix: films and groups, then moods. */
 function mixed() {
   if (!Object.keys(moods).length) return terms;
-  return [...terms, ...moodTerms(moods, toMood ??= moodVectors(data))];
+  return [...terms, ...MOODS.filter((m) => moods[m.key]).map((m) => ({ sign: Math.sign(moods[m.key]), mood: m.key }))];
 }
 const SMALL = "details";        // not a mood, but it works the same way
 function buildMoods() {
