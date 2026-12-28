@@ -138,6 +138,23 @@ net on the page:
 
 Pulling films together makes mixes worse. The details do more good kept beside the numbers.
 
+### Tried and left out: a language model reading the plots
+
+`training/03c_read_plots.py` has bge-small-en-v1.5 (MIT licence) read every plot with the
+names taken out, and `training/06d_reading.py` adds that to the net. Ten ways were compared
+on the validation films. The best, half as much say as the net's own numbers, on test films:
+
+| | On the page | With the reading | Error of the difference |
+|---|---|---|---|
+| hidden tag | 22.4% | 22.6% | 0.3 |
+| hidden setting, character or subject | 40.1% | 40.9% | 0.4 |
+| hidden plot word | 5.3% | 5.4% | 0.2 |
+| mixes: answers with something of both films | 27.5% | 27.0% | 0.2 |
+| average gain | | +1.1% | 1.2 |
+
+That's within error, so the page doesn't use it. Both scripts need `pip install fastembed==0.10.0`
+and aren't part of `run_all.sh`.
+
 ## Rebuilding
 
 ```
