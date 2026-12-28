@@ -14,8 +14,11 @@ import scipy.sparse as sp
 
 from common import DATA
 
-LEVEL = [1.0, 0.6, 0.4, 0.6]    # stated, or in the plot more than once, or once; and who does what (07c_blend.py)
+LEVEL = [1.0, 0.6, 0.4, 0.6, 4.0]    # stated, or in the plot more than once, or once; who does what (07c_blend.py); the story it's based on
 BROADER, STEPS, MOST, MOST_ACTIONS = 0.4, 3, 60, 15
+SHARE = 0.4                     # how much details count beside the numbers (10_expected.py)
+AWAY, LOPSIDED = 0.4, 0.5       # how strongly a film is taken away, and how much an answer
+                                # loses for being like one of the films added more than another
 
 
 def tidy_weights(level, idf):
@@ -25,7 +28,7 @@ def tidy_weights(level, idf):
 class Details:
     def __init__(self, acts=None):
         """acts: how much who-does-what counts, if not as set in LEVEL."""
-        self.level = [*LEVEL[:3], LEVEL[3] if acts is None else acts]
+        self.level = [*LEVEL[:3], LEVEL[3] if acts is None else acts, *LEVEL[4:]]
         self.has = sp.load_npz(DATA / "details.npz").tocsr()
         j = json.loads((DATA / "details.json").read_text())
         self.names, self.up = j["names"], np.array(j["up"])

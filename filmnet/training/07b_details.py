@@ -26,8 +26,9 @@ from nltk.corpus import names as first_names, wordnet as wn  # noqa: E402
 
 import actions  # noqa: E402
 from details import MOST, MOST_ACTIONS, tidy_weights  # noqa: E402
+from series import sources  # noqa: E402
 
-STATED, OFTEN, ONCE, ACTION = 0, 1, 2, 3
+STATED, OFTEN, ONCE, ACTION, SOURCE = 0, 1, 2, 3, 4
 is_act = lambda k: isinstance(k, tuple)          # (who, verb, preposition, whom), from actions.py
 LEAST, MOST_SHARE = 3, 0.06        # films a detail must be in; largest share of films
 LEAST_ACTS = 4                      # and an action
@@ -170,6 +171,14 @@ for i, x in enumerate(info):
     for w, c in said.items():
         add(i, w, OFTEN if c > 1 else ONCE)
 
+# The story it's based on: Clueless and Emma share one, whatever else they don't.
+based = sources()
+for i, got in enumerate(based[int(m)] for m in ids):
+    for how, q, name in got:
+        if how == "work" and not re.fullmatch(r"Q\d+", name) and "…" not in name:
+            called.setdefault(f"story {q}", Counter())["based on " + name] += 1
+            bags[i][f"story {q}"] = SOURCE
+
 # What named characters are, for actions.py: from Wikidata, or a name like "Toad".
 lines = lambda f: {j["id"]: j["got"] for j in map(json.loads, open(DATA / "wiki" / f"{f}.jsonl"))}
 who, what = lines("who"), lines("what")
@@ -209,7 +218,7 @@ for b, acts in zip(bags, acted):
     b.update(dict.fromkeys(acts, ACTION))
 
 df = Counter(k for b in bags for k in {f for key in b for f in family(key)})
-fits = lambda k: (LEAST_ACTS if is_act(k) else LEAST) <= df[k] <= MOST_SHARE * n
+fits = lambda k: (LEAST_ACTS if is_act(k) else 2 if k.startswith("story Q") else LEAST) <= df[k] <= MOST_SHARE * n
 keep = sorted({k for b in bags for key in b for k in family(key) if fits(k)}, key=str)
 for k in keep:
     if is_act(k):
@@ -227,7 +236,7 @@ for i, b in enumerate(bags):
     rows.append(mine)
 idf = np.log(n / np.array([df[k] for k in keep]))
 top = lambda m, most: sorted(m, key=lambda x: (-tidy_weights(x[1], idf[x[0]]), x[0]))[:most]
-rows = [dict(top([x for x in m.items() if x[1] != ACTION], MOST) + top([x for x in m.items() if x[1] == ACTION], MOST_ACTIONS)) for m in rows]
+rows = [dict(top([x for x in m.items() if x[1] not in (ACTION, SOURCE)], MOST) + [x for x in m.items() if x[1] == SOURCE] + top([x for x in m.items() if x[1] == ACTION], MOST_ACTIONS)) for m in rows]
 
 
 def matrix(rows):
@@ -256,6 +265,6 @@ print(len(keep), "details; per film, median", np.median(size), "least", size.min
 for t in ("The Muppet Christmas Carol", "Mr. Toad's Wild Ride", "Clueless", "Jurassic Park", "Ratatouille", "Emma", "Jaws", "Heat", "Robin Hood"):
     a = m[films["titles"].index(t)]
     o = sorted(range(a.nnz), key=lambda j: -tidy_weights(a.data[j] - 1, idf[a.indices[j]]))
-    print(f"\n{t}:", ", ".join(say[a.indices[j]] for j in o if a.data[j] <= ACTION))
+    print(f"\n{t}:", ", ".join(say[a.indices[j]] for j in o if a.data[j] != ACTION + 1))
     print("   DOES:", ", ".join(say[a.indices[j]] for j in o if a.data[j] == ACTION + 1))
 print("\nfilms with a frog or toad:", ", ".join(films["titles"][i] for i in m[:, say.index("frog")].nonzero()[0]))

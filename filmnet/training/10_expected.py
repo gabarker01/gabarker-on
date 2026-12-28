@@ -1,0 +1,26 @@
+"""Scores the page against expected.txt: sums, and the answers a film fan might expect,
+written down before the fixes they judge. READ, the weight of a source story, SHARE, AWAY
+and LOPSIDED were chosen on half the questions; the half given here was kept back."""
+import json
+
+import numpy as np
+
+from answers import Answers
+from common import RESULTS, SITE, save_json, unit
+from details import Details
+from judge import judge, load
+
+d = Details()
+v = unit(np.frombuffer((SITE / "vectors.bin").read_bytes(), np.int8).reshape(d.n, -1))
+page = Answers(v, d.weights(d.has))
+
+
+def answer(add, away):
+    s = page.score([(1, [i]) for i in add] + [(-1, [i]) for i in away])
+    return [int(i) for i in np.argsort(-s, kind="stable")[:30]]
+
+
+# What the page did before, worked out once with the page's files of 27 December 2026.
+before = {"near": {"top10": 0.7, "share30": 0.50}, "plus": {"top10": 0.8, "share30": 0.57}, "minus": {"top10": 0.714, "share30": 0.53}}
+save_json("metrics_expected.json", {"kept_back": judge(answer, load("check")), "kept_back_before": before, "chosen_on": judge(answer, load("choose"))})
+print((RESULTS / "metrics_expected.json").read_text())

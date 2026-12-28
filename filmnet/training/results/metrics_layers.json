@@ -3,6 +3,8 @@
     "one_layer": 0.2134,
     "layered_blend": 0.2242,
     "difference": 0.0108,
+    "and_plots_read": 0.2228,
+    "stderr_of_reading": 0.0033,
     "stderr_of_difference": 0.0052,
     "scored_on": 5000
   },
@@ -10,6 +12,8 @@
     "one_layer": 0.3215,
     "layered_blend": 0.4009,
     "difference": 0.0794,
+    "and_plots_read": 0.3955,
+    "stderr_of_reading": 0.0051,
     "stderr_of_difference": 0.0077,
     "scored_on": 3714
   },
@@ -17,6 +21,8 @@
     "one_layer": 0.0569,
     "layered_blend": 0.0525,
     "difference": -0.0045,
+    "and_plots_read": 0.0572,
+    "stderr_of_reading": 0.003,
     "stderr_of_difference": 0.0045,
     "scored_on": 3583
   },
@@ -24,6 +30,8 @@
     "one_layer": 0.1067,
     "layered_blend": 0.2747,
     "difference": 0.168,
+    "and_plots_read": 0.2525,
+    "stderr_of_reading": 0.0025,
     "stderr_of_difference": 0.0054,
     "scored_on": 1500
   },
@@ -31,6 +39,8 @@
     "one_layer": 0.2518,
     "layered_blend": 0.4068,
     "difference": 0.1551,
+    "and_plots_read": 0.3895,
+    "stderr_of_reading": 0.0025,
     "stderr_of_difference": 0.0045,
     "scored_on": 2000
   }

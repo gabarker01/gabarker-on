@@ -18,7 +18,8 @@ import numpy as np
 import scipy.sparse as sp
 
 from common import DATA, RESULTS, SITE, load_hidden, load_split, save_json, unit
-from details import Details
+from details import SHARE, Details
+from reading import READ, beside, reading
 
 layers = import_module("06b_layers")
 which = sys.argv[1]
@@ -31,7 +32,7 @@ acts_at = [0, 0.3, 0.6, 1.0]          # how much an action counts, tried in turn
 part = slice(None, int(h["half"])) if which == "val" else slice(int(h["half"]), None)
 films = [(here[a], t, c, w) for a, t, c, w in zip(h["films"][part], h["tag"][part], h["fact"][part], h["word"][part]) if a in here]
 q = np.array([x[0] for x in films])
-train = unit(layers.blend(np.load(DATA / "try_all__tags_count_most.npy"), np.load(DATA / "one_layer.npz")["train"], layers.SHARE))[at]
+train = unit(beside(layers.blend(np.load(DATA / "try_all__tags_count_most.npy"), np.load(DATA / "one_layer.npz")["train"], layers.SHARE), reading("_train"), READ))[at]
 full = unit(np.frombuffer((SITE / "vectors.bin").read_bytes(), np.int8).reshape(d.n, -1))
 known = {k: h[f"{s}_train"][at].astype(bool).astype(np.float32).tocsr() for k, s in (("tag", "tags"), ("fact", "facts"), ("word", "plot"))}
 known["tag"] = known["tag"][:, :h["n_tags"]]
@@ -96,8 +97,7 @@ if which == "val":
             print("acts", a, "share", x, m, f"{gain[a, x]:+.3f}")
     print("share", share, "actions count", count)
 else:
-    t = json.loads((RESULTS / "details_tuning.json").read_text())
-    a, b, c = scores(0), scores(t["chosen"], *details_with(0)), scores(t["chosen"], *details_with(d.level[3]))
-    save_json("metrics_details.json", {"share": t["chosen"], "acts_count": d.level[3], **{k: {"numbers_alone": round(float(a[k].mean()), 4), "with_details": round(float(b[k].mean()), 4), "and_actions": round(float(c[k].mean()), 4),
+    a, b, c = scores(0), scores(SHARE, *details_with(0)), scores(SHARE, *details_with(d.level[3]))
+    save_json("metrics_details.json", {"share": SHARE, "acts_count": d.level[3], **{k: {"numbers_alone": round(float(a[k].mean()), 4), "with_details": round(float(b[k].mean()), 4), "and_actions": round(float(c[k].mean()), 4),
               "stderr_of_last_step": round(float((c[k] - b[k]).std() / len(a[k]) ** 0.5), 4), "films": len(a[k])} for k in a}})
     print((RESULTS / "metrics_details.json").read_text())
