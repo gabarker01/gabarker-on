@@ -12,7 +12,11 @@ shape the last, so "frog" and "toad" start alike however few films have them.
 
 `links` teaches it that films sharing small things belong together. Each step also
 takes PAIRS films and one partner each, picked from the films with most in common.
-From its 100 numbers, a film has to tell its partner from everyone else's."""
+From its 100 numbers, a film has to tell its partner from everyone else's.
+
+`read` is what a language model made of each plot (03c_read_plots.py): some numbers per
+film, or none for a film without a plot. They join the first layer, and are left out for
+a random half of the films so the words still have to do their share."""
 import numpy as np
 import torch
 from torch import nn
@@ -25,7 +29,7 @@ PAIRS, LINK_HEAT, PARTNERS = 256, 10.0, 20
 
 
 class Net(nn.Module):
-    def __init__(self, n, known=None, dim=DIM, hidden=512, drop=0.5, heat=10.0):
+    def __init__(self, n, known=None, dim=DIM, hidden=512, drop=0.5, heat=10.0, read=0):
         super().__init__()
         self.inp = nn.Parameter(torch.randn(n, hidden) * 0.02)
         self.bias = nn.Parameter(torch.zeros(hidden))
@@ -34,17 +38,22 @@ class Net(nn.Module):
         self.start = nn.Parameter(torch.zeros(n))
         self.drop, self.heat = drop, heat
         self.known = known
+        self.r_in = nn.Linear(read, hidden, bias=False) if read else None
         if known is not None:
             self.k_in, self.k_out = nn.Linear(known.shape[1], hidden, bias=False), nn.Linear(known.shape[1], dim, bias=False)
 
-    def encode(self, x):
+    def encode(self, x, r=None):
         h = x @ self.inp + self.bias
         if self.known is not None:
             h = h + self.k_in(x @ self.known)
+        if r is not None:
+            h = h + self.r_in(r)
         return F.normalize(self.mid(torch.tanh(h)), dim=1)
 
-    def forward(self, x):
-        z = self.encode(F.dropout(x, self.drop, self.training))
+    def forward(self, x, r=None):
+        if r is not None and self.training:
+            r = r * (torch.rand(len(r), 1) < 0.5)
+        z = self.encode(F.dropout(x, self.drop, self.training), r)
         w = self.out if self.known is None else self.out + self.k_out(self.known)
         return self.heat * (z @ w.T) + self.start
 
@@ -74,7 +83,7 @@ class Links:
         return -self.strength * (want * F.log_softmax(LINK_HEAT * z[:PAIRS] @ z[PAIRS:].T, 1)).sum(1).mean()
 
 
-def train(parts, weights, known=None, epochs=30, batch=256, lr=2e-3, seed=SEED, log=None, links=None, **kw):
+def train(parts, weights, known=None, epochs=30, batch=256, lr=2e-3, seed=SEED, log=None, links=None, read=None, **kw):
     """parts: film x word matrices, one per source. Each source gets its own
     softmax, so one with many words can't drown the others."""
     torch.manual_seed(seed)
@@ -88,7 +97,8 @@ def train(parts, weights, known=None, epochs=30, batch=256, lr=2e-3, seed=SEED, 
         x = [torch.from_numpy(p[rows].toarray() * i * w ** 0.5) for p, i, w in zip(m, idf, weights)]
         return F.normalize(torch.cat([F.normalize(a, dim=1) * w ** 0.5 for a, w in zip(x, weights)], 1), dim=1)
 
-    net = Net(sum(n), None if known is None else torch.from_numpy(known), **kw)
+    net = Net(sum(n), None if known is None else torch.from_numpy(known), read=0 if read is None else read.shape[1], **kw)
+    reads = lambda rows: None if read is None else torch.from_numpy(read[rows])
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     plan = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=epochs * (films // batch + 1), pct_start=0.1)
     order = np.random.default_rng(seed)
@@ -96,7 +106,7 @@ def train(parts, weights, known=None, epochs=30, batch=256, lr=2e-3, seed=SEED, 
         net.train()
         total = 0.0
         for rows in np.array_split(order.permutation(films), films // batch + 1):
-            score = net(inputs(rows))
+            score = net(inputs(rows), reads(rows))
             loss = 0
             for p, w, a, b in zip(m, weights, edges, edges[1:]):
                 y = torch.from_numpy((p[rows].toarray() > 0).astype(np.float32))
@@ -110,11 +120,11 @@ def train(parts, weights, known=None, epochs=30, batch=256, lr=2e-3, seed=SEED, 
             plan.step()
             total += float(loss.detach())
         if log and (e + 1) % log[0] == 0:
-            log[1](e + 1, total / (films // batch + 1), vectors(net, inputs, films))
-    return vectors(net, inputs, films), net
+            log[1](e + 1, total / (films // batch + 1), vectors(net, inputs, films, reads))
+    return vectors(net, inputs, films, reads), net
 
 
 @torch.no_grad()
-def vectors(net, inputs, films, batch=1000):
+def vectors(net, inputs, films, reads=lambda rows: None, batch=1000):
     net.eval()
-    return np.vstack([net.encode(inputs(np.arange(s, min(films, s + batch)))).numpy() for s in range(0, films, batch)])
+    return np.vstack([net.encode(inputs(r := np.arange(s, min(films, s + batch))), reads(r)).numpy() for s in range(0, films, batch)])
