@@ -10,7 +10,10 @@
 
 Rules set before any result, as in 06c_links.py: the best average gain in tag, fact, word
 and mix wins, by the numbers alone. It's used only if that gain holds on the test films by
-more than twice its error and the page's matches lose no more than theirs."""
+more than twice its error and the page's matches lose no more than theirs.
+
+It didn't (results/metrics_reading.json), so the page doesn't use this and run_all.sh
+leaves it out."""
 import json
 import sys
 from importlib import import_module
