@@ -67,13 +67,13 @@ and not *as good as*.
 - **Mix** arrows use PCA without centring, fitted to the vectors on screen.
   That map is linear, so the arrows add up exactly.
 - **Sums** use unit vectors in all 100 dimensions; a group is the plain mean of its
-  films. Films in the sum can't be answers.
+  films, and what's taken away counts at 40%. Films in the sum can't be answers.
 
 - **Years** lights ten years of films at a time, the newest brightest.
 - **Journey** is a shortest path through the 2,500 best-known films, using the
   numbers and the small details. Big jumps cost far more than small steps, so it prefers
   several films that each lead to the next. A step costs more if the two films share
-  nothing rare (something fewer than 1 in 100 films have). On 60 random journeys, 98% now
+  nothing rare (something fewer than 1 in 100 films have), or are from one series. On 60 random journeys, 98% now
   share something rare at every step, against 40% with the numbers alone.
 - **Your taste** suggests from the 4,000 best-known films: 75% how near a film is to its
   closest one you like, 25% how near it is to them all together. At most one sequel each.
@@ -101,21 +101,22 @@ parser and the dictionary make mistakes, so a few are odd ("cutting a power").
 
 A detail weighs more the fewer films have it. Two films' details score the square root
 of the cosine between them; in a mix, each film is compared separately and the scores
-averaged, so an answer needs some of both. That counts for 30% and the numbers for 70%,
+averaged, so an answer needs some of both. That counts for 40% and the numbers for 60%,
 in Mix, in a film's matches and in journeys. Taste, moods, the map and the daily film
 use the numbers alone. Adding a mood in Mix turns the details down, as they hold a film to its
 sequels.
 
-The 30% did best on hidden words of the validation films
-(`training/results/details_tuning.json`). On test films, among the 10,000 on the page:
+30% did best on hidden words of the validation films
+(`training/results/details_tuning.json`); 40% gave more sensible answers (see below). On test
+films, among the 10,000 on the page:
 
 | | Numbers alone | With details | And who does what |
 |---|---|---|---|
-| hidden tag guessed within ten | 21.3% | 21.4% | 21.4% |
-| hidden setting, character or subject | 39.3% | 40.9% | 40.8% |
-| hidden plot word | 5.2% | 5.2% | 5.2% |
-| of the ten best matches, those sharing something fewer than 1 in 100 films have | 65% | 79% | 78% |
-| of the ten best matches, those sharing something that happens | 9% | 9% | 11% |
+| hidden tag guessed within ten | 21.4% | 21.7% | 21.7% |
+| hidden setting, character or subject | 39.1% | 40.5% | 40.5% |
+| hidden plot word | 6.1% | 5.5% | 5.7% |
+| of the ten best matches, those sharing something fewer than 1 in 100 films have | 62% | 80% | 80% |
+| of the ten best matches, those sharing something that happens | 10% | 9% | 13% |
 
 Nothing is hidden for the last two rows: they show that small things now count. Who does
 what doesn't help to guess hidden words (the last column is within error of the one
@@ -145,22 +146,55 @@ ones ("pusher" is a drug dealer), moods and passing mentions only fill gaps, and
 never said. The lists were written by reading what the page said most often, so rarer oddities
 remain. It changes the words only, never which films match.
 
-### Tried and left out: a language model reading the plots
+### A language model reading the plots
 
 `training/03c_read_plots.py` has bge-small-en-v1.5 (MIT licence) read every plot with the
-names taken out, and `training/06d_reading.py` adds that to the net. Ten ways were compared
-on the validation films. The best, half as much say as the net's own numbers, on test films:
+names taken out, and `training/reading.py` puts that beside the net's numbers, squeezed back
+to 100. On the hidden-word test films it changes little, and two scores fall:
 
-| | On the page | With the reading | Error of the difference |
+| | Net alone | With the reading | Error of the difference |
 |---|---|---|---|
-| hidden tag | 22.4% | 22.6% | 0.3 |
-| hidden setting, character or subject | 40.1% | 40.9% | 0.4 |
-| hidden plot word | 5.3% | 5.4% | 0.2 |
-| mixes: answers with something of both films | 27.5% | 27.0% | 0.2 |
-| average gain | | +1.1% | 1.2 |
+| hidden tag | 22.4% | 22.3% | 0.3 |
+| hidden setting, character or subject | 40.1% | 39.6% | 0.5 |
+| hidden plot word | 5.3% | 5.7% | 0.3 |
+| plain sums: answers with something of both films | 27.5% | 25.3% | 0.3 |
+| kinds of character | 40.7% | 39.0% | 0.3 |
 
-That's within error, so the page doesn't use it. Both scripts need `pip install fastembed==0.10.0`
-and aren't part of `run_all.sh`.
+It was left out at first for that reason (`06d_reading.py`). It's in now because those scores
+ask which words are missing from a film, not whether its matches make sense, and on the
+questions below it helped.
+
+## Do the answers make sense?
+
+`training/expected.txt` has 99 questions, such as *Shaun of the Dead* less *Hot Fuzz*, each
+with films a fan might expect, written down before the changes they judge. The choices below
+were made on 62 of them and scored on the other 37 (`training/10_expected.py`):
+
+| On the 37 kept back | Before | Now |
+|---|---|---|
+| one film: an expected film in the first ten | 70% | 80% |
+| film + film: the same | 80% | 85% |
+| film - film: the same | 71% | 71% |
+| one film: expected films found in the first thirty | 50% | 50% |
+| film + film: the same | 57% | 60% |
+| film - film: the same | 53% | 69% |
+
+It's a small set and one opinion of what's sensible, so read it as a sign, not proof. What changed:
+
+- **An answer should be like everything added.** A plain sum can't tell a film a bit like both
+  from one exactly like the first, so sequels filled the answers. Now an answer loses half of
+  how unevenly it's like the films added (`training/answers.py`, `js/details.js`).
+- **Taking away is at 40% strength.** Taking all of a film from one much like it leaves noise.
+- **The story a film is based on** is a detail, from Wikidata (`02d_fetch_sources.py`), and the
+  weightiest. It's how *Clueless* finds *Emma*.
+- **Details count 40%**, up from 30%.
+- **Journeys avoid series** (`training/series.py`): Wikidata's series, films sharing three or more named
+  characters (not real people, or every film with Nixon in it would be one series), and
+  retellings with one title. Real people still count as something two films share.
+
+The Muppet, Toad and *Emma* sums were not used for any choice. The Muppet sum still gives *The
+Muppet Christmas Carol* first of 29,769. *Emma* + *Mean Girls* gives *Clueless* first, but it's
+now partly told: Wikidata says *Clueless* is based on *Emma*.
 
 ## Rebuilding
 

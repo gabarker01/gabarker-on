@@ -237,3 +237,33 @@ test("how much details count survives being shared", () => {
   assert.equal(read("#mix=d:900,1", films)?.small, 1);
   assert.equal(write({ ...state, small: null }, films).includes("d:"), false);
 });
+
+const mixed = (add, away = [], moods = {}) => {
+  const parts = [...add.map((t) => ({ sign: 1, film: named(t) })), ...away.map((t) => ({ sign: -1, film: named(t) }))];
+  const { total } = solve([...parts, ...moodTerms(moods, moodVectors(facts))], vecs, films.dim, films.groups);
+  return bestOf({ vecs, dim: films.dim, details, total, share: info.share * room(moods), skip: new Set(parts.map((p) => p.film)), parts: parts.map((p) => ({ sign: p.sign, films: [p.film] })) });
+};
+const titles = (top) => top.map((m) => films.titles[m.film]);
+test("a mix isn't filled by one film's sequels", () => {
+  const top = titles(mixed(["Harry Potter and the Sorcerer's Stone", "Mean Girls"]));
+  assert.ok(!top[0].startsWith("Harry Potter"));
+  assert.ok(top.filter((t) => t.startsWith("Harry Potter")).length <= 5, top.join());
+});
+test("taking a film away leaves films like the first", () => {
+  const top = titles(mixed(["Shaun of the Dead"], ["Hot Fuzz"]));
+  assert.ok(top.slice(0, 5).filter((t) => /Dead|Zombie/.test(t)).length >= 4, top.join());
+});
+test("films of the same story find each other", () => {
+  assert.equal(titles(mixed(["Clueless"]))[0], "Emma");
+  assert.equal(reasons(details, named("Emma"), [named("Clueless")])[0], "based on Emma");
+});
+test("a small nudge of a mood makes only a small change to the scores", () => {
+  const a = mixed(["Shaun of the Dead", "Alien"], ["Hot Fuzz"]), b = new Map(mixed(["Shaun of the Dead", "Alien"], ["Hot Fuzz"], { funny: 1 }).map((m) => [m.film, m.score]));
+  a.slice(0, 5).forEach((m) => assert.ok(Math.abs(b.get(m.film) - m.score) < 0.02, films.titles[m.film]));
+});
+test("journeys don't hop between sequels", () => {
+  for (const [a, b] of [["Shrek", "Saving Private Ryan"], ["Mean Girls", "The Godfather"], ["Toy Story", "The Matrix"]]) {
+    const path = journey(named(a), named(b), facts, details);
+    path.slice(1).forEach((f, i) => assert.ok(!films.series[f] || films.series[f] !== films.series[path[i]], `${films.titles[path[i]]} to ${films.titles[f]}`));
+  }
+});
