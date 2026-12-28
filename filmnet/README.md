@@ -194,7 +194,9 @@ It's a small set and one opinion of what's sensible, so read it as a sign, not p
 
 The Muppet, Toad and *Emma* sums were not used for any choice. The Muppet sum still gives *The
 Muppet Christmas Carol* first of 29,769. *Emma* + *Mean Girls* gives *Clueless* first, but it's
-now partly told: Wikidata says *Clueless* is based on *Emma*.
+now partly told: Wikidata says *Clueless* is based on *Emma*. *Scrooge* + *Mr. Toad's Wild
+Ride* used to give the Muppets first and now gives them second, after *Mickey's Christmas Carol*,
+in which Mr Toad plays Scrooge's old boss.
 
 ## Rebuilding
 
