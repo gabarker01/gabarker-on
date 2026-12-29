@@ -10,8 +10,11 @@ import { createLabels } from "./labels.js";
 
 const RADIUS = 100;       // the galaxy's size in scene units
 const ARROW = 60;         // scene units per 1.0 of vector length
-const SPIN = 0.35;        // turns of the galaxy in a minute, left alone
+const SPIN = 0.7;         // turns of the galaxy in a minute, left alone
 const REST = 4000;        // ms after the last touch before it starts turning again
+const SWAP = 1800;        // ms between one name giving way to another as it turns
+const FADE = 600;
+const FAMOUS = 400;       // the best-known films take turns to be named
 const PLUS = "#ff5a4d";
 const MINUS = "#3fd8c4";
 const UP = new Vector3(0, 1, 0);
@@ -365,10 +368,9 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
         if (found >= 0) push(at(found), data.titles[found], "chosen", 14);
         for (const f of marks) push(at(f), data.titles[f], "", 9);
       } else {
-        for (let i = 0, shown = 0; i < count && shown < (w < 600 ? 14 : 30); i++) {
-          if (view === "galaxy" && !shows(i)) continue;
-          shown++;
-          push(at(i), data.titles[i], "faint", 8);
+        for (const n of named) {
+          const s = screen(at(n.film));
+          n.item = s.seen ? items.push({ text: data.titles[n.film], cls: "faint", x: s.x, y: s.y, gap: 8, alpha: n.alpha }) - 1 : -1;
         }
       }
     } else if (equation) {
@@ -389,7 +391,45 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (e.shownFilms >= 0) push(e.finish, "Answer", "answer", 12, [3, 0, 1, 2]);
       for (let i = 1; i < Math.min(e.top.length, e.shownFilms); i++) push(e.films[i].position, data.titles[e.top[i].film], "", 9);
     }
-    drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 });
+    const room = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 });
+    for (const n of named) n.placed = n.item >= 0 && !!room[n.item];
+  }
+
+  // ---- Which films are named in the whole galaxy: the best known, taking turns as it turns
+  let named = [], famous = [], leaving = null, swapped = 0;
+  function nameFamous() {
+    famous = [];
+    for (let i = 0; i < count && famous.length < FAMOUS; i++) if (shows(i)) famous.push(i);
+    named = famous.slice(0, w < 600 ? 14 : 30).map((film) => ({ film, alpha: 1, since: 0, item: -1, placed: true }));
+    leaving = null;
+  }
+  /** A film that isn't named yet, on the near side, with clear space around it. */
+  function nextName() {
+    const others = named.filter((n) => n.placed && n !== leaving).map((n) => screen(at(n.film)));
+    const middle = camera.position.distanceTo(heart), have = new Set(named.map((n) => n.film)), p = new Vector3();
+    for (let tries = 0; tries < 60; tries++) {
+      const film = famous[Math.floor(Math.random() * famous.length)];
+      if (have.has(film) || at(film, p).distanceTo(camera.position) > middle) continue;
+      const s = screen(p);
+      if (!s.seen || s.x < insets.left + 20 || s.x > w - 60 || s.y < insets.top + 20 || s.y > h - insets.bottom - 20) continue;
+      if (others.every((o) => Math.abs(o.y - s.y) > 24 || Math.abs(o.x - s.x) > 170)) return film;
+    }
+    return -1;
+  }
+  function takeTurns(now) {
+    if (!leaving && spin === 1 && now - swapped > SWAP) {
+      swapped = now;
+      // One that can't be seen goes first, then whichever has been up longest.
+      const oldest = (list) => list.reduce((a, b) => (b.since < a.since ? b : a), list[0]);
+      const slot = oldest(named.filter((n) => !n.placed)) ?? oldest(named);
+      if (slot) { leaving = slot; slot.next = nextName(); slot.from = now; if (slot.next < 0) leaving = null; }
+    }
+    if (!leaving) return;
+    const t = (now - leaving.from) / FADE;
+    if (t >= 1 && leaving.next >= 0) { leaving.film = leaving.next; leaving.next = -1; leaving.since = now; }
+    leaving.alpha = clamp01(t < 1 ? 1 - t : t - 1);
+    if (t >= 2) leaving = null;
+    touch();
   }
 
   // ---- Turning gently in Explore, while nobody's touching it and no film is open
@@ -422,6 +462,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const passed = Math.min(0.1, (now - last) / 1000);      // seconds, so fast screens don't turn faster
     last = now;
     turn(now, passed);
+    takeTurns(now);
     if (controls.update(passed)) dirty = true;
     if (!dirty) return;
     dirty = false;
@@ -433,8 +474,10 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   controls.addEventListener("end", () => { holding = false; });
 
   function resize(next = insets) {
+    const before = w < 600;
     insets = next;
     w = canvas.clientWidth || 1;
+    if (!named.length || before !== w < 600) nameFamous();
     h = canvas.clientHeight || 1;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
@@ -540,8 +583,8 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     },
     journey: setTrip,
     taste: setTaste,
-    time(y) { year = y; relight(); },
-    spotlight(k) { kind = k; relight(); },
+    time(y) { year = y; nameFamous(); relight(); },
+    spotlight(k) { kind = k; nameFamous(); relight(); },
     setEquation,
     show(next) {
       if (view === next) return;
