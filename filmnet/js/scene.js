@@ -546,7 +546,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     onPick(film);
   });
   // A tap acts at once and can bring the panel up under the finger, so stop the click that would follow it.
-  canvas.addEventListener("touchend", (e) => e.preventDefault(), { passive: false });
+  canvas.addEventListener("touchend", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || e.buttons || drawing() !== "galaxy") return;
     touched = performance.now();
