@@ -10,7 +10,7 @@ import { createLabels } from "./labels.js";
 
 const RADIUS = 100;       // the galaxy's size in scene units
 const ARROW = 60;         // scene units per 1.0 of vector length
-const SPIN = 0.7;         // turns of the galaxy in a minute, left alone
+const SPIN = 0.5;         // turns of the galaxy in a minute, left alone
 const REST = 4000;        // ms after the last touch before it starts turning again
 const SWAP = 1800;        // ms between one name giving way to another as it turns
 const FADE = 450;         // as long as the fade in the CSS
@@ -176,7 +176,10 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const half = Math.tan((camera.fov * Math.PI) / 360) * (Math.min(clearW, clearH) / h);
     return r / half;
   }
-  const home = () => fly(heart, standBack(spread), new Vector3(0.23, 0.27, 0.93).normalize());
+  function home() {
+    fly(heart, standBack(spread), new Vector3(0.23, 0.27, 0.93).normalize());
+    if (flight) flight.home = true;
+  }
 
   // ---- A journey: a line from film to film, red at the start and teal at the end
   const LEG = 420;
@@ -439,8 +442,8 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   // ---- Turning gently in Explore, while nobody's touching it and no film is open
   let touched = -REST, holding = false, spin = 0, last = 0;
   function turn(now, passed) {
-    if (holding || flight) touched = now;
-    const free = view === "galaxy" && selected < 0 && !reduced() && now - touched >= REST;
+    if (holding || flight) touched = flight?.home && !holding ? now - REST : now;    // back home, it turns straight away
+    const free = view === "galaxy" && selected < 0 && !flight && !reduced() && now - touched >= REST;
     spin = free ? Math.min(1, spin + passed / 2) : 0;       // two seconds to get going
     if (free) hover = -1;                                   // or its name would slide off with it
     controls.autoRotate = spin > 0;
