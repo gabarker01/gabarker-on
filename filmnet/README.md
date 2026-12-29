@@ -94,6 +94,9 @@ and not *as good as*.
 - **Adding a genre** (`js/mix.js`) keeps the answers to that genre and nudges the sum towards it. It used
   to be treated like any group, whose films can't be answers, so *Star Wars* + Comedy films could
   never find a comedy. Taking a genre away still leaves its films out.
+- **Adding a group**, such as Pixar films, to something else marks down answers that don't come halfway
+  towards that group from the rest of the mix. Without that, *The Godfather* + Pixar films gave two more
+  *Godfather*s. The settings were picked by reading 18 sums with the other groups, none with Muppets.
 - **Adding a mood** also marks down answers that aren't clearly more that way than the films in the
   mix, and limits each series to two. These settings were picked by looking at six films with Comedy and
   Funny, not by a score.

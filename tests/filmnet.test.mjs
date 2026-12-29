@@ -173,15 +173,6 @@ test("every film has details, and the matches agree with Python", () => {
     assert.ok(Math.abs(m.score - top[i][1]) < 1e-3);
   });
 });
-test("the examples on the page agree with Python, details included", () => {
-  films.presets.forEach((p, i) => {
-    const { total } = solve(p.terms, vecs, films.dim, films.groups);
-    const parts = p.terms.map((t) => ({ sign: t.sign, films: membersOf(t, films.groups) }));
-    const top = bestOf({ vecs, dim: films.dim, details, total, parts, share: info.share, skip: new Set(parts.flatMap((x) => x.films)) });
-    assert.deepEqual(top.map((m) => m.film), info.presets[i].map(([film]) => film));
-    top.forEach((m, j) => assert.ok(Math.abs(m.score - info.presets[i][j][1]) < 1e-3));
-  });
-});
 test("moods turn the details down", () => {
   assert.equal(room({}), 1);
   assert.ok(Math.abs(room({ funny: -50 }) - 0.6) < 1e-9);
@@ -343,4 +334,20 @@ test("sequels count as a series even where Wikidata has none", () => {
   assert.ok(same("Speed", "Speed 2: Cruise Control"));
   assert.ok(same("Wallace & Gromit: A Close Shave", "Wallace & Gromit: The Best of Aardman Animation"));
   assert.ok(!same("The Mission", "Mission: Impossible"));
+});
+test("adding a group finds films like that group, not just like the film", () => {
+  const top = (t, key) => titles(mix([film(t), group(key)], {}, details).top);
+  assert.ok(!top("The Godfather", "pixar").some((t) => t.startsWith("The Godfather")));
+  assert.equal(top("Rocky", "pixar")[0], "Kung Fu Panda");
+  assert.equal(top("Alice in Wonderland", "ghibli")[0], "The Cat Returns");
+});
+test("the examples on the page agree with Python, details, groups and all", () => {
+  films.presets.forEach((p, i) => {
+    const plus = p.terms.filter((t) => t.sign > 0), own = new Set(plus.length > 1 ? [] : plus.map((t) => films.series[t.film]));
+    const want = fewSequels(info.presets[i].map(([film, score]) => ({ film, score })), films.series, 10, own);
+    const top = mix(p.terms, {}, details).top.slice(0, want.length);
+    assert.ok(want.length >= 5, p.name);
+    assert.deepEqual(top.map((m) => m.film), want.map((m) => m.film), p.name);
+    top.forEach((m, j) => assert.ok(Math.abs(m.score - want[j].score) < 1e-3));
+  });
 });
