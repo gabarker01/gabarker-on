@@ -14,6 +14,7 @@ index.html, css/, js/   the page
   js/journey.js          the way from one film to another
   js/taste.js            the films you like, kept in the browser, and suggestions from them
   js/mix.js             the answers to a mix: films, groups, genres and moods together
+  js/wiki.js            the link to a film's Wikipedia page
   js/moods.js            what "Funny" and the other moods mean as directions
   js/details.js         the small things in each film, and what two films share
   js/surprises.js       the sums "Surprise me" deals out, with the answers tests check
@@ -206,7 +207,7 @@ It's a small set and one opinion of what's sensible, so read it as a sign, not p
 - **The story a film is based on** is a detail, from Wikidata (`02d_fetch_sources.py`), and the
   weightiest. It's how *Clueless* finds *Emma*.
 - **Details count 40%**, up from 30%.
-- **Journeys avoid series** (`training/series.py`): Wikidata's series, films sharing three or more named
+- **Journeys avoid series** (`training/series.py`): Wikidata's series, sequels by their titles (*Speed 2* goes with *Speed*), films sharing three or more named
   characters (not real people, or every film with Nixon in it would be one series), and
   retellings with one title. Real people still count as something two films share.
 

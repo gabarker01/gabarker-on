@@ -10,6 +10,7 @@ import { isGenre, mixer } from "../filmnet/js/mix.js";
 import { MOODS, moodTerms, moodVectors, room } from "../filmnet/js/moods.js";
 import { SURPRISES, dealer, surprises } from "../filmnet/js/surprises.js";
 import { bestOf, fewSequels, readDetails, reasons } from "../filmnet/js/details.js";
+import { wikiLink } from "../filmnet/js/wiki.js";
 import { read, write } from "../filmnet/js/links.js";
 import { axesFor, decode, guess, project, search, solve, fold, membersOf, wordSum } from "../filmnet/js/maths.js";
 
@@ -325,4 +326,21 @@ test("taking away limits every series but the film's own", () => {
   const lotr = titles(mix([film("The Lord of the Rings: The Fellowship of the Ring"), group("genre-fantasy", -1)], {}, details).top);
   assert.ok(lotr.filter((t) => t.startsWith("Star Wars")).length <= 2, lotr.join());
   assert.deepEqual(fewSequels([0, 1, 2, 3, 4, 5].map((film) => ({ film })), [5, 5, 5, 6, 6, 6], 10, new Set([5])).map((m) => m.film), [0, 1, 2, 3, 4]);
+});
+test("each film links to its Wikipedia page, or to a search", () => {
+  const link = (t) => wikiLink(films, film(t).film);
+  assert.deepEqual(link("Star Wars: Episode VI - Return of the Jedi"), { found: true, href: "https://en.wikipedia.org/wiki/Return_of_the_Jedi" });
+  assert.equal(link("Gladiator").found, true);
+  assert.equal(link("Wallace & Gromit: The Best of Aardman Animation").href,
+    "https://en.wikipedia.org/w/index.php?search=Wallace+%26+Gromit%3A+The+Best+of+Aardman+Animation+1996+film");
+  assert.equal(films.wiki.length, films.count);
+  const all = films.titles.map((_, i) => wikiLink(films, i));
+  assert.ok(all.every((l) => new URL(l.href).host === "en.wikipedia.org"));
+  assert.ok(all.filter((l) => l.found).length > films.count * .98);
+});
+test("sequels count as a series even where Wikidata has none", () => {
+  const same = (a, b) => films.series[film(a).film] > 0 && films.series[film(a).film] === films.series[film(b).film];
+  assert.ok(same("Speed", "Speed 2: Cruise Control"));
+  assert.ok(same("Wallace & Gromit: A Close Shave", "Wallace & Gromit: The Best of Aardman Animation"));
+  assert.ok(!same("The Mission", "Mission: Impossible"));
 });
