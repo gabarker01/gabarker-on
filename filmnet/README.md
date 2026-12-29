@@ -102,6 +102,7 @@ and not *as good as*.
   sea. Each series gets two places. These settings were picked by reading the answers for about a dozen films, not by a score.
 - **The map turns** once in about a minute and a half in Explore, starting four seconds after the last touch,
   while the 400 best-known films take turns to be named. It stays still with a film open, and for anyone who has asked for reduced motion.
+- **Tapping by a film's name** opens that film, even when another film's dot is nearer the finger.
 - **Look inside** (on a film) draws the real model for one film: its 100 numbers, the weights, a score
   for each of 1,978 tags and facts, and the best guesses. It's simplified: training
   picks random wrong words to compare with rather than scoring them all, and the
