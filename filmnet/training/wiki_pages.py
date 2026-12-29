@@ -69,11 +69,17 @@ def merged(wikidata, page):
 SHORT = 150          # words; a plot under this gets what the article's opening says as well
 
 
+def load_articles(folder):
+    """{IMDb ID: name of its Wikipedia article}. Wikidata gives most of them, by that ID."""
+    out = {j["imdb"]: j["article"] for j in map(json.loads, open(folder / "facts.jsonl"))}
+    out.update(json.loads((folder / "found.json").read_text()))
+    return out
+
+
 def load_plots(folder):
     """{IMDb ID: plot}, from 02_fetch_wiki.py and, where that has little, 02e_fetch_rest.py."""
     read = lambda f: map(json.loads, open(folder / f))
-    article = {j["imdb"]: j["article"] for j in read("facts.jsonl")}
-    article.update(json.loads((folder / "found.json").read_text()))
+    article = load_articles(folder)
     main, rest = {j["article"]: j["plot"] or "" for j in read("plots.jsonl")}, {j["article"]: j for j in read("rest.jsonl")}
     out = {}
     for i, a in article.items():

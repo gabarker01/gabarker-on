@@ -34,6 +34,22 @@ export const SURPRISES = [
   { sum: [318, "animation"], answer: "Paddington 2" },            // The Shawshank Redemption
   { sum: [1214, "western"], answer: "Cowboys & Aliens" },         // Alien
   { sum: [4226, 6377], answer: "50 First Dates" },                // Memento + Finding Nemo
+  { sum: [3247, "-comedy"], answer: "The Bells of St. Mary's" },  // Sister Act
+  { sum: [2174, "-comedy"], answer: "House on Haunted Hill" },    // Beetlejuice
+  { sum: [1682, "-comedy"], answer: "Dark City" },                // The Truman Show
+  { sum: [1265, "-comedy"], answer: "Source Code" },              // Groundhog Day
+  { sum: [110, "comedy"], answer: "A Knight's Tale" },            // Braveheart
+  { sum: [110, "animation"], answer: "Brave" },
+  { sum: [1101, "comedy"], answer: "Hot Shots!" },                // Top Gun
+  { sum: [527, "comedy"], answer: "Life Is Beautiful" },          // Schindler's List
+  { sum: [6936, "horror"], answer: "Krampus" },                   // Elf
+  { sum: [73017, "animation"], answer: "The Great Mouse Detective" },// Sherlock Holmes
+  { sum: [4022, "sci-fi"], answer: "The Martian" },               // Cast Away
+  { sum: [6539, "sci-fi"], answer: "Treasure Planet" },           // Pirates of the Caribbean
+  { sum: [8533, 4226], answer: "Eternal Sunshine of the Spotless Mind" },// The Notebook + Memento
+  { sum: [166461, 4022], answer: "Life of Pi" },                  // Moana + Cast Away
+  { sum: [8376, 1954], answer: "The Karate Kid" },                // Napoleon Dynamite + Rocky
+  { sum: [4816, 5418], answer: "Johnny English Reborn" },         // Zoolander + The Bourne Identity
 ];
 
 /** The sums as terms for the mix, less any whose films aren't here. */

@@ -11,7 +11,7 @@ from common import DATA, HERE, RAW, RESULTS, SEED, SITE, load_movies, load_split
 from details import AWAY
 from groups import GROUPS
 from series import series_of
-from wiki_pages import load_wiki
+from wiki_pages import load_articles, load_wiki
 
 TOP = 10_000
 movies = load_movies()
@@ -140,12 +140,24 @@ for p in json.loads((HERE / "presets.json").read_text()):
         t = next(idx[m] for m in muppet_xmas if movies.title[m] == "The Muppet Christmas Carol")
         muppet_rank = int((s > s[t]).sum()) + 1
 
+titles, years = [movies.title[m] for m in ids], [int(movies.year[m]) for m in ids]
+
+
+def article(title, year, name):
+    """Its Wikipedia article: 1, 2 or 3 if it's named as most are (js/wiki.js), 0 if there's none."""
+    name = (name or "").replace("_", " ")
+    usual = ["", title, f"{title} (film)", f"{title} ({year} film)"]
+    return usual.index(name) if name in usual else name
+
+
+named = load_articles(DATA / "wiki")
+wiki = [article(t, y, named.get(f"tt{links[m]}")) for m, t, y in zip(ids, titles, years)]
 SITE.mkdir(exist_ok=True)
 (SITE / "vectors.bin").write_bytes(q.tobytes())
 films = {"count": len(ids), "dim": q.shape[1], "genres": genres, "movieIds": [int(m) for m in ids],
-         "titles": [movies.title[m] for m in ids], "years": [int(movies.year[m]) for m in ids],
+         "titles": titles, "years": years,
          "masks": mask, "tags": [tags[j] for j in used_tags], "said": [[tag_at[int(j)] for j in x] for x in said],
-         "facts": facts, "places": places, "periods": periods, "people": people, "series": series_of(ids, [movies.title[m] for m in ids], [x["character"] for x in info]),
+         "facts": facts, "places": places, "periods": periods, "people": people, "series": series_of(ids, titles, years, [x["character"] for x in info]), "wiki": wiki,
          "xyz": xyz.ravel().tolist(), "groups": groups, "presets": presets}
 text = json.dumps(films, ensure_ascii=False, separators=(",", ":"))
 (SITE / "films.json").write_text(text)

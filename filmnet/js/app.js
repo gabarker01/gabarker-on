@@ -1,6 +1,7 @@
 import { load, loadDetails, loadWords, KINDS } from "./data.js";
 import { nearest } from "./maths.js";
 import { mixer } from "./mix.js";
+import { wikiLink } from "./wiki.js";
 import { bestOf, reasons } from "./details.js";
 import { createFinder } from "./finder.js";
 import { createNetwork, PARTS } from "./network.js";
@@ -98,6 +99,9 @@ function openFilm(film) {
   fact("film-place", "Set in", names(data.places));
   fact("film-period", "When", names(data.periods));
   fact("film-people", "Characters", names(data.people));
+  const wiki = wikiLink(data, film);
+  $("film-wiki").href = wiki.href;
+  $("film-wiki").textContent = wiki.found ? "Read about it on Wikipedia" : "Search for it on Wikipedia";
   matchList($("film-near"), near, [film]);
   $("film-plus").onclick = () => addTerm({ sign: 1, film });
   $("film-share").onclick = () => share(`${data.name(film)} on FilmNet`);
