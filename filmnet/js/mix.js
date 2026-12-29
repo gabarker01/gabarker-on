@@ -6,25 +6,28 @@ import { moodTerms, moodVectors, room, standUp } from "./moods.js";
 
 const PULL = 0.3;       // how far adding a genre moves the sum. A film is 1 long.
 const NEED = 0.4;       // with a mood at 100%, an answer should be at least this much more like it
-const SLOPE = 0.5;      // and loses this much of whatever it falls short by
+const WAY = 0.5;        // with a group added, an answer should come this far towards it from the rest of the mix
+const SLOPE = 0.5;      // and either way loses this much of whatever it falls short by
 
 /** A genre that's been added. Unlike "Muppet films", its films are what's being asked for. */
 export const isGenre = (t) => t.sign > 0 && !!t.group?.startsWith("genre-");
+
+const isGroup = (t) => t.sign > 0 && !!t.group && !isGenre(t);
 
 /** What the answers need to know about all the films, worked out once. */
 export function mixer({ vecs, dim, count, groups, tags, said, series }) {
   const moodWays = moodVectors({ vecs, dim, count, tags, said }), genreWays = new Map(), mean = new Float64Array(dim);
   for (let i = 0; i < count; i++) for (let d = 0; d < dim; d++) mean[d] += vecs[i * dim + d] / count;
-  /** From the average film towards the average one of this genre, PULL long. */
-  const towards = (key) => {
+  /** From the average film towards the average one of this group, `size` long. */
+  const towards = (key, size = PULL) => {
     if (!genreWays.has(key)) {
       const films = membersOf({ group: key }, groups), v = new Float64Array(dim);
       for (const f of films) for (let d = 0; d < dim; d++) v[d] += vecs[f * dim + d] / films.length;
       for (let d = 0; d < dim; d++) v[d] -= mean[d];
       const long = Math.hypot(...v) || 1;
-      genreWays.set(key, v.map((x) => (x / long) * PULL));
+      genreWays.set(key, v.map((x) => x / long));
     }
-    return genreWays.get(key);
+    return genreWays.get(key).map((x) => x * size);
   };
   const along = (film, way) => { let s = 0; for (let d = 0; d < dim; d++) s += vecs[film * dim + d] * way[d]; return s; };
 
@@ -40,11 +43,19 @@ export function mixer({ vecs, dim, count, groups, tags, said, series }) {
     }
     const solved = solve(parts.map((t) => (isGenre(t) ? { sign: 1, vec: towards(t.group) } : t)), vecs, dim, groups, 1);
     // Something funnier than Star Wars should be funnier, not just more Star Wars.
-    const plus = rest.filter((t) => t.sign > 0).map((t) => membersOf(t, groups));
+    const added = rest.filter((t) => t.sign > 0), plus = added.map((t) => membersOf(t, groups));
+    const typical = (films, way) => films.reduce((a, f) => a + along(f, way), 0) / films.length;
     const asks = !plus.length ? [] : Object.entries(moods).filter(([key, v]) => v && moodWays[key]).map(([key, v]) => {
       const way = moodWays[key].map((x) => x * Math.sign(v));
-      const from = plus.reduce((s, films) => s + films.reduce((a, f) => a + along(f, way), 0) / films.length, 0) / plus.length;
+      const from = plus.reduce((s, films) => s + typical(films, way), 0) / plus.length;
       return { way, least: from + (NEED * Math.abs(v)) / 100 };
+    });
+    // And The Godfather + Pixar films should be like a Pixar film, not just more of The Godfather.
+    added.forEach((t, n) => {
+      const others = plus.filter((_, m) => m !== n);
+      if (!isGroup(t) || !others.length) return;
+      const way = towards(t.group, 1), from = others.reduce((s, films) => s + typical(films, way), 0) / others.length;
+      asks.push({ way, least: from + WAY * Math.max(0, typical(plus[n], way) - from) });
     });
     const short = (film) => asks.reduce((s, { way, least }) => s + SLOPE * Math.max(0, least - along(film, way)), 0);
     const share = (small ?? details?.share ?? 0) * room(moods) * Math.max(0, 1 - (genres.length * PULL) / 2);

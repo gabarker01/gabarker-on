@@ -1,4 +1,4 @@
-// Sums for "Surprise me": MovieLens film numbers and genres, minus for what's taken away, each with an
+// Sums for "Surprise me": MovieLens film numbers, genres and groups, minus for what's taken away, each with an
 // answer worth finding. tests/filmnet.test.mjs checks that each answer is still near the top.
 export const SURPRISES = [
   { sum: [1265, 1407], answer: "Happy Death Day" },               // Groundhog Day + Scream
@@ -50,14 +50,31 @@ export const SURPRISES = [
   { sum: [166461, 4022], answer: "Life of Pi" },                  // Moana + Cast Away
   { sum: [8376, 1954], answer: "The Karate Kid" },                // Napoleon Dynamite + Rocky
   { sum: [4816, 5418], answer: "Johnny English Reborn" },         // Zoolander + The Bourne Identity
+  { sum: [2791, "-comedy"], answer: "Airport" },                  // Airplane!
+  { sum: [1278, "-comedy"], answer: "Frankenstein" },             // Young Frankenstein
+  { sum: [1136, "-comedy"], answer: "King Arthur" },              // Monty Python and the Holy Grail
+  { sum: [2019, "western"], answer: "The Magnificent Seven" },    // Seven Samurai
+  { sum: [1027, "comedy"], answer: "Robin Hood: Men in Tights" }, // Robin Hood: Prince of Thieves
+  { sum: [1203, "comedy"], answer: "My Cousin Vinny" },           // 12 Angry Men
+  { sum: [81591, "animation"], answer: "Perfect Blue" },          // Black Swan
+  { sum: [2059, "horror"], answer: "Sleepaway Camp" },            // The Parent Trap
+  { sum: [3948, 858], answer: "Analyze This" },                   // Meet the Parents + The Godfather
+  { sum: [3751, 1262], answer: "Valiant" },                       // Chicken Run + The Great Escape
+  { sum: [2294, 2728], answer: "300" },                           // Antz + Spartacus
+  { sum: [1214, "pixar"], answer: "Lightyear" },                  // Alien
+  { sum: [1032, "ghibli"], answer: "The Cat Returns" },           // Alice in Wonderland
 ];
 
 /** The sums as terms for the mix, less any whose films aren't here. */
 export function surprises({ movieIds, groups }) {
-  const term = (x) => (typeof x === "number" ? { sign: Math.sign(x), film: movieIds.indexOf(Math.abs(x)) }
-    : { sign: x[0] === "-" ? -1 : 1, group: `genre-${x.replace(/^-/, "")}` });
+  const has = (key) => groups.some((g) => g.key === key);
+  const term = (x) => {
+    if (typeof x === "number") return { sign: Math.sign(x), film: movieIds.indexOf(Math.abs(x)) };
+    const key = x.replace(/^-/, "");
+    return { sign: x[0] === "-" ? -1 : 1, group: has(key) ? key : `genre-${key}` };
+  };
   return SURPRISES.map(({ sum, answer }) => ({ answer, terms: sum.map(term) }))
-    .filter((s) => s.terms.every((t) => (t.group ? groups.some((g) => g.key === t.group) : t.film >= 0)));
+    .filter((s) => s.terms.every((t) => (t.group ? has(t.group) : t.film >= 0)));
 }
 /** Deals the list out in a random order, starting again only when all have been seen. */
 export function dealer(list, random = Math.random) {

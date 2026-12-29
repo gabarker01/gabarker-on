@@ -344,3 +344,9 @@ test("sequels count as a series even where Wikidata has none", () => {
   assert.ok(same("Wallace & Gromit: A Close Shave", "Wallace & Gromit: The Best of Aardman Animation"));
   assert.ok(!same("The Mission", "Mission: Impossible"));
 });
+test("adding a group finds films like that group, not just like the film", () => {
+  const top = (t, key) => titles(mix([film(t), group(key)], {}, details).top);
+  assert.ok(!top("The Godfather", "pixar").some((t) => t.startsWith("The Godfather")));
+  assert.equal(top("Rocky", "pixar")[0], "Kung Fu Panda");
+  assert.equal(top("Alice in Wonderland", "ghibli")[0], "The Cat Returns");
+});
