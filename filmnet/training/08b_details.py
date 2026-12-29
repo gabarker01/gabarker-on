@@ -45,7 +45,7 @@ groups = {g["key"]: g["films"] for g in f["groups"]}
 presets = []
 for p in f["presets"]:
     terms = [(t["sign"], [t["film"]] if "film" in t else groups[t["group"]]) for t in p["terms"]]
-    s = answers.score(terms)
+    s = answers.score(terms, [i for i, t in enumerate(p["terms"]) if not t.get("group", "genre-").startswith("genre-")])
     presets.append([[int(i), round(float(s[i]), 4)] for i in np.argsort(-s, kind="stable")[:10]])
     print(p["name"], [f["titles"][i] for i, _ in presets[-1][:5]])
 names, grades = tell(raw["names"], d.has)

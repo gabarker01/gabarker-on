@@ -10,10 +10,14 @@ its length. Taking all of it away leaves mostly noise when two films are much al
 middle line is there because a sum can't tell a film that's a bit like both from one
 that's exactly like the first, so sequels used to fill the answers.
 
-A group is the average of its films. moods, on the page, join the sum of vectors only."""
+A group is the average of its films. With anything else added, an answer also loses SLOPE
+of whatever it falls short of coming WAY of the distance towards the group from the rest
+(js/mix.js), or The Godfather + Pixar films gives more of The Godfather. moods, on the page, join the sum of vectors only."""
 import numpy as np
 
 from details import AWAY, LOPSIDED, SHARE
+
+WAY, SLOPE = 0.5, 0.5
 
 
 class Answers:
@@ -25,8 +29,15 @@ class Answers:
         q = np.asarray(self.w[films].sum(0)).ravel()
         return np.sqrt(np.maximum(self.w @ (q / max(np.linalg.norm(q), 1e-12)), 0))
 
-    def score(self, terms):
-        """terms: [(1 or -1, [films])]. One number per film, -9 for those in the sum."""
+    def short(self, group, others):
+        """How far each film falls short of coming WAY of the distance towards a group."""
+        way = self.v[group].mean(0) - self.v.mean(0)
+        along = self.v @ (way / np.linalg.norm(way))
+        start = np.mean([along[m].mean() for m in others])
+        return np.maximum(0, start + WAY * max(0, along[group].mean() - start) - along)
+
+    def score(self, terms, groups=()):
+        """terms: [(1 or -1, [films])]. groups: which of them are groups, but not genres. One number per film, -9 for those in the sum."""
         plus = [m for s, m in terms if s > 0]
         size = lambda s: 1 if s > 0 else -self.away if plus else -1
         middle = lambda m: self.v[m].astype(np.float64).mean(0)
@@ -37,5 +48,9 @@ class Answers:
         if len(plus) > 1:
             like = np.array([(1 - self.share) * (self.v @ middle(m)) / np.linalg.norm(middle(m)) + self.share * x for (s, m), x in zip(terms, small) if s > 0])
             out = out - self.lopsided * np.abs(like - like.mean(0)).mean(0)
+        for g in groups:
+            others = [m for i, (s, m) in enumerate(terms) if s > 0 and i != g]
+            if terms[g][0] > 0 and others:
+                out = out - SLOPE * self.short(terms[g][1], others)
         out[[i for _, m in terms for i in m]] = -9
         return out
