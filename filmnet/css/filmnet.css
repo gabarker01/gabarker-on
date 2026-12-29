@@ -44,7 +44,8 @@ ol, ul { list-style: none; }
 .is-network :is(#sky, .labels, .no-gl) { visibility: hidden; }
 
 .labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.labels span { position: absolute; top: 0; left: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 17px/1.1 var(--credits); letter-spacing: .02em; text-shadow: 0 0 4px var(--ground), 0 0 10px var(--ground), 0 1px 2px var(--ground); }
+.labels span { position: absolute; top: 0; left: 0; opacity: 0; will-change: transform; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 17px/1.1 var(--credits); letter-spacing: .02em; text-shadow: 0 0 4px var(--ground), 0 0 10px var(--ground), 0 1px 2px var(--ground); }
+.labels .on { opacity: 1; }
 .labels .faint { color: #d3deea; font-weight: 400; font-size: 16px; }
 .labels .chosen { font-size: 25px; font-weight: 700; max-width: min(340px, 70vw); }
 .labels .hot { font-size: 19px; font-weight: 700; max-width: 320px; }
@@ -303,6 +304,8 @@ dialog form { margin-top: 20px; }
   .panel { top: 118px; bottom: 10px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .labels span { transition: opacity .45s ease; }
+  .labels .hot { transition-duration: .15s; }
   .matches button::after { transition: width .35s ease; }
   .tabs button, .does button, .home { transition: transform .15s ease; }
   .glow { animation: round 5s linear infinite; }

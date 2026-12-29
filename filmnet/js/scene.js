@@ -13,7 +13,7 @@ const ARROW = 60;         // scene units per 1.0 of vector length
 const SPIN = 0.7;         // turns of the galaxy in a minute, left alone
 const REST = 4000;        // ms after the last touch before it starts turning again
 const SWAP = 1800;        // ms between one name giving way to another as it turns
-const FADE = 600;
+const FADE = 450;         // as long as the fade in the CSS
 const FAMOUS = 400;       // the best-known films take turns to be named
 const PLUS = "#ff5a4d";
 const MINUS = "#3fd8c4";
@@ -30,7 +30,10 @@ void main() {
   gl_Position = projectionMatrix * mv;
   vLit = mix(uDim, 1.0, lit) * uFade;
   vTint = tint;
-  gl_PointSize = clamp(size * (1.0 + lit * step(uDim, 0.99) * uGrow) * uScale / -mv.z, uMin, uMin * 28.0);
+  float wide = clamp(size * (1.0 + lit * step(uDim, 0.99) * uGrow) * uScale / -mv.z, uMin, uMin * 28.0);
+  // A dot only a pixel or two wide flickers as it slides between pixels: draw it wider and dimmer.
+  gl_PointSize = max(wide, 4.2);
+  vLit *= pow(wide / gl_PointSize, 1.3);
 }`;
 const FRAG = `
 varying vec3 vTint; varying float vLit;
@@ -350,28 +353,27 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   }
   function labels() {
     const items = [];
-    const push = (p, text, cls, gap, sides) => { const s = screen(p); if (s.seen) items.push({ text, cls, x: s.x, y: s.y, gap, sides }); };
+    const push = (p, text, cls, gap, sides, film = -1, out = false) => { const s = screen(p); if (s.seen) items.push({ text, cls, x: s.x, y: s.y, gap, sides, film, out }); };
+    const pushFilm = (f, cls, gap, out) => push(at(f), data.titles[f], cls, gap, undefined, f, out);
     if (drawing() === "galaxy") {
-      if (hover >= 0 && hover !== selected) push(at(hover), data.name(hover), "hot", 12);
+      if (hover >= 0 && hover !== selected) push(at(hover), data.name(hover), "hot", 12, undefined, hover);
       if (selected >= 0 && view === "galaxy") {
-        push(at(selected), data.titles[selected], "chosen", 14);
-        for (const n of near) push(at(n.film), data.titles[n.film], "", 9);
+        pushFilm(selected, "chosen", 14);
+        for (const n of near) pushFilm(n.film, "", 9);
       } else if (view === "journey" && trip.length) {
         // The two ends first: when there isn't room, a stop goes without its name.
         const end = (i) => !i || i === trip.length - 1;
-        [...trip.keys()].sort((a, b) => end(b) - end(a)).forEach((i) => push(at(trip[i]), data.titles[trip[i]], end(i) ? "chosen" : "", 11));
+        [...trip.keys()].sort((a, b) => end(b) - end(a)).forEach((i) => pushFilm(trip[i], end(i) ? "chosen" : "", 11));
       } else if (view === "taste" && you) {
         push(you, youName, "plus you", 18);
-        for (const f of likes) push(at(f), data.titles[f], "hot", 11);
-        for (const f of next10) push(at(f), data.titles[f], "", 9);
+        for (const f of likes) pushFilm(f, "hot", 11);
+        for (const f of next10) pushFilm(f, "", 9);
       } else if (view === "play") {
-        if (found >= 0) push(at(found), data.titles[found], "chosen", 14);
-        for (const f of marks) push(at(f), data.titles[f], "", 9);
+        if (found >= 0) pushFilm(found, "chosen", 14);
+        for (const f of marks) pushFilm(f, "", 9);
       } else {
-        for (const n of named) {
-          const s = screen(at(n.film));
-          n.item = s.seen ? items.push({ text: data.titles[n.film], cls: "faint", x: s.x, y: s.y, gap: 8, alpha: n.alpha }) - 1 : -1;
-        }
+        for (const n of named) pushFilm(n.film, "faint", 8);
+        for (const g of going) pushFilm(g.film, "faint", 8, true);
       }
     } else if (equation) {
       const e = equation;
@@ -387,25 +389,29 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
           push(e.tips[i].clone().lerp(e.tips[i + 1], n.sign > 0 ? 0.5 : 0.25), `${n.sign > 0 ? "+" : "−"} ${n.text}`, n.sign > 0 ? "plus" : "minus", flat ? 7 : 14, flat ? (n.sign > 0 ? [2, 3, 0, 1] : [3, 2, 0, 1]) : left ? [1, 3, 0, 2] : [0, 2, 1, 3]);
         }
       });
-      if (e.shownFilms > 0) push(e.films[0]?.position ?? e.finish, data.titles[e.top[0]?.film] ?? "", "chosen", 13);
+      if (e.shownFilms > 0) push(e.films[0]?.position ?? e.finish, data.titles[e.top[0]?.film] ?? "", "chosen", 13, undefined, e.top[0]?.film);
       if (e.shownFilms >= 0) push(e.finish, "Answer", "answer", 12, [3, 0, 1, 2]);
-      for (let i = 1; i < Math.min(e.top.length, e.shownFilms); i++) push(e.films[i].position, data.titles[e.top[i].film], "", 9);
+      for (let i = 1; i < Math.min(e.top.length, e.shownFilms); i++) push(e.films[i].position, data.titles[e.top[i].film], "", 9, undefined, e.top[i].film);
     }
-    const room = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 });
-    for (const n of named) n.placed = n.item >= 0 && !!room[n.item];
+    const { boxes, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, spin > 0);
+    names = items.flatMap((it, i) => (boxes[i] && it.film >= 0 ? [{ film: it.film, box: boxes[i] }] : []));
+    const showing = new Set(names.map((n) => n.film));
+    for (const n of named) n.placed = showing.has(n.film);
+    if (waiting) touch();
   }
 
   // ---- Which films are named in the whole galaxy: the best known, taking turns as it turns
-  let named = [], famous = [], leaving = null, swapped = 0;
+  let named = [], famous = [], going = [], swapped = 0;
+  let names = [];          // every film name on screen, and where
   function nameFamous() {
     famous = [];
     for (let i = 0; i < count && famous.length < FAMOUS; i++) if (shows(i)) famous.push(i);
-    named = famous.slice(0, w < 600 ? 14 : 30).map((film) => ({ film, alpha: 1, since: 0, item: -1, placed: true }));
-    leaving = null;
+    named = famous.slice(0, w < 600 ? 14 : 30).map((film) => ({ film, since: 0, placed: true }));
+    going = [];
   }
   /** A film that isn't named yet, on the near side, with clear space around it. */
   function nextName() {
-    const others = named.filter((n) => n.placed && n !== leaving).map((n) => screen(at(n.film)));
+    const others = named.filter((n) => n.placed).map((n) => screen(at(n.film)));
     const middle = camera.position.distanceTo(heart), have = new Set(named.map((n) => n.film)), p = new Vector3();
     for (let tries = 0; tries < 60; tries++) {
       const film = famous[Math.floor(Math.random() * famous.length)];
@@ -417,18 +423,16 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     return -1;
   }
   function takeTurns(now) {
-    if (!leaving && spin === 1 && now - swapped > SWAP) {
-      swapped = now;
-      // One that can't be seen goes first, then whichever has been up longest.
-      const oldest = (list) => list.reduce((a, b) => (b.since < a.since ? b : a), list[0]);
-      const slot = oldest(named.filter((n) => !n.placed)) ?? oldest(named);
-      if (slot) { leaving = slot; slot.next = nextName(); slot.from = now; if (slot.next < 0) leaving = null; }
-    }
-    if (!leaving) return;
-    const t = (now - leaving.from) / FADE;
-    if (t >= 1 && leaving.next >= 0) { leaving.film = leaving.next; leaving.next = -1; leaving.since = now; }
-    leaving.alpha = clamp01(t < 1 ? 1 - t : t - 1);
-    if (t >= 2) leaving = null;
+    if (going.length && now >= going[0].until) { going.shift(); touch(); }
+    if (spin < 1 || now - swapped < SWAP) return;
+    swapped = now;
+    // One that can't be seen goes first, then whichever has been up longest.
+    const oldest = (list) => list.reduce((a, b) => (b.since < a.since ? b : a), list[0]);
+    const slot = oldest(named.filter((n) => !n.placed)) ?? oldest(named);
+    const next = slot ? nextName() : -1;
+    if (next < 0) return;
+    going.push({ film: slot.film, until: now + FADE });
+    Object.assign(slot, { film: next, since: now });
     touch();
   }
 
@@ -493,6 +497,15 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   }
 
   // ---- Tapping
+  /** The film whose name is at or close to this spot: names come before dots, however near. */
+  function pickName(x, y, reach) {
+    let best = -1, near = reach;
+    for (const { film, box: [l, t, r, b] } of names) {
+      const d = Math.hypot(Math.max(l - x, 0, x - r), Math.max(t - y, 0, y - b));
+      if (d < near) { near = d; best = film; }
+    }
+    return best;
+  }
   function pick(x, y, reach) {
     let best = -1, score = Infinity;
     for (let i = 0; i < count; i++) {
@@ -525,13 +538,15 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     if (!down || Math.hypot(e.offsetX - down.x, e.offsetY - down.y) > 8 || e.timeStamp - down.t > 500) return;
     down = null;
     const reach = e.pointerType === "mouse" ? 14 : 26;
-    const film = drawing() === "galaxy" ? pick(e.offsetX, e.offsetY, reach) : pickMaths(e.offsetX, e.offsetY, reach);
+    const named = pickName(e.offsetX, e.offsetY, e.pointerType === "mouse" ? 12 : 20);
+    const film = named >= 0 ? named : drawing() === "galaxy" ? pick(e.offsetX, e.offsetY, reach) : pickMaths(e.offsetX, e.offsetY, reach);
     onPick(film);
   });
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || e.buttons || drawing() !== "galaxy") return;
     touched = performance.now();
-    const next = pick(e.offsetX, e.offsetY, 10);
+    const named = pickName(e.offsetX, e.offsetY, 12);
+    const next = named >= 0 ? named : pick(e.offsetX, e.offsetY, 10);
     canvas.style.cursor = next >= 0 ? "pointer" : "";
     if (next !== hover) { hover = next; touch(); }
   });
