@@ -100,7 +100,7 @@ function openFilm(film) {
   const near = matchesFor(film);
   $("film-title").textContent = data.titles[film];
   $("film-meta").style.setProperty("--kind", KINDS[data.kinds[film]].color);      // its colour on the map
-  $("film-meta").textContent = [data.years[film] || "", data.genresOf(film).join(", ")].filter(Boolean).join(". ");
+  $("film-meta").textContent = [data.years[film] || "", data.genresOf(film).join(", ")].filter(Boolean).map((x) => `${x}.`).join(" ");
   fact("film-said", "Tags", data.said[film].slice(0, 6).map((t) => data.tags[t]).join(", "));
   const names = (list) => (list?.[film] ?? []).slice(0, 3).map((t) => data.facts[t]).join(", ");
   fact("film-place", "Set in", names(data.places));
