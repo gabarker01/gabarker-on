@@ -74,7 +74,7 @@ ol, ul { list-style: none; }
 .tabs button { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; border-radius: 26px; font: 600 12px/1.1 var(--text); color: var(--soft); }
 .tabs svg { width: 25px; height: 25px; fill: currentColor; }
 .tabs button[aria-selected="true"] { color: var(--screen); background: rgb(255 255 255 / .13); }
-.tabs button:active, .does button:active, .home:active { transform: scale(.96); }
+.tabs button:active, .does button:active, .film-does button:active, .home:active { transform: scale(.96); }
 
 .toast { position: fixed; z-index: 3; left: 50%; bottom: calc(var(--bar) + 14px); max-width: 86vw; padding: 12px 20px; border-radius: 22px; font-weight: 600; transform: translateX(-50%); }
 
@@ -115,11 +115,28 @@ h3 { margin: 20px 0 8px; font-size: 15px; font-weight: 600; color: var(--soft); 
 .back { display: flex; align-items: center; gap: 4px; max-width: 100%; min-height: 44px; margin: -8px 0 4px -6px; color: var(--minus); }
 .back svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.film-meta { margin-top: 4px; color: var(--soft); }
-.film-fact { margin-top: 6px; line-height: 1.35; }
-.film-fact b { font-weight: 600; }
-.film-wiki { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-bottom: -10px; color: var(--soft); }
-.film-wiki:hover { color: inherit; }
+.film-meta { margin-top: 5px; color: var(--soft); }
+.film-meta::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--kind); }
+/* What you can do with a film: one row of four, like a place in Maps. */
+.film-does { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.film-does button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; border-radius: 14px; font: 600 13px/1.1 var(--text); white-space: nowrap; background: var(--raised); }
+.film-does svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.film-does .main { background: var(--plus); color: var(--on-tone); }
+.head-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.head-row h3 { margin: 0; }
+#film h3 { font-size: 18px; font-weight: 700; color: var(--screen); }
+.head-row .more { min-height: 44px; padding-left: 16px; font-size: 15px; font-weight: 600; color: var(--soft); }
+.head-row .more:hover { color: var(--screen); }
+#film-near.is-short li:nth-child(n + 4) { display: none; }
+/* Facts in two columns, so the eye can run down either. */
+.about { padding: 0 14px; border-radius: 14px; background: #12273d; }
+.about dl { margin: 0; }
+.about dl > div { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--seam); font-size: 16px; line-height: 1.3; }
+.about dt { color: var(--soft); }
+.about dd { margin: 0; user-select: text; -webkit-user-select: text; }
+.about a { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 16px; text-decoration: none; }
+.about a:hover span { text-decoration: underline; }
+.about svg { width: 20px; height: 20px; fill: none; stroke: var(--soft); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .does { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .does:empty { display: none; }
 .does button, dialog button { min-height: 46px; padding: 0 17px; border-radius: 14px; font-weight: 600; background: var(--raised); }
@@ -185,7 +202,7 @@ button.minus { background: var(--minus); }
 /* Your taste */
 .film-head h2 { flex: 1; }
 .heart { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -2px -10px 0 0; }
-.heart svg { width: 30px; height: 30px; fill: none; stroke: var(--soft); stroke-width: 2; }
+.heart svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--raised); fill: none; stroke: currentColor; stroke-width: 2.4; }
 .heart[aria-pressed="true"] svg { fill: var(--plus); stroke: var(--plus); }
 #taste-say { margin: 6px 0 14px; }
 #liked { margin-bottom: 10px; }
@@ -225,9 +242,9 @@ button.minus { background: var(--minus); }
 .answer-do { display: flex; gap: 18px; }
 /* The way into the network: its own red and teal, running round the edge like a signal. */
 @property --turn { syntax: "<angle>"; inherits: false; initial-value: 40deg; }
-.does .glow { display: flex; align-items: center; gap: 8px; border: 1.5px solid transparent; background: linear-gradient(#102640, #102640) padding-box, conic-gradient(from var(--turn), var(--plus), #2c5075 22%, var(--minus) 50%, #2c5075 72%, var(--plus)) border-box; box-shadow: -5px 0 18px -3px rgb(255 90 77 / .5), 5px 0 18px -3px rgb(63 216 196 / .5); }
-.does .glow:hover { box-shadow: -6px 0 24px -1px rgb(255 90 77 / .7), 6px 0 24px -1px rgb(63 216 196 / .7); }
-.glow svg { width: 21px; height: 21px; fill: var(--screen); stroke: var(--soft); stroke-width: 1.2; }
+.film-does .glow { border: 1.5px solid transparent; background: linear-gradient(#102640, #102640) padding-box, conic-gradient(from var(--turn), var(--plus), #2c5075 22%, var(--minus) 50%, #2c5075 72%, var(--plus)) border-box; box-shadow: -5px 0 18px -3px rgb(255 90 77 / .5), 5px 0 18px -3px rgb(63 216 196 / .5); }
+.film-does .glow:hover { box-shadow: -6px 0 24px -1px rgb(255 90 77 / .7), 6px 0 24px -1px rgb(63 216 196 / .7); }
+.glow svg { fill: var(--screen); stroke: var(--soft); stroke-width: 1.2; }
 .glow circle { stroke: none; }
 .play h2 { font: 700 34px/1 var(--credits); }
 .play-say { margin: 8px 0 14px; }
@@ -303,11 +320,15 @@ dialog form { margin-top: 20px; }
 @media (max-height: 480px) and (min-width: 800px) {
   .panel { top: 118px; bottom: 10px; }
 }
+@media (max-width: 359px) {
+  .film-does { gap: 6px; }
+  .film-does button { font-size: 12px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .labels span { transition: opacity .45s ease; }
   .labels .hot { transition-duration: .15s; }
   .matches button::after { transition: width .35s ease; }
-  .tabs button, .does button, .home { transition: transform .15s ease; }
+  .tabs button, .does button, .film-does button, .home { transition: transform .15s ease; }
   .glow { animation: round 5s linear infinite; }
   @keyframes round { to { --turn: 400deg; } }
 }

@@ -242,6 +242,8 @@ export function createNetwork({ canvas, data, words, reduced, onPick }) {
     down = null;
     if (tap) onPick(pick(e.clientX, e.clientY, e.pointerType === "mouse" ? 12 : 20));
   });
+  // A tap acts at once and can bring the panel up under the finger, so stop the click that would follow it.
+  canvas.addEventListener("touchend", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   /** What's under a tap: a node, the wires between two layers, or nothing. */
   function pick(x, y, reach) {
     let best = null, d = reach;

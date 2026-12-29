@@ -14,28 +14,28 @@
   <title>FilmNet</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2302060c'/%3E%3Cpath d='M8 31L19 13' stroke='%23ff5a4d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13L30 21' stroke='%233fd8c4' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='22' r='4' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="/filmnet/vendor/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=22">
+  <link rel="stylesheet" href="/filmnet/css/filmnet.css?v=23">
   <!-- One version for every script, so a cached old one is never mixed with new ones. -->
   <script type="importmap">{ "imports": {
-    "/filmnet/js/daily.js": "/filmnet/js/daily.js?v=22",
-    "/filmnet/js/data.js": "/filmnet/js/data.js?v=22",
-    "/filmnet/js/details.js": "/filmnet/js/details.js?v=22",
-    "/filmnet/js/explain.js": "/filmnet/js/explain.js?v=22",
-    "/filmnet/js/finder.js": "/filmnet/js/finder.js?v=22",
-    "/filmnet/js/journey.js": "/filmnet/js/journey.js?v=22",
-    "/filmnet/js/labels.js": "/filmnet/js/labels.js?v=22",
-    "/filmnet/js/links.js": "/filmnet/js/links.js?v=22",
-    "/filmnet/js/maths.js": "/filmnet/js/maths.js?v=22",
-    "/filmnet/js/mix.js": "/filmnet/js/mix.js?v=22",
-    "/filmnet/js/moods.js": "/filmnet/js/moods.js?v=22",
-    "/filmnet/js/network.js": "/filmnet/js/network.js?v=22",
-    "/filmnet/js/play.js": "/filmnet/js/play.js?v=22",
-    "/filmnet/js/scene.js": "/filmnet/js/scene.js?v=22",
-    "/filmnet/js/surprises.js": "/filmnet/js/surprises.js?v=22",
-    "/filmnet/js/taste.js": "/filmnet/js/taste.js?v=22",
-    "/filmnet/js/wiki.js": "/filmnet/js/wiki.js?v=22"
+    "/filmnet/js/daily.js": "/filmnet/js/daily.js?v=23",
+    "/filmnet/js/data.js": "/filmnet/js/data.js?v=23",
+    "/filmnet/js/details.js": "/filmnet/js/details.js?v=23",
+    "/filmnet/js/explain.js": "/filmnet/js/explain.js?v=23",
+    "/filmnet/js/finder.js": "/filmnet/js/finder.js?v=23",
+    "/filmnet/js/journey.js": "/filmnet/js/journey.js?v=23",
+    "/filmnet/js/labels.js": "/filmnet/js/labels.js?v=23",
+    "/filmnet/js/links.js": "/filmnet/js/links.js?v=23",
+    "/filmnet/js/maths.js": "/filmnet/js/maths.js?v=23",
+    "/filmnet/js/mix.js": "/filmnet/js/mix.js?v=23",
+    "/filmnet/js/moods.js": "/filmnet/js/moods.js?v=23",
+    "/filmnet/js/network.js": "/filmnet/js/network.js?v=23",
+    "/filmnet/js/play.js": "/filmnet/js/play.js?v=23",
+    "/filmnet/js/scene.js": "/filmnet/js/scene.js?v=23",
+    "/filmnet/js/surprises.js": "/filmnet/js/surprises.js?v=23",
+    "/filmnet/js/taste.js": "/filmnet/js/taste.js?v=23",
+    "/filmnet/js/wiki.js": "/filmnet/js/wiki.js?v=23"
   } }</script>
-  <link rel="modulepreload" href="/filmnet/js/scene.js?v=22">
+  <link rel="modulepreload" href="/filmnet/js/scene.js?v=23">
 </head>
 <body>
   <canvas id="sky" tabindex="0" aria-label="3D view of the films. Arrow keys turn it, plus and minus zoom. Everything in it can also be reached from the panel."></canvas>
@@ -68,19 +68,24 @@
             <button type="button" class="close" id="film-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
           <p class="film-meta" id="film-meta"></p>
-          <p class="film-fact" id="film-said" hidden></p>
-          <p class="film-fact" id="film-place" hidden></p>
-          <p class="film-fact" id="film-period" hidden></p>
-          <p class="film-fact" id="film-people" hidden></p>
-          <a class="film-wiki" id="film-wiki" target="_blank" rel="noopener"></a>
-          <div class="does">
-            <button type="button" class="main" id="film-plus">Add to mix</button>
-            <button type="button" id="film-share">Share</button>
-            <button type="button" id="film-inside" class="glow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l14 6M5 18l14-6M5 6l7 12M5 18L12 6"/><circle cx="5" cy="6" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="12" r="2.8"/></svg>Look inside</button>
-            <button type="button" id="film-journey">Journey to…</button>
+          <div class="film-does">
+            <button type="button" class="main" id="film-plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to mix</button>
+            <button type="button" class="glow" id="film-inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l14 6M5 18l14-6M5 6l7 12M5 18L12 6"/><circle cx="5" cy="6" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="12" r="2.8"/></svg>Look inside</button>
+            <button type="button" id="film-journey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 18H15a3.500 3.500 0 0 0 0-7H9a3 3 0 0 1 0-6h7"/><circle cx="5" cy="18" r="2.300"/><circle cx="18.500" cy="5" r="2.300"/></svg>Journey</button>
+            <button type="button" id="film-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-3.500L16 7M8 10.500H6V20.500h12v-10h-2"/></svg>Share</button>
           </div>
-          <h3>Most in common</h3>
-          <ol class="matches" id="film-near"></ol>
+          <div class="head-row"><h3 id="film-near-title">Most in common</h3><button type="button" class="more" id="film-all" aria-expanded="false" aria-controls="film-near"></button></div>
+          <ol class="matches" id="film-near" aria-labelledby="film-near-title"></ol>
+          <h3>About</h3>
+          <div class="about">
+            <dl>
+              <div id="film-said" hidden></div>
+              <div id="film-place" hidden></div>
+              <div id="film-period" hidden></div>
+              <div id="film-people" hidden></div>
+            </dl>
+            <a id="film-wiki" target="_blank" rel="noopener"><span id="film-wiki-say"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.500 7H17v7.500"/></svg></a>
+          </div>
         </div>
         <div id="key">
           <div class="years" id="years" role="group" aria-label="Travel through time" hidden>
@@ -187,6 +192,6 @@
   </dialog>
 
   <noscript><p class="no-gl">FilmNet needs JavaScript to run.</p></noscript>
-  <script type="module" src="/filmnet/js/app.js?v=22"></script>
+  <script type="module" src="/filmnet/js/app.js?v=23"></script>
 </body>
 </html>
