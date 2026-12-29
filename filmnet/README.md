@@ -100,7 +100,7 @@ and not *as good as*.
 - **Adding a mood** also marks down answers that aren't clearly more that way than the films in the
   mix, and answers less like those films than their 300th nearest, or *Jaws* made fully Romantic forgets the
   sea. Each series gets two places. These settings were picked by reading the answers for about a dozen films, not by a score.
-- **The map turns** once in about a minute and a half in Explore, starting four seconds after the last touch,
+- **The map turns** once in about two minutes in Explore, starting four seconds after the last touch or as soon as you go home,
   while the 400 best-known films take turns to be named. It stays still with a film open, and for anyone who has asked for reduced motion.
 - **Tapping by a film's name** opens that film, even when another film's dot is nearer the finger.
 - **Look inside** (on a film) draws the real model for one film: its 100 numbers, the weights, a score
