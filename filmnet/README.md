@@ -98,8 +98,8 @@ and not *as good as*.
   towards that group from the rest of the mix. Without that, *The Godfather* + Pixar films gave two more
   *Godfather*s. The settings were picked by reading 18 sums with the other groups, none with Muppets.
 - **Adding a mood** also marks down answers that aren't clearly more that way than the films in the
-  mix, and limits each series to two. These settings were picked by looking at six films with Comedy and
-  Funny, not by a score.
+  mix, and answers less like those films than their 300th nearest, or *Jaws* made fully Romantic forgets the
+  sea. Each series gets two places. These settings were picked by reading the answers for about a dozen films, not by a score.
 - **Look inside** (on a film) draws the real model for one film: its 100 numbers, the weights, a score
   for each of 1,978 tags and facts, and the best guesses. It's simplified: training
   picks random wrong words to compare with rather than scoring them all, and the
@@ -214,7 +214,8 @@ It's a small set and one opinion of what's sensible, so read it as a sign, not p
   characters (not real people, or every film with Nixon in it would be one series), and
   retellings with one title. Real people still count as something two films share.
 
-The Muppet, Toad and *Emma* sums were not used for any choice. The Muppet sum still gives *The
+The Muppet, Toad and *Emma* sums were not used for any choice, though a simpler Muppet sum is one of the
+page's examples. The Muppet sum still gives *The
 Muppet Christmas Carol* first of 29,769. *Emma* + *Mean Girls* gives *Clueless* first, but it's
 now partly told: Wikidata says *Clueless* is based on *Emma*. *Scrooge* + *Mr. Toad's Wild
 Ride* used to give the Muppets first and now gives them second, after *Mickey's Christmas Carol*,

@@ -11,7 +11,8 @@
     10,
     10,
     10,
-    9,
+    10,
+    10,
     9
   ],
   "muppet_rank_on_the_page": 1,
@@ -21,8 +22,8 @@
       "gzipped": 872032
     },
     "films.json": {
-      "bytes": 2115921,
-      "gzipped": 833793
+      "bytes": 2116097,
+      "gzipped": 833838
     }
   }
 }

@@ -1,12 +1,8 @@
 [
-  {"name": "Muppet sum",
-   "terms": [{"sign": 1, "movieId": 1099}, {"sign": 1, "group": "muppets"}, {"sign": -1, "group": "genre-children"}]},
-  {"name": "Samurai Shakespeare",
-   "terms": [{"sign": 1, "movieId": 7069}, {"sign": 1, "movieId": 2019}]},
-  {"name": "Austen at high school",
-   "terms": [{"sign": 1, "movieId": 838}, {"sign": 1, "movieId": 7451}]},
-  {"name": "The ship without the love story",
-   "terms": [{"sign": 1, "movieId": 1721}, {"sign": -1, "group": "genre-romance"}]},
-  {"name": "No jokes, just zombies",
-   "terms": [{"sign": 1, "movieId": 8874}, {"sign": -1, "group": "genre-comedy"}]}
+  {"name": "Scrooge meets the Muppets", "terms": [{"sign": 1, "movieId": 1099}, {"sign": 1, "group": "muppets"}]},
+  {"name": "Home Alone without the jokes", "terms": [{"sign": 1, "movieId": 586}, {"sign": -1, "group": "genre-comedy"}]},
+  {"name": "Rocky, but cute", "terms": [{"sign": 1, "movieId": 1954}, {"sign": 1, "group": "pixar"}]},
+  {"name": "Lost memory, lost fish", "terms": [{"sign": 1, "movieId": 4226}, {"sign": 1, "movieId": 6377}]},
+  {"name": "Meet the mob", "terms": [{"sign": 1, "movieId": 3948}, {"sign": 1, "movieId": 858}]},
+  {"name": "Dance for your supper", "terms": [{"sign": 1, "movieId": 95449}, {"sign": 1, "movieId": 3967}]}
 ]

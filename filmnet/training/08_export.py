@@ -136,9 +136,11 @@ for p in json.loads((HERE / "presets.json").read_text()):
     presets.append({"name": p["name"], "terms": terms,
                     "expected": [[int(i), round(float(s[i]), 4)] for i in best]})
     print(p["name"], [f"{movies.title[ids[i]]} {s[i]:.3f}" for i in best])
-    if p["name"].startswith("Muppet"):
-        t = next(idx[m] for m in muppet_xmas if movies.title[m] == "The Muppet Christmas Carol")
-        muppet_rank = int((s > s[t]).sum()) + 1
+
+# The Muppet test's own sum, as the page has it, whichever examples the page suggests.
+s, _ = solve([{"sign": 1, "film": idx[1099]}, {"sign": 1, "group": "muppets"}, {"sign": -1, "group": "genre-children"}], qv)
+target = next(idx[m] for m in muppet_xmas if movies.title[m] == "The Muppet Christmas Carol")
+muppet_rank = int((s > s[target]).sum()) + 1
 
 titles, years = [movies.title[m] for m in ids], [int(movies.year[m]) for m in ids]
 

@@ -63,6 +63,19 @@ export const SURPRISES = [
   { sum: [2294, 2728], answer: "300" },                           // Antz + Spartacus
   { sum: [1214, "pixar"], answer: "Lightyear" },                  // Alien
   { sum: [1032, "ghibli"], answer: "The Cat Returns" },           // Alice in Wonderland
+  { sum: [5541, "-comedy"], answer: "Top Gun: Maverick" },        // Hot Shots!
+  { sum: [61132, "-comedy"], answer: "Full Metal Jacket" },       // Tropic Thunder
+  { sum: [1517, "-comedy"], answer: "GoldenEye" },                // Austin Powers
+  { sum: [364, "-animation"], answer: "Born Free" },              // The Lion King
+  { sum: [2648, "comedy"], answer: "Young Frankenstein" },        // Frankenstein
+  { sum: [1213, "children"], answer: "Bugsy Malone" },            // Goodfellas
+  { sum: [1213, "musical"], answer: "Jersey Boys" },
+  { sum: [150, "horror"], answer: "Apollo 18" },                  // Apollo 13
+  { sum: [56367, "horror"], answer: "Jennifer's Body" },          // Juno
+  { sum: [95449, 3967], answer: "The Full Monty" },               // Magic Mike + Billy Elliot
+  { sum: [3668, 6377], answer: "Gnomeo & Juliet" },               // Romeo and Juliet + Finding Nemo
+  { sum: [596, 1240], answer: "A.I. Artificial Intelligence" },   // Pinocchio + The Terminator
+  { sum: [1387, "starwars"], answer: "Alien" },                   // Jaws
 ];
 
 /** The sums as terms for the mix, less any whose films aren't here. */
