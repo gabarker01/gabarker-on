@@ -11,8 +11,8 @@ export function createLabels(root) {
   document.fonts?.addEventListener?.("loadingdone", () => sizes.clear());
 
   // Sides: 0 right, 1 left, 2 above, 3 below.
-  /** items: [{text, cls, x, y, gap, sides}] in screen pixels, in priority order.
-      area: {left, top, right, bottom} that labels must stay inside. */
+  /** items: [{text, cls, x, y, gap, sides, alpha}] in screen pixels, in priority order.
+      area: {left, top, right, bottom} that labels must stay inside. Returns which had room. */
   return function draw(items, area) {
     while (pool.length < items.length) {
       const el = root.appendChild(document.createElement("span"));
@@ -30,6 +30,7 @@ export function createLabels(root) {
         p.side = it.sides?.[0] ?? 0;
       }
       p.el.hidden = false;
+      p.el.style.opacity = it.alpha ?? "";
       const [w, h] = measure(p.el, key);
       const g = it.gap ?? 8;
       const spots = [
@@ -50,5 +51,6 @@ export function createLabels(root) {
       }
       if (!done) p.el.hidden = true;
     });
+    return items.map((_, n) => !pool[n].el.hidden);
   };
 }
