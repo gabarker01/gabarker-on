@@ -7,7 +7,9 @@ import { moodTerms, moodVectors, room, standUp } from "./moods.js";
 const PULL = 0.3;       // how far adding a genre moves the sum. A film is 1 long.
 const NEED = 0.4;       // with a mood at 100%, an answer should be at least this much more like it
 const WAY = 0.5;        // with a group added, an answer should come this far towards it from the rest of the mix
-const SLOPE = 0.5;      // and either way loses this much of whatever it falls short by
+const SLOPE = 0.5;      // and each way loses this much of whatever it falls short by
+
+const NEAR = 300;       // with a mood, an answer should be as like the films added as their 300th nearest is
 
 /** A genre that's been added. Unlike "Muppet films", its films are what's being asked for. */
 export const isGenre = (t) => t.sign > 0 && !!t.group?.startsWith("genre-");
@@ -57,7 +59,17 @@ export function mixer({ vecs, dim, count, groups, tags, said, series }) {
       const way = towards(t.group, 1), from = others.reduce((s, films) => s + typical(films, way), 0) / others.length;
       asks.push({ way, least: from + WAY * Math.max(0, typical(plus[n], way) - from) });
     });
-    const short = (film) => asks.reduce((s, { way, least }) => s + SLOPE * Math.max(0, least - along(film, way)), 0);
+    const short = (film) => asks.reduce((s, { way, least, slope = SLOPE }) => s + slope * Math.max(0, least - along(film, way)), 0);
+    // Jaws made romantic should still have something of Jaws in it, however far the slider goes.
+    const strength = Math.min(1, Object.entries(moods).reduce((s, [key, v]) => s + (moodWays[key] ? Math.abs(v) / 100 : 0), 0));
+    if (plus.length && strength) {
+      const way = new Float64Array(dim);
+      for (const films of plus) for (const f of films) for (let d = 0; d < dim; d++) way[d] += vecs[f * dim + d] / films.length;
+      const long = Math.hypot(...way) || 1;
+      for (let d = 0; d < dim; d++) way[d] /= long;
+      const like = Float64Array.from({ length: count }, (_, i) => along(i, way)).sort();
+      asks.push({ way, slope: SLOPE * strength, least: like[count - NEAR] });
+    }
     const share = (small ?? details?.share ?? 0) * room(moods) * Math.max(0, 1 - (genres.length * PULL) / 2);
     const best = details
       ? bestOf({ vecs, dim, details, total: solved.total, parts: rest.map((t) => ({ sign: t.sign, films: membersOf(t, groups) })), share, skip, less: asks.length ? short : null, k: 100 })

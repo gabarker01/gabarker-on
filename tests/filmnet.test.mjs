@@ -351,3 +351,8 @@ test("the examples on the page agree with Python, details, groups and all", () =
     top.forEach((m, j) => assert.ok(Math.abs(m.score - want[j].score) < 1e-3));
   });
 });
+test("a mood at 100% still has something of the film in it", () => {
+  const top = titles(mix([film("Jaws")], { romantic: 100 }, details).top);
+  assert.ok(top.slice(0, 5).includes("Open Water"), top.join());
+  assert.equal(titles(mix([film("Star Wars: Episode IV - A New Hope")], { funny: 100 }, details).top)[0], "Spaceballs");
+});
