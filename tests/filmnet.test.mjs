@@ -356,3 +356,8 @@ test("a mood at 100% still has something of the film in it", () => {
   assert.ok(top.slice(0, 5).includes("Open Water"), top.join());
   assert.equal(titles(mix([film("Star Wars: Episode IV - A New Hope")], { funny: 100 }, details).top)[0], "Spaceballs");
 });
+test("titles keep the brackets that belong to them", () => {
+  for (const t of ["(500) Days of Summer", "Birdman", "Evangelion: 1.0 You Are (Not) Alone", "The Human Centipede (First Sequence)", "The Mad Adventures of Rabbi Jacob"]) assert.ok(films.titles.includes(t), t);
+  const found = (q) => search(q, films.titles.map(fold)).map((i) => films.titles[i]);
+  for (const q of ["days of summer", "500 days"]) assert.ok(found(q).includes("(500) Days of Summer"), q);
+});

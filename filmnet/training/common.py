@@ -50,15 +50,23 @@ def load_movies():
 ARTICLES = r"The|A|An|Les?|La|L'|Las|Los|El|Il|Die|Der|Das|Un|Une|De|Det|Den|I|Lo|Gli|O|Os|Ein|Eine"
 
 
+# Brackets at the end that are part of the name, and one that leaves a stray "Or".
+NAMED = {"Human Centipede, The (First Sequence)": "The Human Centipede (First Sequence)",
+         "Who Is Harry Nilsson (And Why Is Everybody Talkin' About Him?)": "Who Is Harry Nilsson (And Why Is Everybody Talkin' About Him?)",
+         "Birdman: Or (The Unexpected Virtue of Ignorance)": "Birdman"}
+
+
 def display_title(t):
-    """'Muppet Movie, The (1979)' -> 'The Muppet Movie'; alternative names in
-    brackets are dropped."""
+    """'Muppet Movie, The (1979)' -> 'The Muppet Movie'. Brackets at the end hold other
+    names, so they're dropped. Any with more title after them stay: '(500) Days of Summer'."""
     t = re.sub(r"\s*\(\d{4}\)\s*$", "", t).strip()
-    head = re.sub(r"\s*\([^()]*\)", "", t).strip() or t
-    m = re.match(rf"^(.*), ({ARTICLES})$", head)
+    if t in NAMED:
+        return NAMED[t]
+    head = re.sub(r"(\s*\([^()]*\))+$", "", t).strip() or t
+    m = re.match(rf"^(.*), ({ARTICLES})$", head, re.I)
     if m:
-        gap = "" if m[2].endswith("'") else " "
-        head = m[2] + gap + m[1]
+        article = m[2][0].upper() + m[2][1:]
+        head = article + ("" if article.endswith("'") else " ") + m[1]
     return head
 
 
