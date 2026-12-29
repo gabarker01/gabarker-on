@@ -10,6 +10,8 @@ import { createLabels } from "./labels.js";
 
 const RADIUS = 100;       // the galaxy's size in scene units
 const ARROW = 60;         // scene units per 1.0 of vector length
+const SPIN = 0.35;        // turns of the galaxy in a minute, left alone
+const REST = 4000;        // ms after the last touch before it starts turning again
 const PLUS = "#ff5a4d";
 const MINUS = "#3fd8c4";
 const UP = new Vector3(0, 1, 0);
@@ -51,8 +53,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   const camera = new PerspectiveCamera(50, 1, 0.5, 2000);
   camera.position.set(60, 70, 250);
   const controls = new OrbitControls(camera, canvas);
-  Object.assign(controls, { enableDamping: !reduced(), dampingFactor: 0.08, rotateSpeed: 0.7, minDistance: 6, autoRotateSpeed: 0.35, zoomToCursor: false });
-  controls.autoRotate = !reduced();
+  Object.assign(controls, { enableDamping: !reduced(), dampingFactor: 0.08, rotateSpeed: 0.7, minDistance: 6, zoomToCursor: false });
   const drawLabels = createLabels(labelRoot);
 
   // ---- Galaxy
@@ -155,7 +156,6 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const from = { t: controls.target.clone(), p: camera.position.clone() };
     const d = dir || from.p.clone().sub(from.t).normalize();
     const to = { t: target.clone(), p: target.clone().addScaledVector(d, distance) };
-    controls.autoRotate = false;
     if (reduced()) {
       controls.target.copy(to.t); camera.position.copy(to.p); flight = null; touch();
       return;
@@ -392,6 +392,17 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 });
   }
 
+  // ---- Turning gently in Explore, while nobody's touching it and no film is open
+  let touched = -REST, holding = false, spin = 0, last = 0;
+  function turn(now, passed) {
+    if (holding || flight) touched = now;
+    const free = view === "galaxy" && selected < 0 && !reduced() && now - touched >= REST;
+    spin = free ? Math.min(1, spin + passed / 2) : 0;       // two seconds to get going
+    if (free) hover = -1;                                   // or its name would slide off with it
+    controls.autoRotate = spin > 0;
+    controls.autoRotateSpeed = SPIN * spin;
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.body.classList.contains("is-network")) return;   // hidden behind it
@@ -408,14 +419,18 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       dirty = true;
     }
     if (travelling(now)) travel(now);
-    if (controls.update()) dirty = true;
+    const passed = Math.min(0.1, (now - last) / 1000);      // seconds, so fast screens don't turn faster
+    last = now;
+    turn(now, passed);
+    if (controls.update(passed)) dirty = true;
     if (!dirty) return;
     dirty = false;
     renderer.render(scene, camera);
     labels();
   }
   controls.addEventListener("change", touch);
-  controls.addEventListener("start", () => { controls.autoRotate = false; flight = null; });
+  controls.addEventListener("start", () => { holding = true; flight = null; });
+  controls.addEventListener("end", () => { holding = false; });
 
   function resize(next = insets) {
     insets = next;
@@ -472,6 +487,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   });
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || e.buttons || drawing() !== "galaxy") return;
+    touched = performance.now();
     const next = pick(e.offsetX, e.offsetY, 10);
     canvas.style.cursor = next >= 0 ? "pointer" : "";
     if (next !== hover) { hover = next; touch(); }
@@ -483,7 +499,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     if (!turn && !zoom) return;
     e.preventDefault();
     flight = null;
-    controls.autoRotate = false;
+    touched = performance.now();
     const off = camera.position.clone().sub(controls.target);
     if (zoom) off.multiplyScalar(zoom).clampLength(controls.minDistance, controls.maxDistance);
     else {
@@ -542,6 +558,6 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       touch();
     },
     reframe() { if (drawing() === "equation") frameEquation(); else if (view === "journey") frameTrip(); else if (view === "taste") frameTaste(); else if (view !== "galaxy" || selected < 0) home(); },
-    setReduced() { controls.enableDamping = !reduced(); if (reduced()) controls.autoRotate = false; touch(); },
+    setReduced() { controls.enableDamping = !reduced(); touch(); },
   };
 }

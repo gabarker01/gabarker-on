@@ -100,6 +100,8 @@ and not *as good as*.
 - **Adding a mood** also marks down answers that aren't clearly more that way than the films in the
   mix, and answers less like those films than their 300th nearest, or *Jaws* made fully Romantic forgets the
   sea. Each series gets two places. These settings were picked by reading the answers for about a dozen films, not by a score.
+- **The map turns** once in about three minutes in Explore, starting four seconds after the last touch. It
+  stays still with a film open, and for anyone who has asked for reduced motion.
 - **Look inside** (on a film) draws the real model for one film: its 100 numbers, the weights, a score
   for each of 1,978 tags and facts, and the best guesses. It's simplified: training
   picks random wrong words to compare with rather than scoring them all, and the
