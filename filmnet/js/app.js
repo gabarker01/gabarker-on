@@ -65,7 +65,7 @@ function matchList(root, matches, like = []) {
 // ---- Galaxy
 function fact(id, label, text) {
   $(id).hidden = !text;
-  $(id).replaceChildren(el("b", {}, label), " ", text);
+  $(id).replaceChildren(el("dt", {}, label), " ", el("dd", {}, text));
 }
 function matchesFor(film) {
   const d = data.dim, total = data.vecs.subarray(film * d, film * d + d), skip = new Set([film]);
@@ -85,6 +85,12 @@ function detailsHere() {
   matchList($("film-near"), near, [opened]);
   scene?.select(opened, near);
 }
+/** The first three films most like this one, or all ten. */
+function showAll(on) {
+  $("film-near").classList.toggle("is-short", !on);
+  $("film-all").setAttribute("aria-expanded", String(on));
+  $("film-all").textContent = on ? "Show fewer" : "Show all 10";
+}
 function openFilm(film) {
   if (film < 0) return closeFilm();
   if (view !== "galaxy") toTaste = view === "taste";
@@ -93,6 +99,7 @@ function openFilm(film) {
   opened = film;
   const near = matchesFor(film);
   $("film-title").textContent = data.titles[film];
+  $("film-meta").style.setProperty("--kind", KINDS[data.kinds[film]].color);      // its colour on the map
   $("film-meta").textContent = [data.years[film] || "", data.genresOf(film).join(", ")].filter(Boolean).join(". ");
   fact("film-said", "Tags", data.said[film].slice(0, 6).map((t) => data.tags[t]).join(", "));
   const names = (list) => (list?.[film] ?? []).slice(0, 3).map((t) => data.facts[t]).join(", ");
@@ -101,8 +108,9 @@ function openFilm(film) {
   fact("film-people", "Characters", names(data.people));
   const wiki = wikiLink(data, film);
   $("film-wiki").href = wiki.href;
-  $("film-wiki").textContent = wiki.found ? "Read about it on Wikipedia" : "Search for it on Wikipedia";
+  $("film-wiki-say").textContent = wiki.found ? "Read about it on Wikipedia" : "Search for it on Wikipedia";
   matchList($("film-near"), near, [film]);
+  showAll(false);
   $("film-plus").onclick = () => addTerm({ sign: 1, film });
   $("film-share").onclick = () => share(`${data.name(film)} on FilmNet`);
   $("film-inside").onclick = () => show("network");
@@ -619,6 +627,7 @@ function wire() {
   }
   $("film-close").addEventListener("click", closeFilm);
   // Back to the whole galaxy, or to the whole sum if one is showing.
+  $("film-all").addEventListener("click", () => showAll($("film-near").classList.contains("is-short")));
   $("home").addEventListener("click", () => { if (view === "network") { net?.reset(); if (net) lookAt({ part: -1 }); return; } if (view === "galaxy") closeFilm(); scene?.reframe(); });
   $("grip").addEventListener("click", (e) => {
     if (e.timeStamp - justDragged < 400) return;
