@@ -361,7 +361,6 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const push = (p, text, cls, gap, sides, film = -1, out = false) => { const s = screen(p); if (s.seen) items.push({ text, cls, x: s.x, y: s.y, gap, sides, film, out }); };
     const pushFilm = (f, cls, gap, out) => push(at(f), data.titles[f], cls, gap, undefined, f, out);
     if (drawing() === "galaxy") {
-      if (hover >= 0 && hover !== selected) push(at(hover), data.name(hover), "hot", 12, undefined, hover);
       if (selected >= 0 && view === "galaxy") {
         pushFilm(selected, "chosen", 14);
         for (const n of near) pushFilm(n.film, "", 9);
@@ -398,9 +397,24 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (e.shownFilms >= 0) push(e.finish, "Answer", "answer", 12, [3, 0, 1, 2]);
       for (let i = 1; i < Math.min(e.top.length, e.shownFilms); i++) push(e.films[i].position, data.titles[e.top[i].film], "", 9, undefined, e.top[i].film);
     }
-    const { boxes, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, moving && !reduced());
+    // The film under the mouse: light its name up where it is, or if it hasn't one showing, add it.
+    if (hover >= 0 && drawing() === "galaxy") {
+      const own = items.find((it) => it.film === hover && !it.out);
+      if (own && plain.has(hover)) own.lit = true;
+      else {
+        push(at(hover), data.name(hover), "hot", 12, undefined, hover);
+        if (items.at(-1)?.cls === "hot" && items.at(-1).film === hover && items.at(-1) !== own) {
+          const hot = items.pop();
+          if (own) items.splice(items.indexOf(own), 1);
+          items.unshift(hot);
+        }
+      }
+    }
+    const { boxes, fading, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, moving && !reduced());
     names = items.flatMap((it, i) => (boxes[i] && it.film >= 0 ? [{ film: it.film, box: boxes[i] }] : []));
     const showing = new Set(names.map((n) => n.film));
+    names.push(...fading.filter((n) => n.film >= 0));       // while a name can be seen, it can be tapped
+    plain = new Set(items.filter((it, i) => boxes[i] && !(it.film === hover && it.cls === "hot")).map((it) => it.film));
     for (const n of named) n.placed = showing.has(n.film);
     if (waiting) touch();
   }
@@ -409,6 +423,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   // you. As it turns, by itself or by hand, others take over from those that go behind.
   let named = [], going = [], turned = 0, looked = 0, still = 0, moving = false;
   let names = [];          // every film name on screen, and where
+  let plain = new Set();   // the films named there anyway, without the mouse
   const had = new Map();   // when a film last gave up its name
   const seenFrom = new Vector3(), seenAt = new Vector3(), way = new Vector3(), spot = new Vector3();
   const naming = () => drawing() === "galaxy" && !(view === "galaxy" && selected >= 0);
@@ -429,6 +444,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   function drop(n, now) {
     named.splice(named.indexOf(n), 1);
     if (moving) had.set(n.film, now);
+    if (n.film === hover) hover = -1;
     if (n.placed) going.push({ film: n.film, until: now + FADE });
     touch();
   }
@@ -453,7 +469,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     }
     // The longer it turns, the more names change, whether it's slowly by itself or quickly by hand.
     if (turned > SWAP) {
-      const old = named.filter((n) => now - n.since > 1500).sort((a, b) => a.since - b.since);
+      const old = named.filter((n) => now - n.since > 1500 && n.film !== hover).sort((a, b) => a.since - b.since);
       for (const n of old.slice(0, Math.min(3, Math.floor(turned / SWAP)))) drop(n, now);
       turned %= SWAP;
     }
