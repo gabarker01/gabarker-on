@@ -410,9 +410,10 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
         }
       }
     }
-    const { boxes, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, moving && !reduced());
+    const { boxes, fading, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, moving && !reduced());
     names = items.flatMap((it, i) => (boxes[i] && it.film >= 0 ? [{ film: it.film, box: boxes[i] }] : []));
     const showing = new Set(names.map((n) => n.film));
+    names.push(...fading.filter((n) => n.film >= 0));       // while a name can be seen, it can be tapped
     plain = new Set(items.filter((it, i) => boxes[i] && !(it.film === hover && it.cls === "hot")).map((it) => it.film));
     for (const n of named) n.placed = showing.has(n.film);
     if (waiting) touch();

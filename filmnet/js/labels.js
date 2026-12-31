@@ -21,9 +21,9 @@ export function createLabels(root) {
       area: {left, top, right, bottom} that labels must stay inside.
       moving: turning slowly, so place names between pixels rather than step by step.
       Returns each item's box [left, top, right, bottom], or null when it isn't showing,
-      and whether to draw again for a name waiting to come back. */
+      those still fading out, and whether to draw again for a name waiting to come back. */
   return function draw(items, area, moving) {
-    const now = performance.now(), taken = [], used = new Set();
+    const now = performance.now(), taken = [], fading = [], used = new Set();
     let waiting = false;
     const boxes = items.map((it) => {
       const kind = `${it.cls || ""}|${it.text}`;
@@ -59,11 +59,11 @@ export function createLabels(root) {
       p.on = on;
       const [x, y] = spots[p.side];
       p.el.style.transform = moving ? `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)` : `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
-      if (!on) return null;
+      if (!on) { if (now - p.off < REST) fading.push({ film: it.film, box: [x, y, x + w, y + h] }); return null; }
       taken.push([x - 3, y - 1, x + w + 3, y + h + 1]);
       return [x, y, x + w, y + h];
     });
     for (const [key, p] of pool) if (!used.has(key)) { p.el.remove(); pool.delete(key); }
-    return { boxes, waiting };
+    return { boxes, fading, waiting };
   };
 }
