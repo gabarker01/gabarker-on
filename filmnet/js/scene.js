@@ -14,7 +14,9 @@ const SPIN = 0.5;         // turns of the galaxy in a minute, left alone
 const REST = 4000;        // ms after the last touch before it starts turning again
 const SWAP = 1800;        // ms between one name giving way to another as it turns
 const FADE = 450;         // as long as the fade in the CSS
-const FAMOUS = 400;       // the best-known films take turns to be named
+const FAMOUS = 0.05;      // names come from the best-known 1 in 20 of the films lit, unless too few of those are in view
+const CHOICE = 40;        // a new name is one of the 40 best-known films that could go there
+const AWAY = 15000;       // ms before a film that has had its turn can be named again
 const PLUS = "#ff5a4d";
 const MINUS = "#3fd8c4";
 const UP = new Vector3(0, 1, 0);
@@ -396,56 +398,90 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (e.shownFilms >= 0) push(e.finish, "Answer", "answer", 12, [3, 0, 1, 2]);
       for (let i = 1; i < Math.min(e.top.length, e.shownFilms); i++) push(e.films[i].position, data.titles[e.top[i].film], "", 9, undefined, e.top[i].film);
     }
-    const { boxes, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, spin > 0);
+    const { boxes, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, moving);
     names = items.flatMap((it, i) => (boxes[i] && it.film >= 0 ? [{ film: it.film, box: boxes[i] }] : []));
     const showing = new Set(names.map((n) => n.film));
     for (const n of named) n.placed = showing.has(n.film);
     if (waiting) touch();
   }
 
-  // ---- Which films are named in the whole galaxy: the best known, taking turns as it turns
-  let named = [], famous = [], going = [], swapped = 0;
+  // ---- Which films are named in the whole galaxy: well-known ones on the side facing
+  // you. As it turns, by itself or by hand, others take over from those that go behind.
+  let named = [], going = [], swapped = 0, looked = 0, still = 0, moving = false;
   let names = [];          // every film name on screen, and where
-  function nameFamous() {
-    famous = [];
-    for (let i = 0; i < count && famous.length < FAMOUS; i++) if (shows(i)) famous.push(i);
-    named = famous.slice(0, w < 600 ? 14 : 30).map((film) => ({ film, since: 0, placed: true }));
-    going = [];
-  }
-  /** A film that isn't named yet, on the near side, with clear space around it. */
-  function nextName() {
-    const others = named.filter((n) => n.placed).map((n) => screen(at(n.film)));
-    const middle = camera.position.distanceTo(heart), have = new Set(named.map((n) => n.film)), p = new Vector3();
-    for (let tries = 0; tries < 60; tries++) {
-      const film = famous[Math.floor(Math.random() * famous.length)];
-      if (have.has(film) || at(film, p).distanceTo(camera.position) > middle) continue;
-      const s = screen(p);
-      if (!s.seen || s.x < insets.left + 20 || s.x > w - 60 || s.y < insets.top + 20 || s.y > h - insets.bottom - 20) continue;
-      if (others.every((o) => Math.abs(o.y - s.y) > 24 || Math.abs(o.x - s.x) > 170)) return film;
-    }
-    return -1;
-  }
-  function takeTurns(now) {
-    if (going.length && now >= going[0].until) { going.shift(); touch(); }
-    if (spin < 1 || now - swapped < SWAP) return;
-    swapped = now;
-    // One that can't be seen goes first, then whichever has been up longest.
-    const oldest = (list) => list.reduce((a, b) => (b.since < a.since ? b : a), list[0]);
-    const slot = oldest(named.filter((n) => !n.placed)) ?? oldest(named);
-    const next = slot ? nextName() : -1;
-    if (next < 0) return;
-    going.push({ film: slot.film, until: now + FADE });
-    Object.assign(slot, { film: next, since: now });
+  const had = new Map();   // when a film last gave up its name
+  const seenFrom = new Vector3(), seenAt = new Vector3(), way = new Vector3(), spot = new Vector3();
+  const naming = () => drawing() === "galaxy" && !(view === "galaxy" && selected >= 0);
+  const allowed = (film) => view !== "galaxy" || shows(film);
+  let known = 0;           // how many films count as well known, of those showing
+  function lookAgain() {
+    looked = 0;
+    still = performance.now();
+    known = 0;
+    for (let i = 0; i < count; i++) known += allowed(i);
+    known = Math.max(80, known * FAMOUS);
     touch();
+  }
+  function nameAfresh() { named = []; going = []; had.clear(); lookAgain(); }
+  /** How far a film is in front of the middle of the view, or behind it if below nought. */
+  const front = (film) => at(film, spot).sub(controls.target).dot(way);
+  const inView = (s) => s.seen && s.x > insets.left + 20 && s.x < w - 60 && s.y > insets.top + 20 && s.y < h - insets.bottom - 20;
+  function drop(n, now) {
+    named.splice(named.indexOf(n), 1);
+    if (moving) had.set(n.film, now);
+    if (n.placed) going.push({ film: n.film, until: now + FADE });
+    touch();
+  }
+  function chooseNames(now) {
+    moving = camera.position.distanceToSquared(seenFrom) + controls.target.distanceToSquared(seenAt) > 1e-8 * camera.position.distanceToSquared(controls.target);
+    seenFrom.copy(camera.position);
+    seenAt.copy(controls.target);
+    if (going.length && now >= going[0].until) { going = going.filter((g) => now < g.until); touch(); }
+    if (moving) still = now;
+    // Once it stops, settle for a moment and then leave the names alone.
+    if (naming() && flight) for (const n of [...named]) if (!allowed(n.film)) drop(n, now);
+    if (!naming() || flight || now - looked < 150 || now - still > 700) return;
+    looked = now;
+    way.copy(camera.position).sub(controls.target).normalize();
+    for (const n of [...named]) {
+      if (!allowed(n.film) || front(n.film) < -4 || !inView(screen(at(n.film, spot))) || (!n.placed && now - n.since > 600)) drop(n, now);
+    }
+    if (moving && named.length && now - swapped > SWAP) {
+      swapped = now;
+      const oldest = named.reduce((a, b) => (b.since < a.since ? b : a));
+      if (now - oldest.since > 4 * SWAP) drop(oldest, now);
+    }
+    const first = !named.length, want = w < 600 ? 14 : 30;
+    if (named.length >= want) return;
+    const others = named.map((n) => screen(at(n.film, spot))), have = new Set(named.map((n) => n.film));
+    const clear = (s) => others.every((o) => Math.abs(o.y - s.y) > 24 || Math.abs(o.x - s.x) > 170);
+    // The best known first, so zooming in brings out lesser-known films.
+    const free = [];
+    for (let i = 0, rank = 0; i < count && free.length < (first ? want * 4 : CHOICE); i++) {
+      if (!allowed(i)) continue;
+      if (rank++ > known && free.length > 2) break;
+      if (have.has(i) || front(i) < 4 || now - (had.get(i) ?? -AWAY) < AWAY) continue;
+      const s = screen(at(i, spot));
+      if (inView(s) && clear(s)) free.push({ film: i, s });
+    }
+    while (named.length < want && free.length) {
+      const [next] = free.splice(first ? 0 : Math.floor(Math.random() * free.length), 1);
+      if (!clear(next.s)) continue;
+      others.push(next.s);
+      named.push({ film: next.film, since: now, placed: true });
+      touch();
+    }
   }
 
   // ---- Turning gently in Explore, while nobody's touching it and no film is open
-  let touched = -REST, holding = false, spin = 0, last = 0;
+  let touched = -REST, holding = false, spin = 0, last = 0, pointed = 0;
+  let mouseX = -1, mouseY = -1;
   function turn(now, passed) {
     if (holding || flight) touched = flight?.home && !holding ? now - REST : now;    // back home, it turns straight away
     const free = view === "galaxy" && selected < 0 && !flight && !reduced() && now - touched >= REST;
     spin = free ? Math.min(1, spin + passed / 2) : 0;       // two seconds to get going
-    if (free) hover = -1;                                   // or its name would slide off with it
+    // Moving the mouse doesn't stop it; a mouse left resting stops naming the dot it was on.
+    if (free && hover >= 0 && now - pointed > 1500) { hover = -1; canvas.style.cursor = ""; }
     controls.autoRotate = spin > 0;
     controls.autoRotateSpeed = SPIN * spin;
   }
@@ -469,8 +505,8 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const passed = Math.min(0.1, (now - last) / 1000);      // seconds, so fast screens don't turn faster
     last = now;
     turn(now, passed);
-    takeTurns(now);
     if (controls.update(passed)) dirty = true;
+    chooseNames(now);
     if (!dirty) return;
     dirty = false;
     renderer.render(scene, camera);
@@ -481,10 +517,8 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   controls.addEventListener("end", () => { holding = false; });
 
   function resize(next = insets) {
-    const before = w < 600;
     insets = next;
     w = canvas.clientWidth || 1;
-    if (!named.length || before !== w < 600) nameFamous();
     h = canvas.clientHeight || 1;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
@@ -496,7 +530,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     uniforms.uScale.value = (h * dpr) / (2 * Math.tan((camera.fov * Math.PI) / 360));
     uniforms.uMin.value = 2.4 * dpr;
     stage();
-    touch();
+    lookAgain();
   }
 
   // ---- Tapping
@@ -549,9 +583,12 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
   canvas.addEventListener("touchend", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || e.buttons || drawing() !== "galaxy") return;
-    touched = performance.now();
-    const named = pickName(e.offsetX, e.offsetY, 12);
-    const next = named >= 0 ? named : pick(e.offsetX, e.offsetY, 10);
+    if (e.offsetX === mouseX && e.offsetY === mouseY) return;       // sent by the browser when names change, not by a hand
+    mouseX = e.offsetX;
+    mouseY = e.offsetY;
+    pointed = performance.now();
+    const by = pickName(mouseX, mouseY, 12);
+    const next = by >= 0 ? by : pick(mouseX, mouseY, 10);
     canvas.style.cursor = next >= 0 ? "pointer" : "";
     if (next !== hover) { hover = next; touch(); }
   });
@@ -603,13 +640,14 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     },
     journey: setTrip,
     taste: setTaste,
-    time(y) { year = y; nameFamous(); relight(); },
-    spotlight(k) { kind = k; nameFamous(); relight(); },
+    time(y) { year = y; lookAgain(); relight(); },
+    spotlight(k) { kind = k; lookAgain(); relight(); },
     setEquation,
     show(next) {
       if (view === next) return;
       view = next;
       hover = -1;
+      nameAfresh();
       relight();
       stage();
       if (drawing() === "equation") { equation.start = performance.now(); equation.done = false; frameEquation(); }

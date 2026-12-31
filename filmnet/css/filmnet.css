@@ -189,8 +189,9 @@ button.minus { background: var(--minus); }
 .moods h3 { margin: 16px 0 8px; }
 .is-mixing .moods h3 { display: none; }
 .is-mixing .moods { margin-top: 10px; }
-.mood { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 8px; }
+.mood { display: grid; grid-template-columns: 1fr auto auto; column-gap: 14px; align-items: center; margin-top: 8px; }
 .mood[hidden] { display: none; }
+#mood-done { grid-column: 3; }
 .mood output { font: 700 24px/1.2 var(--credits); font-variant-numeric: tabular-nums; }
 .mood input, .ends { grid-column: 1 / -1; }
 .ends { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
@@ -199,6 +200,7 @@ button.minus { background: var(--minus); }
 #mood-list button::before { display: none; }
 #mood-list button:is(.more, .less) { min-height: 34px; padding: 0 12px; border-radius: 17px; background: var(--plus); color: var(--on-tone); font-weight: 600; text-decoration-color: currentColor; }
 #mood-list button.less { background: var(--minus); }
+#mood-list #moods-reset { background: none; box-shadow: inset 0 0 0 1.5px var(--seam); }
 /* Your taste */
 .film-head h2 { flex: 1; }
 .heart { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -2px -10px 0 0; }
@@ -211,10 +213,11 @@ button.minus { background: var(--minus); }
 #taste-open { font-weight: 600; }
 .key #taste-open::before { background: var(--plus); box-shadow: none; clip-path: polygon(50% 100%, 0 40%, 0 15%, 22% 0, 50% 18%, 78% 0, 100% 15%, 100% 40%); width: 14px; height: 13px; border-radius: 0; }
 /* Travelling through time */
-.years { display: grid; grid-template-columns: 48px 1fr; align-items: center; column-gap: 12px; margin-top: 12px; }
-.years output { grid-column: 1 / -1; min-height: 32px; font: 700 26px/1.2 var(--credits); font-variant-numeric: tabular-nums; }
+.years { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; column-gap: 12px; margin-top: 12px; }
+.years output { grid-column: 1 / 3; min-height: 32px; font: 700 26px/1.2 var(--credits); font-variant-numeric: tabular-nums; }
 .years small { margin-left: 8px; font: 400 15px/1 var(--text); color: var(--soft); }
-.years button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--plus); }
+.years input { grid-column: 2 / -1; }
+#years-play { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--plus); }
 .years svg { width: 24px; height: 24px; fill: var(--on-tone); }
 .years .wait, .is-playing .go { display: none; }
 .is-playing .wait { display: block; }
