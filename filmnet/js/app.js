@@ -308,8 +308,17 @@ function mixed() {
 const SMALL = "details";        // not a mood, but it works the same way
 function buildMoods() {
   const open = (key) => { mood = mood === key ? null : key; renderEquation(true); $("panel-body").scrollTop = 0; if (mood) $("mood-at").focus({ preventScroll: true }); };
-  $("mood-list").replaceChildren(el("button", { type: "button", id: "small", onclick: () => open(SMALL) }, "Small details"), ...MOODS.map((m) => el("button", { type: "button", onclick: () => open(m.key) }, m.label)));
-  $("mood-done").onclick = () => { const i = MOODS.findIndex((m) => m.key === mood); mood = null; renderEquation(true); $("mood-list").children[i + 1].focus({ preventScroll: true }); };
+  $("mood-list").replaceChildren(el("button", { type: "button", id: "moods-reset" }, "Reset sliders"), el("button", { type: "button", id: "small", onclick: () => open(SMALL) }, "Small details"), ...MOODS.map((m) => el("button", { type: "button", onclick: () => open(m.key) }, m.label)));
+  $("mood-done").onclick = () => { const i = MOODS.findIndex((m) => m.key === mood); mood = null; renderEquation(true); $("mood-list").children[i + 2].focus({ preventScroll: true }); };
+  /** Every slider can go back to where it started: 0, or the usual amount for small details. */
+  $("mood-reset").onclick = () => {
+    if (mood === SMALL) small = null; else delete moods[mood];
+    renderEquation(true);
+    scene?.reframe();
+    sync();
+    $("mood-at").focus({ preventScroll: true });
+  };
+  $("moods-reset").onclick = () => { moods = {}; small = null; mood = null; renderEquation(true); scene?.reframe(); sync(); };
   $("mood-at").oninput = (e) => {
     const v = Number(e.target.value);
     if (mood === SMALL) small = v / 100 === details.share ? null : v / 100;
@@ -320,7 +329,7 @@ function buildMoods() {
 }
 function renderMoods() {
   MOODS.forEach((m, i) => {
-    const b = $("mood-list").children[i + 1], v = moods[m.key] ?? 0;
+    const b = $("mood-list").children[i + 2], v = moods[m.key] ?? 0;
     b.textContent = v ? `${m.label} ${v > 0 ? "+" : "−"}${Math.abs(v)}%` : m.label;
     b.className = v > 0 ? "more" : v < 0 ? "less" : "";
     b.setAttribute("aria-pressed", String(m.key === mood));
@@ -332,6 +341,8 @@ function renderMoods() {
   chip.setAttribute("aria-pressed", String(mood === SMALL));
   if (mood === SMALL && chip.hidden) mood = null;
   $("mood").hidden = !mood;
+  $("mood-reset").hidden = mood === SMALL ? small === null : !moods[mood];
+  $("moods-reset").hidden = !!mood || !terms.length || !(Object.keys(moods).length || small !== null);
   $("mood-ends").hidden = mood !== SMALL;
   $("mood-at").min = mood === SMALL ? 0 : -100;
   if (!mood) return;
@@ -627,6 +638,20 @@ function wire() {
   }
   $("film-close").addEventListener("click", closeFilm);
   // Back to the whole galaxy, or to the whole sum if one is showing.
+  $("years-reset").addEventListener("click", () => { setYear(0); $("years-open").focus({ preventScroll: true }); });
+  // The name at the top goes back to the whole galaxy, with nothing open or lit.
+  $("title").addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    show("galaxy");
+    closeFilm();
+    setYear(0);
+    $("key-list").querySelector('[aria-pressed="true"]')?.click();
+    finders.film.input.value = "";
+    expand(true);
+    measure();
+    scene?.home();
+  });
   $("film-all").addEventListener("click", () => showAll($("film-near").classList.contains("is-short")));
   $("home").addEventListener("click", () => { if (view === "network") { net?.reset(); if (net) lookAt({ part: -1 }); return; } if (view === "galaxy") closeFilm(); scene?.reframe(); });
   $("grip").addEventListener("click", (e) => {
