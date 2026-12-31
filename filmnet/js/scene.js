@@ -398,7 +398,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
       if (e.shownFilms >= 0) push(e.finish, "Answer", "answer", 12, [3, 0, 1, 2]);
       for (let i = 1; i < Math.min(e.top.length, e.shownFilms); i++) push(e.films[i].position, data.titles[e.top[i].film], "", 9, undefined, e.top[i].film);
     }
-    const { boxes, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, moving);
+    const { boxes, waiting } = drawLabels(items, { left: insets.left + 6, top: insets.top + 4, right: w - 6, bottom: h - insets.bottom - 6 }, moving && !reduced());
     names = items.flatMap((it, i) => (boxes[i] && it.film >= 0 ? [{ film: it.film, box: boxes[i] }] : []));
     const showing = new Set(names.map((n) => n.film));
     for (const n of named) n.placed = showing.has(n.film);
@@ -433,15 +433,18 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     touch();
   }
   function chooseNames(now) {
+    const was = moving;
     moving = camera.position.distanceToSquared(seenFrom) + controls.target.distanceToSquared(seenAt) > 1e-8 * camera.position.distanceToSquared(controls.target);
     seenFrom.copy(camera.position);
     seenAt.copy(controls.target);
     if (going.length && now >= going[0].until) { going = going.filter((g) => now < g.until); touch(); }
     if (moving) still = now;
+    else if (was) touch();      // sharpen the names once it stops
     // Once it stops, settle for a moment and then leave the names alone.
     if (naming() && flight) for (const n of [...named]) if (!allowed(n.film)) drop(n, now);
     if (!naming() || flight || now - looked < 150 || now - still > 700) return;
     looked = now;
+    if (reduced() && !moving) still = 0;       // all at once, rather than filling in
     way.copy(camera.position).sub(controls.target).normalize();
     for (const n of [...named]) {
       if (!allowed(n.film) || front(n.film) < -4 || !inView(screen(at(n.film, spot))) || (!n.placed && now - n.since > 600)) drop(n, now);
@@ -459,7 +462,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     const free = [];
     for (let i = 0, rank = 0; i < count && free.length < (first ? want * 4 : CHOICE); i++) {
       if (!allowed(i)) continue;
-      if (rank++ > known && free.length > 2) break;
+      if (rank++ > known && (free.length > 2 || named.length > want / 2)) break;
       if (have.has(i) || front(i) < 4 || now - (had.get(i) ?? -AWAY) < AWAY) continue;
       const s = screen(at(i, spot));
       if (inView(s) && clear(s)) free.push({ film: i, s });
