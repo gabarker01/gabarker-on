@@ -12,7 +12,7 @@ const RADIUS = 100;       // the galaxy's size in scene units
 const ARROW = 60;         // scene units per 1.0 of vector length
 const SPIN = 0.5;         // turns of the galaxy in a minute, left alone
 const REST = 4000;        // ms after the last touch before it starts turning again
-const SWAP = 1800;        // ms between one name giving way to another as it turns
+const SWAP = 0.09;        // how far it turns (radians) for one name to give way to another
 const FADE = 450;         // as long as the fade in the CSS
 const FAMOUS = 0.05;      // names come from the best-known 1 in 20 of the films lit, unless too few of those are in view
 const CHOICE = 40;        // a new name is one of the 40 best-known films that could go there
@@ -407,7 +407,7 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
 
   // ---- Which films are named in the whole galaxy: well-known ones on the side facing
   // you. As it turns, by itself or by hand, others take over from those that go behind.
-  let named = [], going = [], swapped = 0, looked = 0, still = 0, moving = false;
+  let named = [], going = [], turned = 0, looked = 0, still = 0, moving = false;
   let names = [];          // every film name on screen, and where
   const had = new Map();   // when a film last gave up its name
   const seenFrom = new Vector3(), seenAt = new Vector3(), way = new Vector3(), spot = new Vector3();
@@ -445,14 +445,17 @@ export function createScene({ canvas, labelRoot, data, reduced, onPick }) {
     if (!naming() || flight || now - looked < 150 || now - still > 700) return;
     looked = now;
     if (reduced() && !moving) still = 0;       // all at once, rather than filling in
+    spot.copy(way);
     way.copy(camera.position).sub(controls.target).normalize();
+    turned += spot.angleTo(way);
     for (const n of [...named]) {
       if (!allowed(n.film) || front(n.film) < -4 || !inView(screen(at(n.film, spot))) || (!n.placed && now - n.since > 600)) drop(n, now);
     }
-    if (moving && named.length && now - swapped > SWAP) {
-      swapped = now;
-      const oldest = named.reduce((a, b) => (b.since < a.since ? b : a));
-      if (now - oldest.since > 4 * SWAP) drop(oldest, now);
+    // The longer it turns, the more names change, whether it's slowly by itself or quickly by hand.
+    if (turned > SWAP) {
+      const old = named.filter((n) => now - n.since > 1500).sort((a, b) => a.since - b.since);
+      for (const n of old.slice(0, Math.min(3, Math.floor(turned / SWAP)))) drop(n, now);
+      turned %= SWAP;
     }
     const first = !named.length, want = w < 600 ? 14 : 30;
     if (named.length >= want) return;
