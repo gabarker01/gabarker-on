@@ -16,8 +16,8 @@ export function createLabels(root) {
   }
 
   // Sides: 0 right, 1 left, 2 above, 3 below.
-  /** items: [{text, cls, x, y, gap, sides, film, out}] in screen pixels, in priority order;
-      `out` is for one on its way out, which follows its point while it fades.
+  /** items: [{text, cls, x, y, gap, sides, film, out, lit}] in screen pixels, in priority order;
+      `out` is for one on its way out, which follows its point while it fades, and `lit` for the one under the mouse.
       area: {left, top, right, bottom} that labels must stay inside.
       moving: turning slowly, so place names between pixels rather than step by step.
       Returns each item's box [left, top, right, bottom], or null when it isn't showing,
@@ -55,6 +55,7 @@ export function createLabels(root) {
       if (p.on && !on) p.off = now;
       if (faint && !on && !it.out && now - p.off < REST) waiting = true;
       if (p.on !== on) p.el.classList.toggle("on", on);
+      p.el.classList.toggle("lit", !!it.lit);
       p.on = on;
       const [x, y] = spots[p.side];
       p.el.style.transform = moving ? `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)` : `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
